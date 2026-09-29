@@ -326,6 +326,8 @@ Listening on `0.0.0.0` exposes the dev server on *every* network the remote mach
 
 *3. A public tunnel: `cloudflared` or `ngrok`.* Use this to show work to someone else or to receive webhooks. It puts your dev server on the public internet, so don't use it for day-to-day work.
 
+This Neovim config's own browser previews use fixed ports; the full list to forward is in xref:other/remote-editing-setup.adoc#ports[Remote Editing Setup: Preview ports].
+
 For occasional remote web work, option 1 is enough. If you do it regularly, set up option 2.
 
 Neither `autossh` nor Tailscale is installed on this machine, so these commands have not been tried here. They come from `man ssh_config` and each tool's documentation.
@@ -352,7 +354,7 @@ The trade-offs are laid out in full in xref:other/terminals-ssh-tmux-mosh.adoc#c
 
 == In this config
 
-Neovim needs to know whether it is running over one of these connections, because it changes how keys and the clipboard should behave. `lua/config/terminal.lua` works that out, and xref:other/terminals-ssh-tmux-mosh.adoc[Terminals, SSH, tmux and mosh] explains why the answer takes two steps under tmux and is currently wrong under mosh.
+Neovim needs to know whether it is running over one of these connections, because it changes how keys and the clipboard should behave. `lua/config/terminal.lua` works that out, and xref:other/terminals-ssh-tmux-mosh.adoc[Terminals, SSH, tmux and mosh] explains why the answer takes two steps under tmux and is currently wrong under mosh. The tmux and SSH settings this config needs on the remote end, and the preview ports to forward, are in xref:other/remote-editing-setup.adoc[Remote Editing Setup].
 
 == Further reading
 
