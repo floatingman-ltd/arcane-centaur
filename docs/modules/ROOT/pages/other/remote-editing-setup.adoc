@@ -2,7 +2,7 @@
 
 The settings on this page sit outside the Neovim configuration: a tmux config on the remote host, an SSH config on the machine you type at, and mosh if the link is slow or unreliable. The Neovim config detects some of what they do but cannot set any of it.
 
-For why each piece exists, see xref:other/terminals-ssh-tmux-mosh.adoc[Terminals, SSH, tmux and mosh]. This page is the configuration; that one is the background.
+For the everyday commands (connecting, tmux sessions and keys, starting mosh), see xref:other/remote-sessions-intro.adoc[Remote sessions: an introduction]. For why each piece exists, see xref:other/terminals-ssh-tmux-mosh.adoc[Terminals, SSH, tmux and mosh]. This page is the configuration; those are the background.
 
 The examples use `devbox` as the remote host's alias.
 
@@ -178,7 +178,7 @@ Under mosh, which forwards nothing, open the forwards with a second connection a
 ssh -N devbox
 ----
 
-`-N` runs no remote command, so the connection only carries the forwards.
+`-N` runs no remote command, so the connection only carries the forwards. This connection is ordinary SSH and dies when the network changes, even though mosh carries on. xref:other/remote-sessions-intro.adoc#web-dev-with-mosh[Web development over mosh] covers restarting it with `autossh`, and a private network as an alternative to tunnels.
 
 The ports are fixed in the configuration, which is why a static list works. If one becomes dynamic, this table stops being enough.
 
