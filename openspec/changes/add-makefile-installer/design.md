@@ -81,7 +81,17 @@ with a non-zero exit if any parser is missing afterwards. One list, so the Makef
 - *Alternative: duplicate the list in the Makefile.* Rejected for drift.
 
 ### D8 — Plugins via `Lazy! restore`, with the lockfile guarded
-The `plugins` target runs `nvim --headless "+Lazy! restore" +qa`, then fails if `git diff --quiet lazy-lock.json` reports a change (spec: the lockfile is unmodified). `checker.enabled = true` could otherwise race an update in.
+The `plugins` target runs `nvim --headless "+Lazy! restore" +qa`. It copies `lazy-lock.json` first, and fails with a diff if the file differs afterwards (spec: the lockfile is unmodified). The comparison is against the copy, not `git diff`, so a working tree with uncommitted lockfile changes is not mistaken for one the restore modified.
+
+`Lazy! restore` fetches every plugin even when nothing needs to move. That would make every re-run hit the network, so it is skipped when `scripts/lazy-lock-satisfied.lua` finds every enabled plugin already at its pinned commit.
+
+There is a catch. lazy installs missing plugins, and runs their builds, during startup, before that script runs. On a fresh machine the check's own startup therefore does the install. The script reports any task error from that startup with exit code 2, and the target fails on it. A later restore would not re-run a build, so that startup is the only session that can see the failure.
+
+**Headless lazy does not record failed builds as errors.** `Task:spawn` streams the process output but logs at ERROR level only in its non-headless branch, so `has_errors()` is always false for a failed build in a headless session. Both checks were inert until this was found. A container run with avante deliberately reverted to `yetone/avante.nvim` passed `make install` with the build failing.
+
+`scripts/lazy-headless-errors.lua` is loaded with `nvim --cmd` before `init.lua`. It hooks the module loader, because lazy is not yet cloned on a fresh machine, and wraps `Task:spawn` to call `self:error()` on a non-zero exit. Output still streams. A local reproduction against a scratch `XDG_*` tree then exited 2 and named `avante.nvim`.
+
+The shim reaches into a lazy internal (`lazy.manage.task`'s `spawn`). If lazy renames it, the shim stops wrapping and the checks go inert again, without failing. The negative container test in TEST_PLAN MI.5 exists to catch that.
 
 ### D9 — Shadow detection is a shared shell fragment
 `doctor` and `install` both run the same checks:
@@ -103,6 +113,15 @@ The rule for each tool:
 - **Install** when it is a pinned release binary or a non-interactive vendor installer: `lua` (lua-language-server and stylua releases), `dotnet` (`dotnet-install.sh` 8 and 10, the dotnet tools, the netcoredbg release), `haskell` (ghcup with `BOOTSTRAP_HASKELL_NONINTERACTIVE=1`), `lazygit`, and `wsl` (wslu via apt, win32yank release).
 - **Check-only** for anything account-bound or needing a re-login: `ai` (claude, copilot) and Docker itself. `docker` checks Docker plus Compose v2, then builds `docker/lisp-swank`.
 - `lisp` depends on `docker`, plus `mit-scheme` via apt. Clojure, Fennel and Janet are check-only with links, because their install routes vary too much to pin honestly.
+
+### D12 — Fresh-install defects found by `test-fresh` are fixed in this change
+The first two container runs on 2026-11-23 failed on three defects. None of them was caused by the Makefile; they are latent breakage that any fresh install hits, and only the existing machines' state had been hiding them. They are fixed here because `make install` cannot meet its spec until they are:
+
+- **avante.nvim's build never ran.** Upstream moved `yetone/avante.nvim` to `avante-corp/avante.nvim`. git follows the redirect, but avante's `build.sh` calls the GitHub API with `curl -s` and no `-L`, so it gets a 301 and an empty artifact URL. OX had no avante `build/` directory either. Fix: the spec now names `avante-corp/avante.nvim`. lazy's `origin` task switches existing clones' remotes on their next sync. The doc links are updated too.
+- **haskell-tools.nvim's lockfile branch was stale.** Upstream renamed its default branch from `master` to `main`. A fresh clone records `main`, so the lockfile was rewritten. Fix: the lockfile entry now says `main`, with the same commit.
+- **lazy.nvim was never at its pinned commit on a fresh machine.** The bootstrap in `lua/loader/init.lua` clones the `stable` tag, and `Lazy restore` does not move lazy.nvim itself, so the lockfile was rewritten to whatever `stable` was that day. Fix: after cloning, the bootstrap checks out the commit pinned in `lazy-lock.json`. This also helps the manual route.
+
+The `plugins` target now also fails when any plugin's build task errored (`scripts/lazy-restore-check.lua`), and prints the lockfile diff when the lockfile changes. Before this, the avante failure scrolled past in the clone output.
 
 ## Risks / Trade-offs
 

@@ -27,25 +27,7 @@ return {
     config = function()
       local ts = require("nvim-treesitter")
       ts.setup()
-      -- Common Lisp's parser is "commonlisp" (not "lisp"); Janet's is
-      -- "janet_simple" (there is no "janet" parser — it maps to the janet
-      -- filetype); plantuml has no tree-sitter parser. nvim-treesitter
-      -- registers the filetype<->language mapping for these automatically.
-      ts.install({
-        "commonlisp",
-        "clojure",
-        "scheme",
-        "fennel",
-        "janet_simple",
-        "lua",
-        "fsharp",
-        "vim",
-        "markdown",
-        "markdown_inline",
-        "http",
-        "c_sharp",
-        "haskell",
-      })
+      ts.install(require("config.treesitter_parsers"))
 
       -- Treesitter indenting is only usable where nvim-treesitter ships an
       -- indents.scm for the language. Setting indentexpr without one is worse

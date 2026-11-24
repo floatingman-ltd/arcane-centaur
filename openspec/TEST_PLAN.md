@@ -4387,3 +4387,109 @@ Mostly documentation: every user command that plugins define and a user would ty
 1. `git checkout main && git pull --rebase`
 
 - [ ] `nvim` on `main` with the variable unset behaves as AS.1
+
+---
+
+## Change · add-makefile-installer
+
+**Branch:** `feat/add-makefile-installer`
+
+A root `Makefile` provisions a host: `make install` runs `preflight apt neovim tree-sitter node config plugins parsers shadow-check`. `make doctor` reports and changes nothing. There are opt-in targets (`lazygit lua dotnet haskell docker lisp wsl ai`), and `make test-fresh` runs the install in a throwaway `ubuntu:24.04` container. The shell helpers are in `scripts/provision.sh`. The treesitter parser list moved to `lua/config/treesitter_parsers.lua` and is read by both the plugin spec and the `parsers` target. Docs: getting-started (new "One-command install" section, Neovim pinned to v0.12.6) and a "Make target" line per language in Language Setup.
+
+**Prerequisites:**
+- OX (WSL, has `/opt/nvim-linux-x86_64`, orphaned `neovim-runtime`, Windows `nvim.exe`; missing `unzip lua5.1 luarocks ripgrep fzf`), with sudo available interactively.
+- lisp-2, after its snap Neovim was removed.
+- Docker, for MI.5.
+
+### Prepare
+
+1. `git fetch origin && git checkout feat/add-makefile-installer`
+2. `find . -name '*.lua' -print0 | xargs -0 luac -p` (expect no output).
+3. `make` in the repo root.
+
+- [ ] Branch checked out, all Lua parses
+- [ ] `make` prints the target list with pinned versions substituted, and installs nothing
+
+### Validate
+
+#### MI.1 — Parser list move is behaviour-neutral
+
+1. Start `nvim`, run `:checkhealth nvim-treesitter`.
+2. Open a `.lua`, a `.janet` and a `.fs` file.
+
+- [ ] checkhealth lists the same 13 parsers as before the change
+- [ ] All three files are highlighted, and `:InspectTree` works in each
+
+#### MI.2 — `make doctor` on OX
+
+1. `make doctor`
+2. `env PATH=/usr/bin:/bin make doctor`
+
+- [ ] Each tool shows ✓/✗ with version and path, and the missing apt packages point at `make apt`
+- [ ] Shadow section: `/opt/nvim-linux-x86_64/bin/nvim` marked as the one that runs, a warning for the orphaned `neovim-runtime` with `sudo apt purge neovim-runtime`, a note for Windows `nvim.exe` 0.10.4, and a warning that `win32yank.exe` comes from that Windows install
+- [ ] Step 2 warns that `~/.local/bin` is not on `PATH` and prints the line to add
+- [ ] `dpkg -l | grep neovim` is unchanged afterwards, and both runs exit 0
+
+#### MI.3 — `make install` on OX (an existing machine)
+
+1. `make install`, entering the sudo password when prompted.
+2. `make install` again.
+
+- [ ] Run 1 installs only the missing apt packages, and skips `neovim` (accepting `/opt`), `tree-sitter` and `node`
+- [ ] `plugins` and `parsers` complete, and `git diff --stat lazy-lock.json` is the same before and after
+- [ ] Run 2 reports every step satisfied and does not prompt for sudo
+- [ ] In `nvim`, `:Lazy sync` reports avante's origin changed to `avante-corp/avante.nvim` and its build succeeds, `~/.local/share/nvim/lazy/avante.nvim/build/` exists, and `<leader>aa` opens the avante panel
+
+#### MI.4 — Failure and recovery
+
+1. `make tree-sitter TS_VERSION=0.0.0` with `tree-sitter` temporarily moved off `PATH`.
+2. `sudo make install`.
+3. Put a fake `tree-sitter` script printing `tree-sitter 0.20.8` earlier on `PATH`, then `make tree-sitter`.
+
+- [ ] Step 1 stops with `download failed` and `make: *** [Makefile:…: tree-sitter] Error 1`, and nothing new appears in `~/.local/bin`
+- [ ] Step 2 refuses with the run-as-yourself message
+- [ ] Step 3 installs 0.27.1, then warns that your shell still resolves the 0.20.8 one first
+
+#### MI.5 — Fresh machine in a container
+
+1. `make test-fresh`
+2. `make test-fresh TEST_TARGETS="install lua lazygit"`
+3. In a scratch copy of the tree, change `lua/plugins/avante.lua` back to `"yetone/avante.nvim"` and run `make test-fresh` from it. This checks that a plugin build failure is caught; see design D8.
+
+- [ ] Run 1 ends with `fresh make install succeeded`, and its re-run section shows no lazy task running
+- [ ] Run 2 ends with `fresh make install lua lazygit succeeded`
+- [ ] Run 3 fails at `plugins` with `task failed during startup install … avante.nvim`
+
+#### MI.6 — lisp-2 after the snap removal
+
+1. On lisp-2: `git pull`, `make doctor`, then `make install`.
+
+- [ ] doctor reports no snap, and `make install` completes; `nvim` opens with highlighting
+
+#### MI.7 — Opt-in targets on a real host
+
+1. `make lua`, then open a Lua file and save it.
+2. `make ai`, then `PATH=/usr/bin:/bin make ai`.
+3. `make wsl` on OX.
+
+- [ ] lua_ls attaches (`:checkhealth vim.lsp`), and save runs stylua
+- [ ] `make ai` reports `claude`; the reduced-PATH run warns with the docs link and installs nothing
+- [ ] `make wsl` installs wslu and `win32yank.exe` into `~/.local/bin`, and `make doctor` then shows `win32yank.exe` from `~/.local/bin`
+
+#### MI.8 — Docs build
+
+1. `./docker/antora/run.sh antora-playbook.yml`
+
+- [ ] No new warnings; the `#one-command` anchor renders and the four Language Setup "Make target" lines link to it
+
+### Raise PR & merge
+
+- [ ] Every box above is ticked
+- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
+- [ ] Merged
+
+### Post-merge
+
+1. `git checkout main && git pull --rebase`, then `make doctor`.
+
+- [ ] Same report as MI.2

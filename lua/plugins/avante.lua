@@ -22,7 +22,10 @@
 
 return {
   {
-    "yetone/avante.nvim",
+    -- Transferred from yetone/avante.nvim. The old name still redirects for git, but
+    -- build.sh queries the GitHub API with `curl -s` (no -L), gets a 301, and the
+    -- prebuilt-binary download fails — so the build silently never ran.
+    "avante-corp/avante.nvim",
     event = "VeryLazy",
     version = "v0.1.*",
     build = "make",

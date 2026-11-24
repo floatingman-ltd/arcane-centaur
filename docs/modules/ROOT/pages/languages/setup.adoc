@@ -115,6 +115,8 @@ xref:languages/lisp.adoc[the Lisp guide].
 
 Guide: xref:languages/lua.adoc#prerequisites[Lua Prerequisites]
 
+*Make target:* `make lua` installs both tools below at the versions pinned in the `Makefile`. See xref:getting-started.adoc#one-command[One-command install].
+
 [cols="1,1,2",options="header"]
 |===
 |Dependency |Purpose |Install
@@ -136,6 +138,8 @@ never blocked and nothing errors.
 == .NET (C# and F#)
 
 Guide: xref:languages/dotnet.adoc#prerequisites[.NET Prerequisites]
+
+*Make target:* `make dotnet` installs both SDKs, every tool below, Roslyn and netcoredbg at the versions pinned in the `Makefile`. See xref:getting-started.adoc#one-command[One-command install].
 
 [cols="1,1,2",options="header"]
 |===
@@ -185,6 +189,8 @@ archive for your platform and put the binary on `$PATH`.
 
 Guide: xref:languages/haskell.adoc#prerequisites[Haskell Prerequisites]
 
+*Make target:* `make haskell` installs ghcup, GHC, cabal and HLS. `haskell-debug-adapter` is left to you — its cabal build is slow. See xref:getting-started.adoc#one-command[One-command install].
+
 [cols="1,1,2",options="header"]
 |===
 |Dependency |Purpose |Install
@@ -219,6 +225,8 @@ installed. This is why the Haskell debugging validation step (`§7.5` in
 == Lisp family
 
 Guide: xref:languages/lisp.adoc#prerequisites[Lisp Prerequisites]
+
+*Make target:* `make lisp` builds the lisp-swank images and installs MIT Scheme; it only checks for Clojure, Fennel and Janet. See xref:getting-started.adoc#one-command[One-command install].
 
 The Common Lisp REPLs are containerized — you do not install SBCL, CCL, ECL, or ABCL on the host.
 See xref:getting-started.adoc#sbcl-swank[the lisp-swank container] for the compose commands and

@@ -89,7 +89,7 @@ Every extension in this configuration, with its purpose in one line. *Built here
 
 3+h|AI
 |https://github.com/coder/claudecode.nvim[claudecode.nvim] |Runs a Claude Code session that can see the editor and propose diffs (`<leader>gc`). |xref:ai/ai-tools.adoc[AI Tools]
-|https://github.com/yetone/avante.nvim[avante.nvim] |Chat panel backed by a local Ollama model (`<leader>a`). |xref:ai/ai-tools.adoc[AI Tools]
+|https://github.com/avante-corp/avante.nvim[avante.nvim] |Chat panel backed by a local Ollama model (`<leader>a`). |xref:ai/ai-tools.adoc[AI Tools]
 |https://github.com/MunifTanjim/nui.nvim[nui.nvim] |UI component library avante.nvim depends on. |—
 |https://github.com/nvim-lua/plenary.nvim[plenary.nvim] |Lua utility library used by avante.nvim, easy-dotnet.nvim and todo-comments.nvim. |—
 

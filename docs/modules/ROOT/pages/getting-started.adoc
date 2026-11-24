@@ -6,6 +6,7 @@ This guide covers everything you need before opening this configuration for the 
 
 [cols="1,3"]
 |===
+| xref:#one-command[One-command install] | `make install` does everything below on Ubuntu/WSL
 | xref:#neovim[Neovim ≥ 0.12] | Tarball and AppImage install methods
 | xref:#required-everyone[Required for everyone] | The tools nothing works without — install before first launch
 | xref:#quick-start[Quick Start] | Clone the repo and launch Neovim
@@ -24,6 +25,64 @@ so you install only what you actually use.
 ====
 
 ---
+[[one-command]]
+== One-command install (Ubuntu / WSL)
+
+The repo's `Makefile` performs the xref:#neovim[Neovim] and xref:#required-everyone[Required for
+everyone] steps on this page, then installs the plugins and builds the treesitter parsers.
+Ubuntu or Debian on x86_64 only; elsewhere, follow the manual steps below.
+
+[source,sh]
+----
+sudo apt install -y git make
+git clone https://github.com/floatingman-ltd/arcane-centaur ~/.config/nvim
+cd ~/.config/nvim
+make install
+----
+
+* *Run it as yourself, not with `sudo`.* Only the apt step escalates, and it calls `sudo` itself.
+* *Re-run it freely.* A step skips any tool already present at a sufficient version — including
+  one installed some other way, such as Neovim under `/opt` — so a re-run after a failure resumes
+  where it stopped.
+* *A failure stops the run and names the step*, as `make: *** [tree-sitter] Error 1`. Repair one
+  tool on its own with `make <step>`: `apt`, `neovim`, `tree-sitter`, `node`, `plugins`, `parsers`.
+* *Plugins install at the versions in `lazy-lock.json`*, and the parsers are fully built when
+  `make install` returns — there is no first-launch wait.
+* *It never edits your shell rc files*, except that nvm's own installer adds its loader lines. If
+  `~/.local/bin` is not on your `PATH`, `make install` prints the line to add.
+
+`make doctor` reports every tool's presence and version, whether `~/.local/bin` is on `PATH`, and
+any other Neovim install that could shadow this one — a snap, an apt `neovim` or orphaned
+`neovim-runtime`, an AppImage, or a Windows `nvim.exe` seen from WSL. It suggests removal commands
+but never removes anything. Run plain `make` for the full target list.
+
+Feature and language tooling is opt-in, one target each:
+
+[cols="1,3",options="header"]
+|===
+|Target |Installs
+|`make lazygit` |xref:#lazygit[LazyGit]
+|`make lua` |lua-language-server and stylua — xref:languages/setup.adoc#lua[Lua]
+|`make dotnet` |.NET 8 and 10 SDKs, the dotnet tools, Roslyn LSP, netcoredbg — xref:languages/setup.adoc#dotnet[.NET]
+|`make haskell` |ghcup, GHC, cabal, HLS — xref:languages/setup.adoc#haskell[Haskell]
+|`make lisp` |lisp-swank images and MIT Scheme; checks Clojure, Fennel and Janet — xref:languages/setup.adoc#lisp[Lisp]
+|`make wsl` |wslu and win32yank — xref:#wsl[WSL]
+|`make docker` |Check-only: Docker and Compose v2 — xref:#docker[Docker]
+|`make ai` |Check-only: the `claude` (or `copilot`) CLI — xref:#claude-cli[claude CLI]
+|===
+
+`make test-fresh` runs `make install` from your working tree in a throwaway `ubuntu:24.04`
+container — the way to check a Makefile change against a genuinely fresh machine.
+
+[NOTE]
+====
+*The Makefile owns the version pins* (`NVIM_VERSION`, `TS_VERSION`, `NVM_VERSION`,
+`LAZYGIT_VERSION` and the language tools, at the top of the file). The versions in the manual
+steps on this page match them; change both together. Override a pin for one run with, for
+example, `make tree-sitter TS_VERSION=0.27.2`.
+====
+
+---
 [[neovim]]
 == Neovim ≥ 0.12
 
@@ -33,7 +92,7 @@ The system package manager (`apt`, `dnf`, etc.) and Snap often lag behind. Use o
 
 [source,sh]
 ----
-curl -LO https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
+curl -LO https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz
 mkdir -p ~/.local/bin
 tar -xzf nvim-linux-x86_64.tar.gz -C ~/.local
 
@@ -59,7 +118,7 @@ AppImage exits with a `libfuse.so.2` error.
 ----
 sudo apt install -y libfuse2t64   # Ubuntu 24.04; the package is libfuse2 on 22.04
 
-curl -LO https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.appimage
+curl -LO https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.appimage
 chmod u+x nvim-linux-x86_64.appimage
 
 # Optional: install system-wide so `nvim` works from anywhere
@@ -76,7 +135,7 @@ nvim --version
 
 [TIP]
 ====
-If you see an older version, run `which nvim` to check which binary is being launched. An old `/usr/bin/nvim` can shadow a new `~/.local/bin/nvim` if PATH order is wrong.
+If you see an older version, run `type -a nvim` to see every binary on your `PATH` — the first one runs. An old `/usr/bin/nvim` or a snap can shadow a new `~/.local/bin/nvim`; `make doctor` lists them all and suggests how to remove the extras.
 ====
 
 ---
