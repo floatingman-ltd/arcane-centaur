@@ -50,6 +50,7 @@ Not breaking. The manual route still works.
 | `docs/.../getting-started.adoc` | "One-command install" section; version notes point at the Makefile pins |
 | `docs/.../languages/setup.adoc` | a line per language naming its `make` target |
 | `openspec/TEST_PLAN.md` | new `## Change · add-makefile-installer` section |
+| `lua/plugins/avante.lua`, `lazy-lock.json`, `lua/loader/init.lua` | fresh-install defects found by `make test-fresh`: avante's transferred repo, haskell-tools' renamed branch, lazy.nvim's bootstrap pin (design D12) |
 
 **Runtime behaviour changes only via the parser-list move.** The Makefile itself runs outside Neovim. Manual validation must still cover a real `make install` on a clean host, not only `make test-fresh`.
 
