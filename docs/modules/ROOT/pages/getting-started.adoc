@@ -30,6 +30,8 @@ so you install only what you actually use.
 
 The repo's `Makefile` performs the xref:#neovim[Neovim] and xref:#required-everyone[Required for
 everyone] steps on this page, then installs the plugins and builds the treesitter parsers.
+Release binaries (Neovim, `tree-sitter`, Node.js, and the opt-in lazygit, Lua and netcoredbg
+tools) are installed by https://mise.jdx.dev[mise], which the Makefile installs first.
 Ubuntu or Debian on x86_64 only; elsewhere, follow the manual steps below.
 
 [source,sh]
@@ -40,19 +42,30 @@ cd ~/.config/nvim
 make install
 ----
 
+Then add the mise shims and `~/.local/bin` to your `PATH` in `~/.zshrc` (or `~/.bashrc`), after any
+nvm lines, and open a new shell. `make install` prints this line when it is missing:
+
+[source,sh]
+----
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+----
+
 * *Run it as yourself, not with `sudo`.* Only the apt step escalates, and it calls `sudo` itself.
-* *Re-run it freely.* A step skips any tool already present at a sufficient version — including
-  one installed some other way, such as Neovim under `/opt` — so a re-run after a failure resumes
-  where it stopped.
+* *Re-run it freely.* A step skips any tool already at its pin, so a re-run after a failure
+  resumes where it stopped.
+* *Pinned tools converge to the pin.* A Neovim already installed some other way, such as under
+  `/opt`, does not stop mise installing the pinned one; `make doctor` then warns while the other
+  one resolves first on your `PATH`.
 * *A failure stops the run and names the step*, as `make: *** [tree-sitter] Error 1`. Repair one
-  tool on its own with `make <step>`: `apt`, `neovim`, `tree-sitter`, `node`, `plugins`, `parsers`.
+  tool on its own with `make <step>`: `apt`, `mise`, `neovim`, `tree-sitter`, `node`, `plugins`,
+  `parsers`.
 * *Plugins install at the versions in `lazy-lock.json`*, and the parsers are fully built when
   `make install` returns — there is no first-launch wait.
-* *It never edits your shell rc files*, except that nvm's own installer adds its loader lines. If
-  `~/.local/bin` is not on your `PATH`, `make install` prints the line to add.
+* *It never edits your shell rc files.* It prints the `PATH` line above instead.
 
-`make doctor` reports every tool's presence and version, whether `~/.local/bin` is on `PATH`, and
-any other Neovim install that could shadow this one — a snap, an apt `neovim` or orphaned
+`make doctor` reports every tool's presence and version, whether the mise shims and
+`~/.local/bin` are on `PATH`, any tool your shell resolves somewhere other than mise's pin (an nvm
+`node`, say), whether each pin file is active, and any other Neovim install that could shadow this one — a snap, an apt `neovim` or orphaned
 `neovim-runtime`, an AppImage, or a Windows `nvim.exe` seen from WSL. It suggests removal commands
 but never removes anything. Run plain `make` for the full target list.
 
@@ -76,10 +89,14 @@ container — the way to check a Makefile change against a genuinely fresh machi
 
 [NOTE]
 ====
-*The Makefile owns the version pins* (`NVIM_VERSION`, `TS_VERSION`, `NVM_VERSION`,
-`LAZYGIT_VERSION` and the language tools, at the top of the file). The versions in the manual
-steps on this page match them; change both together. Override a pin for one run with, for
-example, `make tree-sitter TS_VERSION=0.27.2`.
+*Where the version pins live.* Tools mise installs are pinned in `mise/<group>.toml`: `base.toml`
+(Neovim, `tree-sitter`, Node.js), `lazygit.toml`, `lua.toml` and `dotnet.toml` (netcoredbg). To
+bump one, edit its file and re-run its target. The target installs the new version, then copies
+the file into `~/.config/mise/conf.d/`, which is the point the change takes effect machine-wide; a
+failed bump leaves the previous version in force. The tools mise does not install (mise itself,
+Roslyn, win32yank, the .NET SDK channels) are pinned at the top of the `Makefile` and can be
+overridden for one run, for example `make dotnet ROSLYN_VERSION=…`. The versions in the manual
+steps on this page match the pins; change both together.
 ====
 
 ---
@@ -551,7 +568,11 @@ Required by `bracey.vim`'s build step (`npm install`, live HTML preview), which 
 launch and fails without it. `markdown-preview.nvim` downloads a prebuilt binary and does not need
 Node.
 
-Use https://github.com/nvm-sh/nvm[nvm] to install Node.js without root:
+`make install` installs Node.js 24.22.3 through mise (pinned in `mise/base.toml`), and no nvm is
+needed. On a machine that already uses nvm, both can stay: put the mise shims line after nvm's
+lines in your rc file so the pinned `node` resolves first, and `make doctor` warns if it does not.
+
+To install it by hand instead, use https://github.com/nvm-sh/nvm[nvm], which works without root:
 
 [source,sh]
 ----

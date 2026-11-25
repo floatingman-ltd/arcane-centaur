@@ -115,7 +115,7 @@ xref:languages/lisp.adoc[the Lisp guide].
 
 Guide: xref:languages/lua.adoc#prerequisites[Lua Prerequisites]
 
-*Make target:* `make lua` installs both tools below at the versions pinned in the `Makefile`. See xref:getting-started.adoc#one-command[One-command install].
+*Make target:* `make lua` installs both tools below through mise, at the versions pinned in `mise/lua.toml` (lua-language-server 3.18.2, stylua 2.6.0). See xref:getting-started.adoc#one-command[One-command install].
 
 [cols="1,1,2",options="header"]
 |===
@@ -139,7 +139,7 @@ never blocked and nothing errors.
 
 Guide: xref:languages/dotnet.adoc#prerequisites[.NET Prerequisites]
 
-*Make target:* `make dotnet` installs both SDKs, every tool below, Roslyn and netcoredbg at the versions pinned in the `Makefile`. See xref:getting-started.adoc#one-command[One-command install].
+*Make target:* `make dotnet` installs both SDKs, every tool below and Roslyn at the versions pinned in the `Makefile`, and netcoredbg 3.2.0-1092 through mise (`mise/dotnet.toml`). See xref:getting-started.adoc#one-command[One-command install].
 
 [cols="1,1,2",options="header"]
 |===

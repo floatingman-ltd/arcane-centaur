@@ -4,27 +4,26 @@
 #   make install    base toolchain + plugins + treesitter parsers
 #   make doctor     report what is installed, what is missing, what shadows nvim
 #
-# Every target is idempotent: a tool already present at a sufficient version is
-# left alone, so re-running after a failure resumes where it stopped. Any
-# failing command stops the run and make names the failed target.
+# Every target is idempotent, so re-running after a failure resumes where it
+# stopped. Any failing command stops the run and make names the failed target.
 #
-# Version pins live here and are the source of truth for the docs
-# (docs/modules/ROOT/pages/getting-started.adoc, languages/setup.adoc).
-# Override any of them on the command line: make tree-sitter TS_VERSION=0.27.2
+# Two kinds of pin (design D4, D13):
+#   - Release binaries (Neovim, tree-sitter, Node, lazygit, lua-language-server,
+#     stylua, netcoredbg) are pinned in mise/<group>.toml and installed by mise.
+#     To bump one, edit that file and re-run its target.
+#   - Tools mise cannot fetch (mise itself, Roslyn, win32yank, the .NET SDK
+#     channels) are pinned below. Override on the command line, e.g.
+#     make dotnet ROSLYN_VERSION=5.4.0-2.26179.14
+# The docs (getting-started.adoc, languages/setup.adoc) state both kinds and
+# must match them.
 
-# ── Pins (what gets installed) ────────────────────────────────────────────────
-NVIM_VERSION     ?= v0.12.6
-TS_VERSION       ?= 0.27.1
-NVM_VERSION      ?= 0.40.8
-LAZYGIT_VERSION  ?= 0.65.1
-LUALS_VERSION    ?= 3.18.2
-STYLUA_VERSION   ?= 2.6.0
-NETCOREDBG_VERSION ?= 3.2.0-1092
+# ── Pins for tools mise does not install ─────────────────────────────────────
+MISE_VERSION     ?= 2026.11.14
 ROSLYN_VERSION   ?= 5.4.0-2.26179.14
 WIN32YANK_VERSION ?= 0.1.1
 DOTNET_CHANNELS  ?= 10.0 8.0
 
-# ── Minimums (what gets accepted if already installed) ───────────────────────
+# ── Minimums (what verify accepts; mise/*.toml holds what gets installed) ────
 NVIM_MIN := 0.12.0
 TS_MIN   := 0.26.1
 NODE_MIN := 18.0.0
@@ -39,22 +38,26 @@ MAKEFLAGS += --no-print-directory
 
 LIB := $(CURDIR)/scripts/provision.sh
 BIN := $(HOME)/.local/bin
+MISE_DATA := $(or $(MISE_DATA_DIR),$(HOME)/.local/share/mise)
+SHIMS := $(MISE_DATA)/shims
+MISE_CONF_D := $(or $(XDG_CONFIG_HOME),$(HOME)/.config)/mise/conf.d
+export SHIMS BIN MISE_CONF_D
 
-# doctor reports the PATH you actually have; recipes get ~/.local/bin (and the
-# per-language tool dirs) prepended so later steps find what earlier ones put there.
+# doctor reports the PATH you actually have; recipes get the mise shims,
+# ~/.local/bin and the per-language tool dirs prepended so later steps find
+# what earlier ones installed. Shims come first so mise's pins win.
 ORIG_PATH := $(PATH)
 export ORIG_PATH
-export PATH := $(BIN):$(HOME)/.dotnet:$(HOME)/.dotnet/tools:$(HOME)/.ghcup/bin:$(PATH)
+export PATH := $(SHIMS):$(BIN):$(HOME)/.dotnet:$(HOME)/.dotnet/tools:$(HOME)/.ghcup/bin:$(PATH)
 export DOTNET_ROOT ?= $(HOME)/.dotnet
 
 GH := https://github.com
 TEST_IMAGE ?= ubuntu:24.04
 
 # Variables substituted into the help text's target descriptions.
-HELP_VARS := NVIM_VERSION NVIM_MIN TS_VERSION TS_MIN NVM_VERSION NODE_MIN LAZYGIT_VERSION \
-             LUALS_VERSION STYLUA_VERSION DOTNET_CHANNELS WIN32YANK_VERSION TEST_IMAGE TEST_TARGETS
+HELP_VARS := NVIM_MIN TS_MIN NODE_MIN MISE_VERSION DOTNET_CHANNELS WIN32YANK_VERSION TEST_IMAGE TEST_TARGETS
 
-.PHONY: help install preflight apt neovim tree-sitter node config plugins parsers \
+.PHONY: help install preflight apt mise neovim tree-sitter node base-active config plugins parsers \
         shadow-check doctor lazygit lua dotnet haskell docker lisp wsl ai test-fresh
 
 help: ## List targets (this message)
@@ -62,16 +65,16 @@ help: ## List targets (this message)
 	grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) \
 	  | awk -F':.*## ' '{ printf "  %-13s %s\n", $$1, $$2 }' \
 	  | sed $(foreach v,$(HELP_VARS),-e 's|$$($(v))|$($(v))|g')
-	printf '\nBase steps run by install, in order: preflight apt neovim tree-sitter node config plugins parsers shadow-check\n'
-	printf 'Pins: NVIM_VERSION=%s TS_VERSION=%s NVM_VERSION=%s LAZYGIT_VERSION=%s\n' \
-	  '$(NVIM_VERSION)' '$(TS_VERSION)' '$(NVM_VERSION)' '$(LAZYGIT_VERSION)'
+	printf '\nBase steps run by install, in order: preflight apt mise neovim tree-sitter node base-active config plugins parsers shadow-check\n'
+	printf 'Pins: mise/*.toml for release binaries; MISE_VERSION=%s ROSLYN_VERSION=%s WIN32YANK_VERSION=%s\n' \
+	  '$(MISE_VERSION)' '$(ROSLYN_VERSION)' '$(WIN32YANK_VERSION)'
 
 # ── Base toolchain ────────────────────────────────────────────────────────────
 
-install: preflight apt neovim tree-sitter node config plugins parsers shadow-check ## Install the base toolchain, plugins and treesitter parsers
+install: preflight apt mise neovim tree-sitter node base-active config plugins parsers shadow-check ## Install the base toolchain, plugins and treesitter parsers
 	@. $(LIB)
 	step "make install complete"
-	case ":$$ORIG_PATH:" in *":$(BIN):"*) ;; *) warn "$(BIN) is not on your shell's PATH — add to your rc file: export PATH=\"\$$HOME/.local/bin:\$$PATH\"" ;; esac
+	path_hint
 	ok "start nvim; run :checkhealth to review optional features"
 
 preflight:
@@ -87,57 +90,46 @@ apt: ## Install the apt base packages (uses sudo)
 	step "apt base packages"
 	apt_ensure build-essential ca-certificates git curl unzip lua5.1 luarocks ripgrep fzf wl-clipboard
 
-neovim: ## Install Neovim $(NVIM_VERSION) into ~/.local (skips if >= $(NVIM_MIN) is on PATH)
+mise: ## Install mise $(MISE_VERSION) into ~/.local/bin (installs the pinned tools below)
 	@. $(LIB)
 	refuse_root
-	step "neovim (>= $(NVIM_MIN))"
-	skip_if_ok nvim $(NVIM_MIN)
+	step "mise $(MISE_VERSION)"
+	if have mise && [ "$$(ver_of mise)" = "$(MISE_VERSION)" ]; then ok "mise $(MISE_VERSION) already installed ($$(command -v mise)) — skipping"; exit 0; fi
 	require_x86_64
 	mktmp
-	fetch $(GH)/neovim/neovim/releases/download/$(NVIM_VERSION)/nvim-linux-x86_64.tar.gz "$$TMP/nvim.tar.gz"
-	tar -xzf "$$TMP/nvim.tar.gz" -C "$$TMP"
-	v=$$(ver_of "$$TMP/nvim-linux-x86_64/bin/nvim")
-	version_ge "$$v" $(NVIM_MIN) || die "downloaded nvim reports '$$v', need >= $(NVIM_MIN)"
-	mkdir -p $(HOME)/.local $(BIN)
-	if [ -d $(HOME)/.local/nvim-linux-x86_64 ]; then mv $(HOME)/.local/nvim-linux-x86_64 "$$TMP/old"; fi
-	mv "$$TMP/nvim-linux-x86_64" $(HOME)/.local/
-	ln -sfn $(HOME)/.local/nvim-linux-x86_64/bin/nvim $(BIN)/nvim
-	verify_tool nvim $(NVIM_MIN) $(BIN)/nvim
-
-tree-sitter: ## Install the tree-sitter CLI $(TS_VERSION) (skips if >= $(TS_MIN))
-	@. $(LIB)
-	refuse_root
-	step "tree-sitter CLI (>= $(TS_MIN))"
-	skip_if_ok tree-sitter $(TS_MIN)
-	require_x86_64
-	mktmp
-	fetch $(GH)/tree-sitter/tree-sitter/releases/download/v$(TS_VERSION)/tree-sitter-linux-x64.gz "$$TMP/tree-sitter.gz"
-	gunzip "$$TMP/tree-sitter.gz"
-	chmod 755 "$$TMP/tree-sitter"
-	v=$$(ver_of "$$TMP/tree-sitter")
-	version_ge "$$v" $(TS_MIN) || die "downloaded tree-sitter reports '$$v', need >= $(TS_MIN)"
+	fetch $(GH)/jdx/mise/releases/download/v$(MISE_VERSION)/mise-v$(MISE_VERSION)-linux-x64 "$$TMP/mise"
+	chmod 755 "$$TMP/mise"
+	v=$$(ver_of "$$TMP/mise")
+	[ "$$v" = "$(MISE_VERSION)" ] || die "downloaded mise reports '$$v', expected $(MISE_VERSION)"
 	mkdir -p $(BIN)
-	install -m 755 "$$TMP/tree-sitter" $(BIN)/tree-sitter
-	verify_tool tree-sitter $(TS_MIN) $(BIN)/tree-sitter
+	install -m 755 "$$TMP/mise" $(BIN)/mise
+	verify_tool mise $(MISE_VERSION) $(BIN)/mise
 
-node: ## Install Node.js LTS via nvm $(NVM_VERSION) (skips if node >= $(NODE_MIN))
+neovim: mise ## Install Neovim at the mise/base.toml pin (needs >= $(NVIM_MIN))
 	@. $(LIB)
 	refuse_root
-	step "node (>= $(NODE_MIN)) via nvm"
-	load_nvm
-	skip_if_ok node $(NODE_MIN)
-	if [ ! -s "$$NVM_DIR/nvm.sh" ]; then
-	  mktmp
-	  fetch https://raw.githubusercontent.com/nvm-sh/nvm/v$(NVM_VERSION)/install.sh "$$TMP/nvm-install.sh"
-	  bash "$$TMP/nvm-install.sh"
-	  load_nvm
-	fi
-	set +u
-	nvm install --lts
-	nvm alias default 'lts/*'
-	set -u
-	verify_tool node $(NODE_MIN)
-	verify_tool npm 1.0.0
+	mise_install base neovim
+	mise_verify base neovim nvim $(NVIM_MIN)
+
+tree-sitter: mise ## Install the tree-sitter CLI at the mise/base.toml pin (needs >= $(TS_MIN))
+	@. $(LIB)
+	refuse_root
+	mise_install base tree-sitter
+	mise_verify base tree-sitter tree-sitter $(TS_MIN)
+
+node: mise ## Install Node.js at the mise/base.toml pin (needs >= $(NODE_MIN))
+	@. $(LIB)
+	refuse_root
+	mise_install base node
+	mise_verify base node node $(NODE_MIN)
+
+base-active: # (internal) the base pins are active: each tool resolves through the shims
+	@. $(LIB)
+	step "base toolchain through the mise shims"
+	verify_tool nvim $(NVIM_MIN) $(SHIMS)/nvim
+	verify_tool tree-sitter $(TS_MIN) $(SHIMS)/tree-sitter
+	verify_tool node $(NODE_MIN) $(SHIMS)/node
+	verify_tool npm 1.0.0 $(SHIMS)/npm
 
 config: ## Check this checkout is the config nvim loads
 	@. $(LIB)
@@ -150,7 +142,6 @@ plugins: config ## Install plugins at their lazy-lock.json versions (headless La
 	refuse_root
 	step "plugins (Lazy! restore)"
 	have nvim || die "nvim not found — run make neovim first"
-	load_nvm
 	have npm || warn "npm not found — plugin build steps that need it (bracey.vim) will fail; run make node"
 	mktmp
 	cp lazy-lock.json "$$TMP/lazy-lock.before"
@@ -191,15 +182,15 @@ parsers: config ## Build the treesitter parsers (blocks until done)
 	echo
 	ok "parsers built"
 
-shadow-check: ## Warn about other Neovim installs (never removes anything)
+shadow-check: ## Warn about other Neovim installs and tools that bypass mise's pins (never removes anything)
 	@. $(LIB)
+	mise_shadow_check
 	shadow_check
 
 # ── Reporting ─────────────────────────────────────────────────────────────────
 
 doctor: ## Report installed tools, versions, PATH and shadowing installs (changes nothing)
 	@. $(LIB)
-	load_nvm
 	report() { # report NAME MIN TARGET [CMD]
 	  local n=$$1 min=$$2 t=$$3 c=$${4:-$$1} v
 	  if have "$$c"; then
@@ -209,6 +200,7 @@ doctor: ## Report installed tools, versions, PATH and shadowing installs (change
 	  else printf '  %s✗%s %-38s %-12s make %s\n' "$$_c_err" "$$_c_off" "$$n" "missing" "$$t"; fi
 	}
 	step "Base (make install)"
+	report mise 0 mise
 	report nvim $(NVIM_MIN) neovim
 	report tree-sitter $(TS_MIN) tree-sitter
 	report "cc (build-essential)" 0 apt cc
@@ -232,58 +224,31 @@ doctor: ## Report installed tools, versions, PATH and shadowing installs (change
 	report claude 0 "ai (check-only)"
 	if is_wsl; then report win32yank.exe 0 wsl; report wslview 0 wsl; fi
 	step "PATH"
-	case ":$$ORIG_PATH:" in
-	  *":$(BIN):"*) ok "$(BIN) is on PATH" ;;
-	  *) warn "$(BIN) is not on PATH — add to your shell rc file: export PATH=\"\$$HOME/.local/bin:\$$PATH\"" ;;
-	esac
+	path_hint
+	mise_shadow_check
 	shadow_check
+	step "mise pin files (active = copied into $(MISE_CONF_D))"
+	mise_pins_drift
 
 # ── Opt-in feature targets ────────────────────────────────────────────────────
 
-lazygit: ## Install lazygit $(LAZYGIT_VERSION) (LazyGit float)
+lazygit: mise ## Install lazygit at the mise/lazygit.toml pin (LazyGit float)
 	@. $(LIB)
 	refuse_root
-	step "lazygit"
-	skip_if_ok lazygit 0
-	require_x86_64
-	mktmp
-	fetch $(GH)/jesseduffield/lazygit/releases/download/v$(LAZYGIT_VERSION)/lazygit_$(LAZYGIT_VERSION)_linux_x86_64.tar.gz "$$TMP/lg.tgz"
-	tar -xzf "$$TMP/lg.tgz" -C "$$TMP" lazygit
-	"$$TMP/lazygit" --version >/dev/null
-	install -m 755 "$$TMP/lazygit" $(BIN)/lazygit
-	verify_tool lazygit 0 $(BIN)/lazygit
+	mise_install lazygit lazygit
+	mise_verify lazygit lazygit lazygit 0
+	verify_tool lazygit 0 $(SHIMS)/lazygit
 
-lua: ## Install lua-language-server $(LUALS_VERSION) and stylua $(STYLUA_VERSION)
+lua: mise ## Install lua-language-server and stylua at the mise/lua.toml pins
 	@. $(LIB)
 	refuse_root
-	require_x86_64
-	apt_ensure unzip
-	step "lua-language-server"
-	if have lua-language-server; then ok "lua-language-server $$(ver_of lua-language-server) already installed — skipping"
-	else
-	  mktmp
-	  fetch $(GH)/LuaLS/lua-language-server/releases/download/$(LUALS_VERSION)/lua-language-server-$(LUALS_VERSION)-linux-x64.tar.gz "$$TMP/luals.tgz"
-	  mkdir -p "$$TMP/luals" && tar -xzf "$$TMP/luals.tgz" -C "$$TMP/luals"
-	  "$$TMP/luals/bin/lua-language-server" --version >/dev/null
-	  rm -rf $(HOME)/.local/opt/lua-language-server && mkdir -p $(HOME)/.local/opt
-	  mv "$$TMP/luals" $(HOME)/.local/opt/lua-language-server
-	  # It resolves its scripts relative to itself, so wrap rather than symlink.
-	  printf '#!/bin/sh\nexec "$$HOME/.local/opt/lua-language-server/bin/lua-language-server" "$$@"\n' > $(BIN)/lua-language-server
-	  chmod 755 $(BIN)/lua-language-server
-	  verify_tool lua-language-server 0 $(BIN)/lua-language-server
-	fi
-	step "stylua"
-	if have stylua; then ok "stylua $$(ver_of stylua) already installed — skipping"
-	else
-	  mktmp
-	  fetch $(GH)/JohnnyMorganz/StyLua/releases/download/v$(STYLUA_VERSION)/stylua-linux-x86_64.zip "$$TMP/stylua.zip"
-	  unzip -q "$$TMP/stylua.zip" -d "$$TMP"
-	  chmod 755 "$$TMP/stylua" && "$$TMP/stylua" --version >/dev/null
-	  install -m 755 "$$TMP/stylua" $(BIN)/stylua
-	  verify_tool stylua 0 $(BIN)/stylua
-	fi
+	mise_install lua lua-language-server stylua
+	mise_verify lua lua-language-server lua-language-server 0
+	mise_verify lua stylua stylua 0
+	verify_tool lua-language-server 0 $(SHIMS)/lua-language-server
+	verify_tool stylua 0 $(SHIMS)/stylua
 
-dotnet: ## Install .NET SDKs ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and netcoredbg
+dotnet: mise ## Install .NET SDKs ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and netcoredbg
 	@. $(LIB)
 	refuse_root
 	require_x86_64
@@ -315,16 +280,9 @@ dotnet: ## Install .NET SDKs ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and 
 	  chmod 755 $(BIN)/Microsoft.CodeAnalysis.LanguageServer
 	  verify_tool Microsoft.CodeAnalysis.LanguageServer 0
 	fi
-	step "netcoredbg $(NETCOREDBG_VERSION)"
-	if have netcoredbg; then ok "already installed — skipping"
-	else
-	  fetch $(GH)/Samsung/netcoredbg/releases/download/$(NETCOREDBG_VERSION)/netcoredbg-linux-amd64.tar.gz "$$TMP/ncdbg.tgz"
-	  rm -rf $(HOME)/.local/share/netcoredbg && mkdir -p $(HOME)/.local/share/netcoredbg
-	  tar -xzf "$$TMP/ncdbg.tgz" -C $(HOME)/.local/share/netcoredbg
-	  printf '#!/bin/sh\nexec "$$HOME/.local/share/netcoredbg/netcoredbg/netcoredbg" "$$@"\n' > $(BIN)/netcoredbg
-	  chmod 755 $(BIN)/netcoredbg
-	  verify_tool netcoredbg 0
-	fi
+	mise_install dotnet github:Samsung/netcoredbg
+	mise_verify dotnet github:Samsung/netcoredbg netcoredbg 0
+	verify_tool netcoredbg 0 $(SHIMS)/netcoredbg
 	case ":$$ORIG_PATH:" in *":$(HOME)/.dotnet/tools:"*) ;; *)
 	  warn "~/.dotnet and ~/.dotnet/tools are not on your shell's PATH — add to ~/.zshenv (or ~/.profile):"
 	  printf '    export DOTNET_ROOT="$$HOME/.dotnet"\n    export PATH="$$HOME/.dotnet:$$HOME/.dotnet/tools:$$PATH"\n' ;;
@@ -394,8 +352,8 @@ ai: ## Check the AI agent CLI for this machine (check-only — account-bound)
 # ── Testing ───────────────────────────────────────────────────────────────────
 
 TEST_TARGETS ?= install
-PIN_VARS := NVIM_VERSION TS_VERSION NVM_VERSION LAZYGIT_VERSION LUALS_VERSION STYLUA_VERSION \
-            NETCOREDBG_VERSION ROSLYN_VERSION WIN32YANK_VERSION
+# Only the Makefile's own pins travel as arguments; the mise pins travel in mise/.
+PIN_VARS := MISE_VERSION ROSLYN_VERSION WIN32YANK_VERSION
 PIN_ARGS := $(foreach v,$(PIN_VARS),$(v)=$($(v))) DOTNET_CHANNELS=\"$(DOTNET_CHANNELS)\"
 
 test-fresh: ## Run make $(TEST_TARGETS) from this working tree in a throwaway $(TEST_IMAGE) container
@@ -410,6 +368,6 @@ test-fresh: ## Run make $(TEST_TARGETS) from this working tree in a throwaway $(
 	    su - ubuntu -c "mkdir -p ~/.config && cp -r /src ~/.config/nvim && cd ~/.config/nvim && make $(TEST_TARGETS) $(PIN_ARGS)"
 	    echo; echo "==> re-run: make install must change nothing"
 	    su - ubuntu -c "cd ~/.config/nvim && make install $(PIN_ARGS)" | tee /tmp/rerun.log
-	    if grep -E "✓ installed: |Downloading|Compiling parser|Running task" /tmp/rerun.log; then echo "re-run was not a no-op" >&2; exit 1; fi
+	    if grep -E "✓ installed: |mise ✓ |Downloading|Compiling parser|Running task" /tmp/rerun.log; then echo "re-run was not a no-op" >&2; exit 1; fi
 	  '
 	ok "fresh make $(TEST_TARGETS) succeeded"

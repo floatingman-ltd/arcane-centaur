@@ -12,9 +12,9 @@ The getting-started guide SHALL document `make install` before the manual steps.
 - **WHEN** a reader consults the Language Setup page for a language that has a make target
 - **THEN** that language's section SHALL name its `make` target
 
-### Requirement: Documented tool versions match the Makefile pins
-Every tool version stated in getting-started or Language Setup instructions SHALL equal the corresponding pin in the `Makefile`. The guide SHALL state that the Makefile is where the pins are maintained.
+### Requirement: Documented tool versions match the pins
+Every tool version stated in getting-started or Language Setup instructions SHALL equal the corresponding pin in `mise/*.toml` or the `Makefile`. The guide SHALL state where each kind of pin is maintained.
 
 #### Scenario: Pin is bumped
-- **WHEN** a Makefile version pin is changed
+- **WHEN** a pin in `mise/*.toml` or the Makefile is changed
 - **THEN** the same change SHALL update every docs page that states that version

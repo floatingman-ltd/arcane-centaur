@@ -165,6 +165,7 @@ Recorded here because they are the places where the plan is greenest relative to
 - **The three `LS.10`/`MA.6`/`FI.8` documentation boxes** — see group A.
 - **`add-fsharp-indent` `FI.6`** — passed live, and notably *without* the intermittent `.fsx` project-options error appearing. Its absence in one run is not evidence the flake is fixed.
 - **`add-terraform-support` tasks 0.3-0.5, 1.3, 2.3, 3.2-3.5, 4.2** — ticked 2026-09-21 on headless runs against the appimage plus direct CLI invocation: server attach, formatter availability, format-on-save at 499 ms, file ownership, absolute-path resolution, both `indents.scm` queries present, clean degradation with `PATH=/usr/bin:/bin`. No live session yet; none of the `TF.1`-`TF.9` boxes are ticked.
+- **`add-makefile-installer` tasks 9.1-9.4 and 9.6** — ticked 2026-11-25 on runs in throwaway `ubuntu:24.04` containers: fresh `make install lua lazygit` with a no-op re-run, partial-group activation, a failed pin bump leaving the previous version in force, a fake shadowing `tree-sitter`, `doctor`'s activation report, and shim latency. No real host has run the mise route yet. That is task 9.5 and TEST_PLAN `MI.3` and `MI.9`, on machines that still carry `/opt` Neovim, nvm `node` and `~/.local/bin` copies, which a container cannot reproduce.
 
 ---
 

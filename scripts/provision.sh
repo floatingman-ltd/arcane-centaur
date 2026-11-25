@@ -110,29 +110,102 @@ verify_tool() {
   fi
 }
 
-# skip_if_ok NAME MIN — exit the recipe successfully if NAME is already good enough.
-skip_if_ok() {
-  local v
-  if have "$1"; then
-    v=$(ver_of "$1")
-    if version_ge "$v" "$2"; then
-      ok "$1 $v already installed ($(command -v "$1")) — skipping"
-      exit 0
-    fi
-    warn "$1 $v at $(command -v "$1") is below $2 — installing the pinned release"
-  fi
+MISE_PINS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/mise"
+
+# The tools pinned in a mise/<group>.toml, one "name version" pair per line.
+mise_pins() {
+  awk -F' *= *' '/^\[/ { in_tools = ($0 == "[tools]"); next }
+    in_tools && NF == 2 && $0 !~ /^ *#/ { k = $1; v = $2; gsub(/"/, "", k); sub(/ *#.*/, "", v); gsub(/"/, "", v); print k, v }' "$1"
 }
 
-# Make nvm's node available to this recipe if nvm is installed. nvm is not
-# `set -u` safe, so relax it while sourcing.
-load_nvm() {
-  export NVM_DIR=${NVM_DIR:-$HOME/.nvm}
-  if [ -s "$NVM_DIR/nvm.sh" ]; then
-    set +u
-    # shellcheck disable=SC1091
-    . "$NVM_DIR/nvm.sh"
-    set -u
+# mise_install GROUP TOOL... — install each TOOL at its pin in mise/GROUP.toml,
+# then activate the group (design D13). Activation copies the file into mise's
+# global conf.d, and only once every pin in it is installed. Until then the
+# previous copy stays in force, so a failed or partial bump, or a checkout of
+# a branch with other pins, never changes which version the shims run.
+mise_install() {
+  local group=$1 src dest t v name ver missing=() specs=()
+  shift
+  src="$MISE_PINS_DIR/$group.toml"
+  [ -f "$src" ] || die "no pin file $src"
+  dest="$MISE_CONF_D/arcane-centaur-$group.toml"
+  step "mise install $* (pinned in mise/$group.toml)"
+  for t in "$@"; do
+    v=$(mise_pins "$src" | awk -v t="$t" '$1 == t { print $2 }')
+    [ -n "$v" ] || die "no pin for $t in mise/$group.toml"
+    specs+=("$t@$v")
+  done
+  mise install "${specs[@]}"
+  if cmp -s "$src" "$dest"; then
+    ok "mise/$group.toml already active"
+    return 0
   fi
+  while read -r name ver; do
+    mise where "$name@$ver" >/dev/null 2>&1 || missing+=("$name@$ver")
+  done < <(mise_pins "$src")
+  if [ ${#missing[@]} -gt 0 ]; then
+    warn "mise/$group.toml not activated yet — still to install: ${missing[*]}"
+    return 0
+  fi
+  mkdir -p "$MISE_CONF_D"
+  rm -f "$dest"
+  install -m 644 "$src" "$dest"
+  ok "activated mise/$group.toml as $dest"
+}
+
+# mise_verify GROUP TOOL CMD MIN — run CMD from TOOL's pinned install (not
+# through the shims, which only follow the active copy) and check its version.
+mise_verify() {
+  local ver v
+  ver=$(mise_pins "$MISE_PINS_DIR/$1.toml" | awk -v t="$2" '$1 == t { print $2 }')
+  v=$(mise exec "$2@$ver" -- "$3" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)
+  version_ge "$v" "$4" || die "$3 from $2@$ver reports '${v:-unknown}', need >= $4"
+  ok "$3 $v ($2@$ver)"
+}
+
+# Report each pin file whose active copy differs from the repository's.
+mise_pins_drift() {
+  local src dest group
+  for src in "$MISE_PINS_DIR"/*.toml; do
+    group=$(basename "$src" .toml)
+    dest="$MISE_CONF_D/arcane-centaur-$group.toml"
+    if [ ! -e "$dest" ]; then
+      printf '    mise/%s.toml  not active\n' "$group"
+    elif cmp -s "$src" "$dest"; then
+      printf '    mise/%s.toml  active\n' "$group"
+    else
+      warn "mise/$group.toml differs from the active copy in $MISE_CONF_D — run its make target to apply it"
+    fi
+  done
+}
+
+# Print the PATH line to add when the user's shell lacks the mise shims or
+# ~/.local/bin. Recipes see both because the Makefile prepends them.
+path_hint() {
+  local miss=()
+  case ":$ORIG_PATH:" in *":$SHIMS:"*) ;; *) miss+=("$SHIMS") ;; esac
+  case ":$ORIG_PATH:" in *":$BIN:"*) ;; *) miss+=("$BIN") ;; esac
+  if [ ${#miss[@]} -eq 0 ]; then
+    ok "mise shims and $BIN are on PATH"
+    return 0
+  fi
+  warn "not on your shell's PATH: ${miss[*]} — add this to ~/.zshrc (or ~/.bashrc), after any nvm lines:"
+  # shellcheck disable=SC2016
+  printf '    export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"\n'
+}
+
+# Warn for each mise-managed command that the user's shell resolves somewhere
+# other than mise's shim (an nvm node, an /opt nvim, an old ~/.local/bin copy).
+mise_shadow_check() {
+  local c theirs
+  for c in nvim tree-sitter node npm lazygit lua-language-server stylua netcoredbg; do
+    [ -e "$SHIMS/$c" ] || continue
+    theirs=$(PATH=$ORIG_PATH command -v "$c" 2>/dev/null || true)
+    [ -n "$theirs" ] || continue
+    [ "$theirs" = "$SHIMS/$c" ] && continue
+    warn "in your shell, $c resolves to $theirs ($(ver_of "$theirs")), not mise's pin — put the shims first on PATH or remove the other one"
+  done
+  return 0
 }
 
 # The config directory Neovim will actually load.

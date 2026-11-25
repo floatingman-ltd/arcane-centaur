@@ -4394,7 +4394,7 @@ Mostly documentation: every user command that plugins define and a user would ty
 
 **Branch:** `feat/add-makefile-installer`
 
-A root `Makefile` provisions a host: `make install` runs `preflight apt neovim tree-sitter node config plugins parsers shadow-check`. `make doctor` reports and changes nothing. There are opt-in targets (`lazygit lua dotnet haskell docker lisp wsl ai`), and `make test-fresh` runs the install in a throwaway `ubuntu:24.04` container. The shell helpers are in `scripts/provision.sh`. The treesitter parser list moved to `lua/config/treesitter_parsers.lua` and is read by both the plugin spec and the `parsers` target. Docs: getting-started (new "One-command install" section, Neovim pinned to v0.12.6) and a "Make target" line per language in Language Setup.
+A root `Makefile` provisions a host: `make install` runs `preflight apt mise neovim tree-sitter node base-active config plugins parsers shadow-check`. Release binaries (Neovim, `tree-sitter`, Node, lazygit, lua-language-server, stylua, netcoredbg) are pinned in `mise/<group>.toml` and installed by mise; each group takes effect when its target copies the file into `~/.config/mise/conf.d/` (design D13). `make doctor` reports and changes nothing. There are opt-in targets (`lazygit lua dotnet haskell docker lisp wsl ai`), and `make test-fresh` runs the install in a throwaway `ubuntu:24.04` container. The shell helpers are in `scripts/provision.sh`. The treesitter parser list moved to `lua/config/treesitter_parsers.lua` and is read by both the plugin spec and the `parsers` target. Docs: getting-started (new "One-command install" section, Neovim pinned to v0.12.6) and a "Make target" line per language in Language Setup.
 
 **Prerequisites:**
 - OX (WSL, has `/opt/nvim-linux-x86_64`, orphaned `neovim-runtime`, Windows `nvim.exe`; missing `unzip lua5.1 luarocks ripgrep fzf`), with sudo available interactively.
@@ -4408,7 +4408,7 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt neovim t
 3. `make` in the repo root.
 
 - [ ] Branch checked out, all Lua parses
-- [ ] `make` prints the target list with pinned versions substituted, and installs nothing
+- [ ] `make` prints the target list with the minimums and Makefile pins substituted, and installs nothing
 
 ### Validate
 
@@ -4435,20 +4435,21 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt neovim t
 1. `make install`, entering the sudo password when prompted.
 2. `make install` again.
 
-- [ ] Run 1 installs only the missing apt packages, and skips `neovim` (accepting `/opt`), `tree-sitter` and `node`
+- [ ] Run 1 installs only the missing apt packages, installs mise and the `mise/base.toml` tools, and ends with `activated mise/base.toml`
+- [ ] `shadow-check` warns that `/opt/nvim-linux-x86_64/bin/nvim` (and any nvm `node`) resolves first in your shell
 - [ ] `plugins` and `parsers` complete, and `git diff --stat lazy-lock.json` is the same before and after
 - [ ] Run 2 reports every step satisfied and does not prompt for sudo
 - [ ] In `nvim`, `:Lazy sync` reports avante's origin changed to `avante-corp/avante.nvim` and its build succeeds, `~/.local/share/nvim/lazy/avante.nvim/build/` exists, and `<leader>aa` opens the avante panel
 
 #### MI.4 — Failure and recovery
 
-1. `make tree-sitter TS_VERSION=0.0.0` with `tree-sitter` temporarily moved off `PATH`.
+1. Change `tree-sitter` in `mise/base.toml` to `"0.0.0"`, run `make tree-sitter`, then `tree-sitter --version` and `make doctor`. Revert the pin with `git checkout mise/base.toml`.
 2. `sudo make install`.
 3. Put a fake `tree-sitter` script printing `tree-sitter 0.20.8` earlier on `PATH`, then `make tree-sitter`.
 
-- [ ] Step 1 stops with `download failed` and `make: *** [Makefile:…: tree-sitter] Error 1`, and nothing new appears in `~/.local/bin`
+- [ ] Step 1 stops with a mise `not found` error and `make: *** [Makefile:…: tree-sitter] Error 1`; `tree-sitter --version` still prints 0.27.1; `doctor` warns that `mise/base.toml` differs from the active copy
 - [ ] Step 2 refuses with the run-as-yourself message
-- [ ] Step 3 installs 0.27.1, then warns that your shell still resolves the 0.20.8 one first
+- [ ] Step 3 reports 0.27.1 already installed, then warns that your shell resolves the 0.20.8 one first
 
 #### MI.5 — Fresh machine in a container
 
@@ -4472,9 +4473,21 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt neovim t
 2. `make ai`, then `PATH=/usr/bin:/bin make ai`.
 3. `make wsl` on OX.
 
-- [ ] lua_ls attaches (`:checkhealth vim.lsp`), and save runs stylua
+- [ ] `make lua` ends with `activated mise/lua.toml`; lua_ls attaches (`:checkhealth vim.lsp`), and save runs stylua
 - [ ] `make ai` reports `claude`; the reduced-PATH run warns with the docs link and installs nothing
 - [ ] `make wsl` installs wslu and `win32yank.exe` into `~/.local/bin`, and `make doctor` then shows `win32yank.exe` from `~/.local/bin`
+
+#### MI.9 — Migrating a machine provisioned before mise
+
+On OX and this machine, after MI.3:
+
+1. Add `export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"` to `~/.zshrc`, after the nvm lines, and open a new shell.
+2. `command -v nvim node tree-sitter`, then `nvim --version | head -1` from `/tmp`.
+3. `make doctor`.
+
+- [ ] Step 2 resolves all three from `~/.local/share/mise/shims`, and `nvim` reports 0.12.6
+- [ ] `doctor` shows no "resolves to … not mise's pin" warning, and lists `mise/base.toml` as active
+- [ ] Starting `nvim` on a Lua file feels no slower than before (the shim adds about 10 ms per start, measured in a container)
 
 #### MI.8 — Docs build
 
