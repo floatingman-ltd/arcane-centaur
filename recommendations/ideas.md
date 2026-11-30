@@ -328,6 +328,14 @@ use before deciding.
 
 ## Things that seem broken
 
+- **`make wsl` stops on a missing `wslu` package and never installs win32yank.** The `wsl` target calls `apt_ensure wslu unzip` before the win32yank download, so any release that does not package `wslu` fails the whole target with `E: Unable to locate package wslu` and `Error 100`, leaving the clipboard bridge uninstalled. Measured 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`): the package is not found with `universe` enabled. `make test-fresh` runs on `ubuntu:24.04`, so it does not catch this. win32yank was installed by hand with the target's own three steps (download the 0.1.1 zip, unzip, `install -m 755` into `~/.local/bin`).
+
+  The fix is to make `wslu` best-effort: try it, warn and continue if apt cannot locate it, then install win32yank regardless. `wslview` is optional — `util.open_url` falls back to PowerShell's `Start-Process` — whereas win32yank is the only clipboard bridge. `make doctor` has the same assumption: under WSL it reports `wslview` as missing with `make wsl` as the remedy, which on 26.04 is a remedy that cannot work.
+
+- **`make doctor` does not report the `copilot` CLI.** Its optional section reports `claude` only (`Makefile`, the `report claude 0 "ai (check-only)"` line), whatever `NVIM_AI_AGENT` is set to. On a Copilot machine the agent's own CLI is therefore absent from the one command documented as reporting every tool, and only `make ai` checks it. The fix is to report `copilot` alongside `claude` when `NVIM_AI_AGENT` is `copilot`, mirroring the `ai` target. Found 2026-11-30 setting up a Copilot WSL machine.
+
+- **`make install` prints a `mise WARN ... installed but not activated` for every tool on first install.** `mise_install` in `scripts/provision.sh` runs `mise install <tool>@<pin>` before the group file is copied into `~/.config/mise/conf.d/`, which is deliberate (design D13 of `add-makefile-installer`: a group activates only once every pin in it is installed). mise does not know that and suggests `mise use <tool>`, which would be the wrong remedy — it writes a pin outside the repository's pin files. The run itself is correct: the group activates once the last tool installs and the following shim check passes. Seen 2026-11-30 on a fresh install for neovim, tree-sitter and node; the `lazygit`, `lua` and `dotnet` groups go through the same function. The fix is to suppress or filter that one warning in `mise_install`; whether mise has a setting for it was not checked.
+
 - **The clipboard provider is chosen without asking whether the session is remote, and `is_wsl` wins first.** `lua/options.lua` branches `is_wsl` -> `win32yank.exe`, then `is_console` -> OSC 52, then Neovim's auto-detection. `is_remote` is not consulted at any point.
 
   Measured 2026-09-21: that ordering is real, and `is_wsl` is simply `vim.env.WSL_DISTRO_NAME ~= nil`.
