@@ -1,0 +1,12 @@
+# Base toolchain, installed by `make install` (or one tool at a time with
+# `make neovim`, `make tree-sitter`, `make node`).
+#
+# The Makefile links this file into ~/.config/mise/conf.d/, so these pins are
+# global, not tied to this directory. To bump one: edit it here, then run the
+# matching make target. The docs (getting-started.adoc, languages/setup.adoc)
+# state these versions and must be updated in the same commit.
+
+[tools]
+neovim = "0.12.6"
+tree-sitter = "0.27.1"
+node = "24.22.3"

@@ -20,10 +20,10 @@ return {
     -- Use the plugin's own installer (downloads a prebuilt binary) instead of
     -- `cd app && npm install`, which rewrites app/package-lock.json + yarn.lock and
     -- leaves the plugin's git tree dirty so `:Lazy sync` fails (same class as the
-    -- bracey.vim issue).
-    build = function()
-      vim.fn["mkdp#util#install"]()
-    end,
+    -- bracey.vim issue). Run app/install.sh directly rather than calling
+    -- mkdp#util#install(): the build runs before this ft-lazy plugin is on the
+    -- runtimepath, so the autoload function is undefined (E117) at build time.
+    build = "cd app && ./install.sh",
     cond = function()
       return not require("config.terminal").is_console
     end,

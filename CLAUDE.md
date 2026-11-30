@@ -131,6 +131,14 @@ The line is not "everything in a container", and `add-terraform-support` is wher
 
 That split has a consequence worth knowing before repeating it. A native process invoking a containerised CLI must agree with it on what a path means, so the wrapper mounts the working directory **at the same path inside and out** (`-v "$PWD:$PWD" -w "$PWD"`) and drops to the invoking user (`--user`). A renamed mount such as `-w /work` breaks absolute paths — measured failing on 2026-09-11 — and without `--user` everything written is root-owned on the host. Budget for the latency too: a containerised format-on-save measured ~530-606 ms against conform's 2000 ms timeout, where a native binary is 10-30 ms.
 
+## Host provisioning: make + mise
+
+`make install` (root `Makefile`) provisions a host; `make doctor` reports and changes nothing; `make test-fresh` runs the install in a throwaway `ubuntu:24.04` container and is the check to run after changing either. Decided 2026-11-25 as the single install route; publishing the config as a lazy.nvim distribution was declined the same day (`recommendations/ideas.md`, *Declined*).
+
+- **Release binaries are pinned in `mise/<group>.toml`** (`base`, `lazygit`, `lua`, `dotnet`) and installed by mise. Adding or bumping a host tool that ships a release binary is a line in one of these files, not a new Makefile recipe. Check the tool resolves with `mise registry <name>`; anything missing from the registry can use the `github:<owner>/<repo>` backend, as netcoredbg does.
+- **A pin takes effect only when its target succeeds.** The target copies the group file into `~/.config/mise/conf.d/` after every pin in it is installed. Editing a pin file or checking out a branch changes nothing on the machine until then — do not replace the copy with a symlink; that was tried and a bad pin broke the tool machine-wide (design D13 of `add-makefile-installer`).
+- **The Makefile pins only what mise cannot fetch:** mise itself, Roslyn, win32yank, the .NET SDK channels. Docs state both kinds of pin and must match them.
+
 ## GitHub CLI gotchas
 
 Three behaviours that cost time on 2026-09-11 and will do so again, because each fails quietly rather than loudly.

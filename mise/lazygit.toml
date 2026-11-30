@@ -1,0 +1,4 @@
+# LazyGit float (`make lazygit`). See mise/base.toml for how pins are applied.
+
+[tools]
+lazygit = "0.65.1"

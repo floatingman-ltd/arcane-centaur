@@ -459,7 +459,7 @@ uv tool install serena-agent
 [[avante]]
 == AI Research — Avante
 
-https://github.com/yetone/avante.nvim[avante.nvim] provides a Q&A chat
+https://github.com/avante-corp/avante.nvim[avante.nvim] provides a Q&A chat
 interface inside Neovim. It is configured *Ollama-only* — an offline, local
 model with no external account or API key.
 

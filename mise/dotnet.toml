@@ -1,0 +1,6 @@
+# .NET debugger (`make dotnet`). The SDKs, dotnet tools and Roslyn are not
+# release binaries mise can fetch; the Makefile's dotnet target installs those.
+# netcoredbg is not in mise's registry, so it uses the github: backend.
+
+[tools]
+"github:Samsung/netcoredbg" = "3.2.0-1092"
