@@ -270,14 +270,25 @@ sudo apt install -y ripgrep fzf     # Debian/Ubuntu
 
 `nvim-tree` and `fzf-lua` show file-type icons when a patched
 https://www.nerdfonts.com/[Nerd Font] is installed *and* selected as the terminal
-font. Without one the config falls back to plain Unicode glyphs automatically, so
-icons are entirely optional — nothing errors.
+font. The config decides whether to draw icons from which terminal it is running in, not from the font: in a terminal it does not recognise it falls back to plain Unicode glyphs, and nothing errors. In Alacritty and Windows Terminal it assumes a Nerd Font, so without one the icons render as `�` boxes.
 
 . Download a Nerd Font — _FiraCode Nerd Font_ is a good default — from
 https://www.nerdfonts.com/font-downloads.
 . Install it system-wide or for the current user.
 . Select it as your terminal's font. In GNOME Terminal that is
 _Preferences → Profiles → Custom font_; other emulators vary.
+
+[[nerd-font-wsl]]
+==== Under WSL (Windows Terminal)
+
+Windows Terminal draws the text, so the font is installed on the Windows side, not inside WSL. Installing a font in the Linux distribution has no effect on what Windows Terminal shows.
+
+. On Windows, download the font from https://www.nerdfonts.com/font-downloads and unzip it.
+. Select the `.ttf` files, right-click, and choose _Install_.
+. In Windows Terminal, open _Settings_, choose your Linux profile (or _Defaults_ to cover every profile), then _Appearance → Font face_, and pick the font — for example _FiraCode Nerd Font Mono_. The _Mono_ variant keeps every icon one cell wide.
+. Save and open a new tab.
+
+Each Windows machine needs its own install: a WSL machine set up with `make install` gets no font, because the font lives outside the Linux distribution.
 
 Terminal capabilities are detected automatically in `lua/config/terminal.lua`, and
 `lua/options.lua` derives `vim.g.have_nerd_font` from that detection. Detection
