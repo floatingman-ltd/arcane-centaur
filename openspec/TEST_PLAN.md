@@ -4474,8 +4474,11 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt mise neo
 3. `make wsl` on OX.
 
 - [ ] `make lua` ends with `activated mise/lua.toml`; lua_ls attaches (`:checkhealth vim.lsp`), and save runs stylua
+  > **2026-11-30, a fresh WSL install of Ubuntu 26.04 (`resolute`):** `make lua` printed `activated mise/lua.toml as /home/walt/.config/mise/conf.d/arcane-centaur-lua.toml`. lua_ls and stylua on save not yet checked.
 - [ ] `make ai` reports `claude`; the reduced-PATH run warns with the docs link and installs nothing
+  > **2026-11-30, a fresh WSL install of Ubuntu 26.04 (`resolute`), `NVIM_AI_AGENT=copilot`, no `claude` installed:** `make ai` printed `✓ copilot 1.0.117` and warned `claude not found` with the docs link. `make doctor` does not report `copilot` at all; logged in `recommendations/ideas.md`.
 - [ ] `make wsl` installs wslu and `win32yank.exe` into `~/.local/bin`, and `make doctor` then shows `win32yank.exe` from `~/.local/bin`
+  > **Defect, 2026-11-30, a fresh WSL install of Ubuntu 26.04 (`resolute`):** `make wsl` failed with `E: Unable to locate package wslu` and `make: *** [Makefile:331: wsl] Error 100`, also after `sudo add-apt-repository -y universe`, and installed nothing. win32yank 0.1.1 was installed by hand; `make doctor` then showed `win32yank.exe` from `/home/walt/.local/bin` and `wslview` missing. Not fixed; logged in `recommendations/ideas.md`.
 
 #### MI.9 — Migrating a machine provisioned before mise
 
@@ -4498,8 +4501,9 @@ On OX and this machine, after MI.3:
 ### Raise PR & merge
 
 - [ ] Every box above is ticked
-- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
-- [ ] Merged
+- [X] PR raised with an explicit `--title` (the branch has more than one commit)
+- [X] Merged
+  > **#209, squash-merged 2026-11-30 as `f561f38` with the boxes above still open**, to provision a new WSL machine from `main`. The change is not archived; its open tasks are in `openspec/changes/add-makefile-installer/tasks.md`.
 
 ### Post-merge
 
