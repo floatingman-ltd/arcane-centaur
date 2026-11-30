@@ -13,9 +13,9 @@
 ## 3. Base toolchain targets
 
 - [x] 3.1 `apt` target: the "Required for everyone" package list, skipped when `dpkg-query` shows all of it installed. Verify that a second run reports satisfied without invoking `sudo`.
-- [x] 3.2 `neovim` target: accepts any `nvim` ≥ `NVIM_MIN` on `PATH`, otherwise installs the `NVIM_VERSION` tarball into `~/.local` with the symlink, verifying from the temp dir first (D3). Verify on a host with no nvim, and that it skips on OX, where `/opt` holds 0.12.6.
-- [x] 3.3 `tree-sitter` target, same pattern, with a warning when an older binary still resolves first. Verify by installing over a fake `tree-sitter` 0.20.8 placed earlier on `PATH`, and that a forced bad `TS_VERSION=0.0.0` fails, names the target, and leaves `~/.local/bin` untouched.
-- [ ] 3.4 `node` target: nvm `NVM_VERSION` installer, downloaded and then run (no pipe), then `nvm install --lts` and `nvm alias default lts/*`. Skips if nvm and node are already present (D6). Verify that `node --version` works in a new zsh and a new bash.
+- [x] 3.2 *(Superseded by 9.1: Neovim now installs through mise.)* `neovim` target: accepts any `nvim` ≥ `NVIM_MIN` on `PATH`, otherwise installs the `NVIM_VERSION` tarball into `~/.local` with the symlink, verifying from the temp dir first (D3). Verify on a host with no nvim, and that it skips on OX, where `/opt` holds 0.12.6.
+- [x] 3.3 *(Superseded by 9.1: `tree-sitter` now installs through mise.)* `tree-sitter` target, same pattern, with a warning when an older binary still resolves first. Verify by installing over a fake `tree-sitter` 0.20.8 placed earlier on `PATH`, and that a forced bad `TS_VERSION=0.0.0` fails, names the target, and leaves `~/.local/bin` untouched.
+- [ ] 3.4 `node` target: Node.js at the `mise/base.toml` pin through mise (D13, replacing nvm and D6). Verify that, with the `PATH` line `make install` prints added after any nvm lines, `node --version` reports the pin in a new zsh and a new bash on a host that also has nvm.
 - [x] 3.5 `plugins` target: headless `Lazy! restore` with nvm sourced, then fail on `git diff --quiet lazy-lock.json` (D8). Verify with an empty `~/.local/share/nvim/lazy`, and that the lockfile is unchanged afterwards.
 - [ ] 3.6 `parsers` target: headless `install(...):wait(600000)` using the shared list (D7), failing if any parser is missing afterwards. Verify after deleting the parser directory, and that removing `tree-sitter` from `PATH` makes it fail loudly instead of passing.
 - [ ] 3.6a Fix the fresh-install defects that `test-fresh` surfaced (D12): avante.nvim spec moved to `avante-corp/avante.nvim` (with doc links), haskell-tools lockfile branch changed to `main`, lazy.nvim bootstrap checks out the lockfile pin, and `plugins` fails on plugin task errors. Verify that `make test-fresh` gets past `plugins` with an unchanged lockfile and no `task failed` line, and that `<leader>aa` opens avante on OX after `:Lazy sync`.
@@ -30,9 +30,9 @@
 
 Each opt-in target gets a "make target" line in its section of `languages/setup.adoc` or `getting-started.adoc` as part of the same task.
 
-- [ ] 5.1 `lazygit` (release binary, `LAZYGIT_VERSION`). Verify `lazygit --version` and that `<leader>gg` opens the float.
-- [ ] 5.2 `lua`: lua-language-server and stylua release binaries. Verify that `:checkhealth vim.lsp` shows lua_ls attached on a Lua buffer, and that format-on-save runs stylua.
-- [ ] 5.3 `dotnet`: `dotnet-install.sh` for channels 8 and 10 into `~/.dotnet`, the dotnet tools from `languages/setup.adoc`, and the netcoredbg release. Verify that `dotnet --list-sdks` shows both, and that an `.fs` buffer attaches fsautocomplete.
+- [ ] 5.1 `lazygit` through mise (`mise/lazygit.toml`). Verify `lazygit --version` and that `<leader>gg` opens the float.
+- [ ] 5.2 `lua`: lua-language-server and stylua through mise (`mise/lua.toml`). Verify that `:checkhealth vim.lsp` shows lua_ls attached on a Lua buffer, and that format-on-save runs stylua.
+- [ ] 5.3 `dotnet`: `dotnet-install.sh` for channels 8 and 10 into `~/.dotnet`, the dotnet tools from `languages/setup.adoc`, Roslyn, and netcoredbg through mise (`mise/dotnet.toml`, `github:` backend). Verify that `dotnet --list-sdks` shows both, and that an `.fs` buffer attaches fsautocomplete.
 - [ ] 5.4 `haskell`: ghcup non-interactive, then ghc, cabal and hls. Verify that `haskell-language-server-wrapper --version` runs.
 - [ ] 5.5 `docker` (check Docker and Compose v2, then build `docker/lisp-swank`) and `lisp` (depends on `docker`, plus `mit-scheme`; Clojure, Fennel and Janet check-only). Verify that without Docker running it fails with the docs link, and with Docker it builds the images.
 - [x] 5.6 `wsl` (wslu via apt, win32yank release) and `ai` (check-only for `claude`/`copilot`). Verify that `make ai` without `claude` on `PATH` reports and exits without installing, and that `make wsl` on a non-WSL host says it is not applicable.
@@ -50,6 +50,22 @@ Each opt-in target gets a "make target" line in its section of `languages/setup.
 
 - [x] 8.1 Add `## Change · add-makefile-installer` to `openspec/TEST_PLAN.md` with Prepare / Validate / Raise PR & merge / Post-merge subsections. It must cover `make test-fresh`, a real-host `make install` on an existing machine (OX), `make doctor` shadow findings on OX and on lisp-2 after the snap removal, and the live-session parser and highlight check after task 1.1.
 - [ ] 8.2 Walk the TEST_PLAN section interactively, ticking items only when confirmed. Run `find . -name '*.lua' -print0 | xargs -0 luac -p` and `openspec validate add-makefile-installer --strict`.
+
+## 9. Release binaries through mise (D13)
+
+- [x] 9.1 `mise/{base,lazygit,lua,dotnet}.toml` pin files; a `mise` target (pinned release binary, D3 pattern); `mise_install` installing each tool at its pin, then activating the group by copying the file into `~/.config/mise/conf.d/` once every pin in it is installed; `mise_verify` against the pinned install; the internal `base-active` step; the `neovim`, `tree-sitter`, `node`, `lazygit`, `lua` targets and netcoredbg in `dotnet` moved onto them. Verify with `make test-fresh TEST_TARGETS="install lua lazygit"`, including the no-op re-run.
+  > **Verified 2026-11-25 in a container.** Fresh `make install lua lazygit` succeeded; the re-run reported `already installed` for each mise tool and `13 parsers installed` with no build. Neovim 0.12.6 resolves from `/tmp`, outside the repository. `make tree-sitter` alone on a host without the other base tools installed it and left `mise/base.toml` inactive, naming `neovim@0.12.6 node@24.22.3` as still to install.
+  >
+  > **Defect found and fixed here.** The first version symlinked the pin files into `conf.d`. A bad `tree-sitter = "0.0.0"` then broke `tree-sitter` machine-wide before any `make` ran, because every call through the shim tried to auto-install 0.0.0. Activation is now a copy made only after a successful install (D13, "Copy, not symlink").
+- [x] 9.2 A failed pin bump leaves the previous version in force, and `make doctor` reports the drift. Verify with a `tree-sitter = "0.0.0"` pin.
+  > **Verified in a container:** `make tree-sitter` exited 2 with `make: *** [Makefile:115: tree-sitter] Error 1`; `tree-sitter --version` still printed `tree-sitter 0.27.1`; `make doctor` printed `mise/base.toml differs from the active copy`.
+- [x] 9.3 `mise_shadow_check` and `path_hint` in `shadow-check`, `install` and `doctor`. Verify with a fake `tree-sitter` 0.20.8 earlier on `PATH`, and that `doctor` lists each group's activation state.
+  > **Verified in a container:** the warning named `/tmp/fake/tree-sitter (0.20.8)`; `doctor` exited 0 and listed `base` active and `dotnet`, `lazygit`, `lua` not active.
+- [x] 9.4 Measure the shim's cost against the direct path.
+  > **Measured in a container, 20 runs each:** `nvim --headless --clean +qa` 19 ms via shim, 9 ms direct; `tree-sitter --version` 12 ms both ways.
+- [ ] 9.5 Real-host migration on OX and this machine, which have tools from earlier routes (`/opt` Neovim, nvm `node`, `~/.local/bin` copies): `make install`, then confirm `shadow-check` names each older copy that resolves first, and that after the `PATH` line is added the shims win in a new shell. TEST_PLAN MI.3 and MI.9.
+- [x] 9.6 Docs: getting-started's one-command section (PATH line, convergence, where pins live), the Node.js section, and the Language Setup make-target lines for Lua and .NET. Grep every pin in `mise/*.toml` and the Makefile against `getting-started.adoc` and `languages/setup.adoc`.
+  > Every version the docs state matches its pin. Roslyn and mise versions are not stated in the docs.
 
 ## Workflow follow-up
 

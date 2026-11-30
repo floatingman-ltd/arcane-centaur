@@ -11,12 +11,10 @@ A `Makefile` at the repo root gives one entry point (`make install`) that is res
 - **Add `Makefile`** at the repo root. Plain `make` prints help and installs nothing.
 - **`make install`** covers the base toolchain from "Required for everyone":
   - the apt packages (the only step that uses `sudo`)
-  - Neovim ≥ 0.12 from the release tarball into `~/.local`, plus the symlink
-  - the `tree-sitter` CLI ≥ 0.26.1 release binary
-  - Node.js LTS via nvm
+  - mise, which then installs Neovim 0.12.6, the `tree-sitter` CLI 0.27.1 and Node.js 24.22.3 at the pins in `mise/base.toml`
   - then a headless `Lazy! restore` and a blocking parser build.
-- **Each step is its own target** and is idempotent. It checks the installed version first and skips if that version is good enough, so re-running after a failure resumes from the failed step.
-- **Versions are pinned as overridable Make variables**, e.g. `make install TS_VERSION=0.27.2`.
+- **Each step is its own target** and is idempotent: a tool already at its pin is left alone, so re-running after a failure resumes from the failed step.
+- **Release binaries are pinned in `mise/<group>.toml`** and installed by mise (design D13). When its target succeeds, each group file is copied into `~/.config/mise/conf.d/`, so the pins apply globally while their source stays in the repository. Bumping a tool is a one-line edit followed by its target. Tools mise cannot fetch (mise itself, Roslyn, win32yank, the .NET SDK channels) keep overridable Make variables, e.g. `make dotnet ROSLYN_VERSION=…`.
 - **Opt-in targets** mirror the docs: `lua`, `dotnet`, `haskell`, `lisp`, `lazygit`, `wsl`, `docker`, `ai`. Tools that can't be pinned and scripted cleanly are check-only. They report and link to the docs rather than installing.
 - **`make doctor`** is report-only:
   - checks every prerequisite's presence and version
@@ -38,13 +36,14 @@ Not breaking. The manual route still works.
 
 ### Modified Capabilities
 
-- `docs-getting-started`: getting-started must document the one-command install. It must keep stating the manual steps for every tool, and the versions it states must match the Makefile's pins.
+- `docs-getting-started`: getting-started must document the one-command install. It must keep stating the manual steps for every tool, and the versions it states must match the pins in `mise/*.toml` and the Makefile.
 
 ## Impact
 
 | Area | Change |
 |---|---|
 | `Makefile` | new |
+| `mise/base.toml`, `mise/lazygit.toml`, `mise/lua.toml`, `mise/dotnet.toml` | new — release-binary pins, one file per install group (D13) |
 | `lua/config/treesitter_parsers.lua` | new — the parser list |
 | `lua/plugins/treesitter.lua` | reads the list from the new module; behaviour unchanged |
 | `docs/.../getting-started.adoc` | "One-command install" section; version notes point at the Makefile pins |
