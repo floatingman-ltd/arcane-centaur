@@ -706,3 +706,17 @@ See the xref:editor/clipboard.adoc[Clipboard guide] for provider setup per envir
 === A plugin requires a build step that fails
 
 Most build failures are caused by missing `build-essential` or `node`. Install the system deps above and run `:Lazy build <plugin-name>` to retry. For missing highlighting, check the C compiler and the tree-sitter CLI, then run `:TSUpdate`.
+
+[[missing-icons]]
+=== Some icons show as boxes even with a Nerd Font
+
+If most icons render but some show as `�` or a box, typically the markdown heading icons (`󰲡`) and callout icons such as `󰅾 Important`, the font predates Nerd Fonts 3.0 or is a partial "NF" build. The missing icons are the Material Design set, which Nerd Fonts 3.0 moved to codepoints from U+F0000 upwards; older and partial fonts carry the other icon sets but nothing in that range.
+
+To check, run this in a shell in the same terminal:
+
+[source,sh]
+----
+printf '\U000f0ca1 \U000f087e \n'
+----
+
+If the first two characters are boxes and the third is a folder, the font lacks that range. Install a Nerd Fonts 3.x release from https://www.nerdfonts.com/font-downloads and select it by its exact name, for example _FiraCode Nerd Font Mono_. Under WSL the font is installed and selected on the Windows side; see xref:#nerd-font-wsl[Under WSL (Windows Terminal)].
