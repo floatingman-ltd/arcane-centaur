@@ -39,7 +39,7 @@ This change is the base for a later `add-ansible-support` change. That change wi
 
 `conform` would not call the server's formatter anyway: an explicit formatter list means `lsp_format` defaults to `"never"`. The server's formatter is switched off so that a direct `vim.lsp.buf.format()` cannot produce a second, different style. `yamlls` formats through a bundled Prettier, whose output is not guaranteed to match `yamlfmt`'s.
 
-**Unverified - `yamlfmt`'s default may delete blank lines.** As I recall from upstream documentation, the basic formatter's `retain_line_breaks` option defaults to `false`, which would remove blank lines between blocks on every save. That is not acceptable for hand-written YAML. The intent is to pass the option through `conform`'s `prepend_args` (for example `-formatter retain_line_breaks=true`), so the behaviour comes from this repository and not from a file elsewhere in `~/.config`. **Neither the default nor the flag syntax has been verified.** Task 1 measures both before any configuration is written, and this decision is corrected if either is wrong.
+**Unverified - `yamlfmt`'s default may delete blank lines.** As I recall from upstream documentation, the basic formatter's `retain_line_breaks` option defaults to `false`, which would remove blank lines between blocks on every save. That is not acceptable for hand-written YAML. The intent is to pass the option through `conform`'s `prepend_args` (for example `-formatter retain_line_breaks=true`), so the behaviour comes from this repository and not from a file elsewhere in `~/.config`. **Neither the default nor the flag syntax has been verified.** Tasks 1.3 and 1.4 measure both before any configuration is written, and this decision is corrected if either is wrong.
 
 *Alternative rejected - Prettier.* It works, but needs Node at format time, and its YAML output reflows prose in block scalars under some settings. `yamlfmt` is a single static binary.
 
@@ -57,11 +57,11 @@ yamlfmt = "<pin>"
 
 Measured on 2026-12-10: `mise latest yamlfmt` printed `0.21.0` and `mise latest npm:yaml-language-server` printed `2.0.0`. Those are the candidate pins. Both are native: they are editor machinery, in the same category as `lua-language-server` and `stylua`.
 
-**Assumption to verify first - mise's npm backend installs and shims the server.** Only `mise latest` has been run against it, not an install. The npm backend needs `npm` on `PATH` at install time; on this machine that is nvm's copy, and on a fresh host it would be the mise-pinned Node from `make node`. Task 1 installs it and checks that `yaml-language-server --stdio` starts through the shim. If it fails, the fallback is a Makefile recipe running `npm install --prefix` into a fixed directory, with the version pinned in the Makefile the way Roslyn's is.
+**Assumption to verify first - mise's npm backend installs and shims the server.** Only `mise latest` has been run against it, not an install. The npm backend needs `npm` on `PATH` at install time; on this machine that is nvm's copy, and on a fresh host it would be the mise-pinned Node from `make node`. Task 1.1 installs it and checks that `yaml-language-server --stdio` starts through the shim. If it fails, the fallback is a Makefile recipe running `npm install --prefix` into a fixed directory, with the version pinned in the Makefile the way Roslyn's is.
 
 *Alternative rejected - `npm install -g` under nvm.* The version is unpinned, and the tool disappears when nvm switches Node versions.
 
-### D4 - Schemas: `yamlls`'s built-in SchemaStore lookup (PROPOSED, not settled)
+### D4 - **DECIDED 2026-12-10: `yamlls`'s built-in SchemaStore lookup (option a)**
 
 Three options:
 
@@ -73,7 +73,7 @@ Three options:
 
 Option c does not make validation offline; it only moves the catalogue into the plugin. That leaves a against b, and the trade-off is automatic validation of well-known files against the server making network requests.
 
-**Recommendation: a.** It needs no settings, and it is what makes a GitHub workflow file validate without a modeline. **Unverified:** that `yaml.schemaStore.enable` defaults to `true` in `yaml-language-server` 2.0.0. Task 1 confirms it by opening a workflow file and checking for schema diagnostics.
+**Decided: a.** It needs no settings, and it is what makes a GitHub workflow file validate without a modeline. The server makes network requests for the catalogue and schemas; that was accepted. **Unverified:** that `yaml.schemaStore.enable` defaults to `true` in `yaml-language-server` 2.0.0. Task 4.4 confirms it by opening a workflow file and checking for schema diagnostics; if the default turns out to be `false`, the setting is turned on explicitly.
 
 Kubernetes manifests have no SchemaStore glob and need an explicit `yaml.schemas` entry, per the `nvim-lspconfig` notes. They are out of scope until a Kubernetes need appears.
 
@@ -89,11 +89,11 @@ The same applies to treesitter. The `FileType` autocmd pattern `yaml` is expecte
 
 ## Risks / Trade-offs
 
-- **[Risk] `yamlfmt` deletes blank lines or rewrites content on save.** → Task 1 measures this. The spec requires that formatting leaves the parsed document unchanged, checked by comparing the parsed data before and after a save.
+- **[Risk] `yamlfmt` deletes blank lines or rewrites content on save.** → Tasks 1.3 to 1.6 measure this. The spec requires that formatting leaves the parsed document unchanged, checked by comparing the parsed data before and after a save.
 - **[Risk] The npm backend install fails or the shim does not resolve.** → The fallback in D3 keeps the version pinned. The spike runs first, so nothing is built on an untested route.
 - **[Risk] The SchemaStore catalogue cannot be fetched (offline, proxy).** → The server still starts and validates syntax; only schema-specific checks are lost. Not measured offline; validation step.
 - **[Risk] Treesitter YAML indenting is worse than the runtime's.** → Validation step. If it is, the remedy is an upstream query fix or a spec change to the indent rule, not a quiet exception in the code.
-- **[Trade-off] Format-on-save touches every YAML file opened and saved,** including files owned by other tools. A first save of an untidy file produces a whitespace-only diff. `yamlfmt` honours a project `.yamlfmt` (as I recall; to be checked in task 1), so a repository can keep its own style.
+- **[Trade-off] Format-on-save touches every YAML file opened and saved,** including files owned by other tools. A first save of an untidy file produces a whitespace-only diff. `yamlfmt` honours a project `.yamlfmt` (as I recall; task 1.5 checks it), so a repository can keep its own style.
 
 ## Migration Plan
 
@@ -101,5 +101,6 @@ None. Nothing existing changes behaviour. To roll back, revert the commit; nothi
 
 ## Open Questions
 
-1. **D4: keep the built-in SchemaStore lookup (a) or turn it off (b)?** Recommended a; for the user to decide.
-2. **D2 flag syntax and default:** resolved by measurement in task 1, not by choice.
+1. **D2 flag syntax and default:** resolved by measurement in task group 1, not by choice.
+
+D4 (schemas) was settled on 2026-12-10: keep the built-in SchemaStore lookup.
