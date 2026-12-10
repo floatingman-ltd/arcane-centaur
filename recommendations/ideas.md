@@ -272,6 +272,29 @@ Everything else in this file is unranked and can be picked up opportunistically.
 
    **Suggested order:** `#189`, then `#188`+`#187` bundled as one change with a shared TEST_PLAN section, then `#190` with `#192`'s `LocalForward` table folded into it, then `#191` alone. The first four are plausibly an afternoon and two OpenSpec changes; the last is its own project. The correction above frees `#190` to be picked up independently of `#191` if convenient, provided it carries the two tmux settings.
 
+7. **reviewing changes in the editor — Claude Code's edits and colleagues' MRs/PRs. Explored 2026-12-10; not ready to propose.** Replaces the patch-file review guide drafted on `docs/reviewing-patches` (deleted 2026-12-10, never pushed), which started from the wrong place: changes here rarely arrive as a `.patch` file, the worktree-apply-commit-clean-up sequence was too much ceremony for how often this happens, it was a list of shell commands with no editor tooling, and exporting `REVIEW:` comments as a diff is not how feedback needs to travel. The target is generic, for any repository.
+
+   **The shape: one review loop with two entry points.**
+
+   - **Open a change set.** Either Claude Code's uncommitted edits in the working tree, or a colleague's MR/PR branch fetched locally.
+   - **Walk it hunk by hunk**, and for each one: keep, drop, edit, comment, or explore ("what would be the effect if this were …").
+   - **Close out**, depending on the source. For Claude's edits, commit what survived; whether to commit at all is the go/no-go. For an MR, comments go back to the author and any fixes of your own are kept.
+
+   **Decided 2026-12-10 (operator):**
+
+   - **Claude Code's edits are reviewed in a batch, after it finishes**, not per edit as claudecode.nvim proposes them (`<leader>gca`/`<leader>gcr` stay for the per-edit case). Claude writes to the working tree; the review walks every uncommitted hunk, where staging a hunk keeps it, resetting it drops it, and the staged set is then committed.
+   - **Exploratory "what if" changes happen in a throwaway worktree**, so experiments never mix with the change under review, and are deleted afterwards.
+
+   **Open:**
+
+   - **How MR comments reach the author.** Either posted from Neovim as line comments on the MR, which needs one plugin per forge (GitLab and GitHub) and a token in the editor, or drafted in the editor with file and line and pasted into the web UI by hand. Undecided.
+   - **Fetching an MR/PR by number generically.** GitLab exposes `refs/merge-requests/<n>/head`, GitHub `refs/pull/<n>/head`; a generic command has to detect the forge from the remote URL. Not yet tried.
+   - **The base for an MR diff.** `origin/main...HEAD` (three-dot, from the merge base) shows only the MR's own changes; which branch is the target has to come from the forge or be given.
+
+   **Already in this config:** gitsigns hunk stage/reset/preview/navigation (`<leader>hs`, `<leader>hr`, `<leader>hp`, `]h`/`[h`), diffview for the working tree (`<leader>gD`) and file history (`<leader>gH`), fugitive status and blame, claudecode.nvim's per-edit accept/reject. **Missing:** a single command to start a review from either source, a diffview range on a key (everything since the merge base), MR/PR fetch by number, any route for comments back to a forge, and a one-step throwaway worktree for exploring. `<leader>hu` (undo stage hunk) calls a deprecated gitsigns function (*Things that seem broken*), which matters more once staging is the accept action.
+
+   Before proposing: check `tried-and-backed-out.md` for any forge plugin, and explore the comment route first, since it decides whether the editor holds a forge token at all.
+
 ## Things to keep an eye on
 
 Not defects — they work as designed — but ergonomics we are not yet sure about. Left to settle with
