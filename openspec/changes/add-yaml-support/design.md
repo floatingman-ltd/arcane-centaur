@@ -1,0 +1,105 @@
+## Context
+
+The configuration has no YAML support: `yaml` is not in `lua/config/treesitter_parsers.lua`, no server in `lua/config/lsp.lua` handles it, and `lua/plugins/conform.lua` has no entry for it. A YAML buffer gets Neovim's built-in regex syntax and the runtime `GetYAMLIndent()`.
+
+All three pieces already exist upstream in plugins this configuration loads. Each was checked in the installed copies on 2026-12-10:
+
+- `nvim-treesitter` (main) defines a `yaml` parser and ships `highlights.scm`, `indents.scm`, `folds.scm`, `injections.scm` and `locals.scm` for it.
+- `nvim-lspconfig` ships `lsp/yamlls.lua`. Its defaults: filetypes `yaml`, `yaml.docker-compose`, `yaml.gitlab`, `yaml.helm-values`; root marker `.git`; Red Hat telemetry off; `yaml.format.enable = true`; an `on_init` that forces `documentFormattingProvider` on.
+- `conform.nvim` ships a `yamlfmt` formatter definition (`yamlfmt -`, stdin to stdout).
+- `nvim-treesitter-textobjects` ships a YAML `textobjects.scm` with no `@function` or `@class` captures, so `af`/`if`/`ac`/`ic` do nothing in YAML. That is harmless and needs no gating.
+
+This change is the base for a later `add-ansible-support` change. That change will add a `yaml.ansible` filetype and its own language server, so this one must leave room for it without knowing anything about Ansible.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Treesitter highlighting, and indenting under the existing computed rule, for `yaml` buffers.
+- `yamlls` diagnostics, completion, hover and schema validation for `yaml` buffers.
+- Format-on-save that does not change what the document means.
+- Both tools pinned and installed by `make`, through mise, like `make lua`.
+
+**Non-Goals:**
+- Anything Ansible-specific, including filetype detection.
+- `yamllint` or any second diagnostic source.
+- Jinja templates.
+- A `<localleader>` REPL or ftplugin. YAML has no REPL, and Neovim's runtime ftplugin already sets 2-space expanded indent.
+
+## Decisions
+
+### D1 - `yamlls` registered exactly like the existing servers
+
+`vim.lsp.config("yamlls", { on_attach = on_attach, capabilities = capabilities, settings = ... })` then `vim.lsp.enable("yamlls")`, alongside `marksman` and `lua_ls`. `vim.lsp.config` merges into `nvim-lspconfig`'s defaults, so the filetype list, root marker and telemetry setting are kept without being restated.
+
+*Alternative rejected - a narrower filetype list.* The defaults name only `yaml` and three `yaml.*` variants, and not `yaml.ansible`, which is the separation the Ansible change needs (see D5). Restating the list here would only add a copy to keep in step with upstream.
+
+### D2 - Formatting by `yamlfmt` through `conform`; the `yamlls` formatter switched off
+
+`conform` gets `yaml = { "yamlfmt" }`, and `yaml` joins its `ft` lazy-load list. `yamlls` gets `settings.yaml.format.enable = false`, overriding the `nvim-lspconfig` default.
+
+`conform` would not call the server's formatter anyway: an explicit formatter list means `lsp_format` defaults to `"never"`. The server's formatter is switched off so that a direct `vim.lsp.buf.format()` cannot produce a second, different style. `yamlls` formats through a bundled Prettier, whose output is not guaranteed to match `yamlfmt`'s.
+
+**Unverified - `yamlfmt`'s default may delete blank lines.** As I recall from upstream documentation, the basic formatter's `retain_line_breaks` option defaults to `false`, which would remove blank lines between blocks on every save. That is not acceptable for hand-written YAML. The intent is to pass the option through `conform`'s `prepend_args` (for example `-formatter retain_line_breaks=true`), so the behaviour comes from this repository and not from a file elsewhere in `~/.config`. **Neither the default nor the flag syntax has been verified.** Task 1 measures both before any configuration is written, and this decision is corrected if either is wrong.
+
+*Alternative rejected - Prettier.* It works, but needs Node at format time, and its YAML output reflows prose in block scalars under some settings. `yamlfmt` is a single static binary.
+
+*Alternative rejected - `yamlls` formatting only.* The server must be running and attached before a save can format, and its output depends on server settings rather than on a pinned tool version.
+
+### D3 - Both tools pinned in `mise/yaml.toml`, installed by `make yaml`
+
+```toml
+[tools]
+yamlfmt = "<pin>"
+"npm:yaml-language-server" = "<pin>"
+```
+
+`make yaml` follows the `make lua` pattern exactly: `mise_install`, `mise_verify`, then copy the group file into `~/.config/mise/conf.d/` once every pin installs. `make doctor` reports both tools.
+
+Measured on 2026-12-10: `mise latest yamlfmt` printed `0.21.0` and `mise latest npm:yaml-language-server` printed `2.0.0`. Those are the candidate pins. Both are native: they are editor machinery, in the same category as `lua-language-server` and `stylua`.
+
+**Assumption to verify first - mise's npm backend installs and shims the server.** Only `mise latest` has been run against it, not an install. The npm backend needs `npm` on `PATH` at install time; on this machine that is nvm's copy, and on a fresh host it would be the mise-pinned Node from `make node`. Task 1 installs it and checks that `yaml-language-server --stdio` starts through the shim. If it fails, the fallback is a Makefile recipe running `npm install --prefix` into a fixed directory, with the version pinned in the Makefile the way Roslyn's is.
+
+*Alternative rejected - `npm install -g` under nvm.* The version is unpinned, and the tool disappears when nvm switches Node versions.
+
+### D4 - Schemas: `yamlls`'s built-in SchemaStore lookup (PROPOSED, not settled)
+
+Three options:
+
+| Option | Network | What matches a file to a schema |
+|---|---|---|
+| **a. Keep `yamlls`'s built-in SchemaStore lookup** | The catalogue at server start, and each schema on first use | File name globs in the SchemaStore catalogue: GitHub workflows, docker-compose, `.gitlab-ci.yml` and others |
+| b. Turn the lookup off | None | Only `# yaml-language-server: $schema=...` modelines and explicit `yaml.schemas` entries |
+| c. `SchemaStore.nvim` plugin | Each schema on first use | A catalogue bundled as Lua, updated with the plugin |
+
+Option c does not make validation offline; it only moves the catalogue into the plugin. That leaves a against b, and the trade-off is automatic validation of well-known files against the server making network requests.
+
+**Recommendation: a.** It needs no settings, and it is what makes a GitHub workflow file validate without a modeline. **Unverified:** that `yaml.schemaStore.enable` defaults to `true` in `yaml-language-server` 2.0.0. Task 1 confirms it by opening a workflow file and checking for schema diagnostics.
+
+Kubernetes manifests have no SchemaStore glob and need an explicit `yaml.schemas` entry, per the `nvim-lspconfig` notes. They are out of scope until a Kubernetes need appears.
+
+### D5 - `yaml.ansible` is left alone
+
+`yamlls` attaches only to the filetypes in its list. A buffer whose filetype is `yaml.ansible` should therefore get no `yamlls`, which leaves exactly one server per buffer once the Ansible change adds `ansiblels`. **Unverified:** that `vim.lsp.enable` compares the whole compound filetype and does not split it on the dot. A spec scenario covers it, tested by `:set filetype=yaml.ansible` in a YAML buffer.
+
+The same applies to treesitter. The `FileType` autocmd pattern `yaml` is expected not to match `yaml.ansible`, so this change does not start highlighting there. Whether that holds, and what Ansible buffers need, belongs to the Ansible change; this change only records it.
+
+### D6 - Treesitter indenting follows the existing computed rule
+
+`yaml` ships an `indents.scm`, so adding it to `HIGHLIGHT_FILETYPES` turns on treesitter `indentexpr` with no exception written for it. That is what the `treesitter-editing` spec requires, and an exception would contradict the rule's reason for existing. Whether the treesitter indent behaves at least as well as `GetYAMLIndent()` when continuing a sequence or mapping after Enter is a manual validation step.
+
+## Risks / Trade-offs
+
+- **[Risk] `yamlfmt` deletes blank lines or rewrites content on save.** → Task 1 measures this. The spec requires that formatting leaves the parsed document unchanged, checked by comparing the parsed data before and after a save.
+- **[Risk] The npm backend install fails or the shim does not resolve.** → The fallback in D3 keeps the version pinned. The spike runs first, so nothing is built on an untested route.
+- **[Risk] The SchemaStore catalogue cannot be fetched (offline, proxy).** → The server still starts and validates syntax; only schema-specific checks are lost. Not measured offline; validation step.
+- **[Risk] Treesitter YAML indenting is worse than the runtime's.** → Validation step. If it is, the remedy is an upstream query fix or a spec change to the indent rule, not a quiet exception in the code.
+- **[Trade-off] Format-on-save touches every YAML file opened and saved,** including files owned by other tools. A first save of an untidy file produces a whitespace-only diff. `yamlfmt` honours a project `.yamlfmt` (as I recall; to be checked in task 1), so a repository can keep its own style.
+
+## Migration Plan
+
+None. Nothing existing changes behaviour. To roll back, revert the commit; nothing else needs undoing. Removing `~/.config/mise/conf.d/yaml.toml` deactivates the pins, and the installed versions stay in mise's data directory until `mise prune`.
+
+## Open Questions
+
+1. **D4: keep the built-in SchemaStore lookup (a) or turn it off (b)?** Recommended a; for the user to decide.
+2. **D2 flag syntax and default:** resolved by measurement in task 1, not by choice.
