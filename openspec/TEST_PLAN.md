@@ -3033,7 +3033,7 @@ If the marp service is not mounting a directory containing a usable deck, record
 
 - [X] `:MarpPreview` opens the slide deck in the Windows browser
 
-> Run against `/home/walt/src/rmv/drive-api/README.md`, the one deck the marp container is serving — it mounts that directory, not this repo, and `M.preview()` builds the URL from the basename only (`lua/config/marp.lua:58-65`). A weaker case than OU.5: the URL contains no `=`, so it confirms the third call site reaches `open_url`, not that punctuation survives.
+> Run against `/home/walt/src/project/README.md`, the one deck the marp container is serving — it mounts that directory, not this repo, and `M.preview()` builds the URL from the basename only (`lua/config/marp.lua:58-65`). A weaker case than OU.5: the URL contains no `=`, so it confirms the third call site reaches `open_url`, not that punctuation survives.
 
 #### OU.7 — WSL with no display still opens the browser
 
