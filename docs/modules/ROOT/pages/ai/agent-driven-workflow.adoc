@@ -1,0 +1,240 @@
+== Agent-Driven Development Workflow
+
+This page describes how to build software when AI agents write most of the code. You decide what gets built, approve each stage, review what the agents produce, and check that it works. The agents do the typing. Neovim stops being mainly an editor and becomes where you write intent, watch agents, and review their changes.
+
+The process has fixed stopping points. An agent runs one phase of the work, stops, and reports. You approve the next phase or correct course. Between stops the agent works on its own. Several agents can run at once, each on its own change in its own worktree.
+
+*Quick navigation*
+
+[cols="1,3"]
+|===
+| xref:#principles[Principles] | The rules the rest of the page follows
+| xref:#shape[The shape] | Steps and phases, start to finish
+| xref:#design[Step 0: Design] | Intent, specs and a plan, before any code
+| xref:#base[Step 1: Set the base] | A worktree, a branch and a test baseline
+| xref:#wire[Step 2: Prove the wire] | Call external services for real first
+| xref:#build[Step 3: Build] | Interfaces, red tests, then code
+| xref:#verify[Step 4: Verify and close out] | Run the real thing, then merge
+| xref:#stops[Stopping points] | What an agent reports when it stops
+| xref:#parallel[Running agents in parallel] | Worktrees, shared files and where agents run
+| xref:#review[Reviewing an agent's changes] | Walking the diff in Neovim
+| xref:#learn[Learning from corrections] | Turning a correction into a rule
+| xref:#gaps[What this config does not do yet] | Known gaps
+|===
+
+[[principles]]
+=== Principles
+
+* *Nothing lives only in the conversation.* Agent sessions are cleared often. Every decision, finding and next step is written to a file in the repository and committed before a stop. A new session must be able to resume from the files alone.
+* *Stop at the end of every phase, and nowhere else.* An agent never starts the next phase because the last one looks done. Counting the stops when the plan is made means nobody is surprised by a pause.
+* *Measure, never guess.* Every count, test total or SHA an agent reports comes from a command it ran. A plausible number that was not measured is worse than none.
+* *Tests are written before the code, and the code does not edit them.* An agent that writes both can make them agree by changing either. Fixing the tests first takes that option away.
+* *A test that passes before the code exists is a defect in the test.* It never reached the code it claims to test.
+* *Prove external calls for real before building against a mock.* A mock built from guesses lets a whole feature pass its tests and never work.
+* *One change per worktree.* Parallel agents never share a working tree, an index or a build output.
+* *Push only with approval.* Local commits are free. Anything that leaves the machine, such as a push, a merge request or a comment on one, waits for you.
+
+[[shape]]
+=== The shape
+
+The work runs in *steps*, in order. Each step contains *phases*. A phase ends at a stopping point. A phase contains *tasks*, the checkboxes in the plan, which do not stop.
+
+[source]
+----
+Step 0  Design               explore -> proposal -> specs -> patterns -> design -> tasks
+Step 1  Set the base         base
+Step 2  Prove the wire       probe -> reconcile -> mock   (only if the work calls an external service)
+Step 3  Build                one sequence per repository, each:
+                             generated -> refactor -> interfaces -> migrations -> tests -> code
+Step 4  Verify and close out verify -> ready -> review -> merge -> close out
+----
+
+A phase that does not apply to a piece of work is skipped without a stop, and nothing after it is renumbered. Work that calls no external service has no Step 2; its build is still Step 3. Give every task an ID of the form `step.phase.task` (`0.5.2`, `3.5.1`) and use the same ID in the plan, the commit messages and the stop reports, so each traces back to a task.
+
+[[design]]
+=== Step 0: Design
+
+No code. Step 0 produces the change's design documents. In this repository they are an OpenSpec change under `openspec/changes/<name>/`; see xref:ai/ai-tools.adoc#openspec[OpenSpec].
+
+[cols="1,2,3",options="header"]
+|===
+|Phase |Produces |Ends when
+|Explore |Findings and open questions, in a notes file |You confirm the details are settled
+|Proposal |`proposal.md`: why, what changes, what is out of scope |You agree the scope
+|Specs |Requirements, each with scenarios |Every requirement is testable
+|Patterns |A list of existing code the change could reuse, extend or extract |You have decided each one
+|Design |`design.md`: decisions, signatures, which phases apply |Every decision is settled
+|Tasks |`tasks.md`: the numbered plan |It validates, the stops are counted, and you have reviewed it item by item
+|===
+
+*Explore is a conversation.* The agent presents what it found and asks one question at a time. It does not draft anything or resolve an open question by assuming the answer.
+
+*Patterns comes before design.* Agents write new code readily and reuse existing code less readily. Asking for reuse candidates first, and deciding each one yourself, keeps the change from duplicating what is already there.
+
+*The plan review is the last approval before code.* Go through the plan with the agent one item at a time: scope, shape, tests, manual checks, risks. Correct anything wrong in its document, not in the conversation.
+
+[[base]]
+=== Step 1: Set the base
+
+Create a worktree and branch for the change from a freshly fetched trunk, never from a local branch that may have drifted:
+
+[source,sh]
+----
+git fetch origin
+git worktree add -b feat/<name> ../wt/<name> origin/main
+----
+
+Then record a *test baseline*: build and run the tests the change will touch, and write down the passing and failing counts. Every later phase compares against these numbers. A changed passing count means something that worked before is broken.
+
+[[wire]]
+=== Step 2: Prove the wire
+
+Only when the work calls an external service. Before any client code exists:
+
+. *Probe.* Call each endpoint the design lists, for real, and save the raw responses.
+. *Reconcile.* Compare them with what the design assumed, and fix the design where they differ.
+. *Mock.* Build the test fixtures and the mock from the recorded responses, not from the documentation.
+
+A call that fails is a finding to raise that day, not a reason to carry on against the mock.
+
+[[build]]
+=== Step 3: Build
+
+One *sequence* of phases per repository. When one repository's client is generated from another's schema, the schema's repository runs first.
+
+[cols="1,3",options="header"]
+|===
+|Phase |What happens
+|Generated |Regenerate machine-written code (clients, schemas). Check the diff touches only what it should.
+|Refactor |Move existing code onto any shared abstraction decided in Patterns, with no change in behaviour.
+|Interfaces |Every new public type and method, with bodies that only throw "not implemented".
+|Migrations |Database migrations generated from the interface phase's entity changes.
+|Tests |The full test set, all failing on "not implemented".
+|Code |Implementations replacing the stubs, one commit per implementation, *without editing the tests*.
+|===
+
+*Red tests are committed, not pushed.* Committing them at the end of the tests phase gives a fixed target; pushing them would turn the CI pipeline red. The push at the end of the code phase carries them together with the code that turns them green.
+
+*Check that the reds are the intended reds.* The passing count must equal the baseline, and the failing count must equal the number of new tests. A test that passes here never reached the stub.
+
+*Mutation-check every test that is green from the start.* Tests that lock existing behaviour pass before any code is written, by design. Before trusting one, break the code it covers on purpose, confirm the test fails, then restore the code from a backup copy.
+
+*Review agents run on every commit.* For each commit, start background agents that read that commit by its SHA, not the working tree, which keeps moving. Typical reviewers are a general code review, the project's linter rules, and a duplication check against the Patterns decisions. The coding agent fixes their findings within the same phase. A finding it disagrees with goes into the stop report for you to decide.
+
+*The build can run unattended.* Once you approve Step 3, a script can run each phase in a fresh agent session, one after another. The script stops when a phase does not end where it should. A hook blocks every push during the run, so nothing leaves the machine until you have read the results at a single push stop.
+
+[[verify]]
+=== Step 4: Verify and close out
+
+[cols="1,3",options="header"]
+|===
+|Phase |What happens
+|Verify |Run the real application, not only the tests. Drive every variant the change touches. Record each spec scenario as *observed* (seen working, with a screenshot or recording) or *inferred* (with the reason it was not run).
+|Ready |Final merge request description, specs checked against the code, linter findings at zero.
+|Review |One commit per reviewer comment, each approved by you before it is pushed.
+|Merge |Merge, then check the result on the deployed environment.
+|Close out |Archive the design, remove the worktree and branch, leave nothing behind.
+|===
+
+[[stops]]
+=== Stopping points
+
+At every stop the agent reports three things, in this order:
+
+. *What was completed.* The task ID and result in one line, then the measured evidence: test counts, SHAs, review findings. It names the commits made and whether they are pushed.
+. *What comes next.* The next task ID, what it does, and what it needs from you: an approval, a decision, an action only you can take.
+. *Whether the session can be cleared.* Before reporting, the agent writes progress and the next phase into the change's notes file and commits it. The report ends with anything still uncommitted and the one-line prompt that resumes the work in a fresh session.
+
+The notes file is what makes clearing safe. Keep one per change, with a `Status:` line naming the next phase, so the same prompt starts or resumes the work:
+
+[source]
+----
+Status: 3.5 Tests complete, reds committed, not pushed. Next: 3.6 Code.
+----
+
+[[parallel]]
+=== Running agents in parallel
+
+Each agent works on one change in its own worktree. Never point two agents at the same working tree.
+
+Some files are shared by every session, such as the repository's notes, the design documents folder, or a top-level README. In those:
+
+* An agent edits only its own change's files, and re-reads a file just before editing it.
+* It commits by naming paths, `git commit -m "..." -- <paths>`, never `git add -A`, so nothing another session staged is swept in.
+* It never resets, rebases or reverts another session's commits.
+
+*Where agents run.* Pick whichever fits the task. All three can be in use at once:
+
+[cols="1,3",options="header"]
+|===
+|Where |How
+|Inside Neovim |A Claude Code session in a terminal split: `++<++leader++>++gcc` to toggle, `++<++leader++>++gcb` to add the current buffer, `++<++leader++>++gcv` to send a selection. See xref:ai/ai-tools.adoc[AI Tools Guide]. One session per Neovim instance, so run one Neovim per worktree.
+|tmux |One tmux window per change, each with its own agent session started in that change's worktree. Neovim stays in its own window for writing specs and reviewing.
+|Cloud |A remote agent session works on a branch and pushes it. Fetch the branch, create a worktree for it, and review it like any other change.
+|===
+
+[[review]]
+=== Reviewing an agent's changes
+
+Review the agent's work as one batch at a stop, not edit by edit as it happens.
+
+*Uncommitted changes* are where an agent's edits land before anything is committed. Get the overview in diffview, then keep or drop each hunk in the file itself:
+
+[source,vim]
+----
+:DiffviewOpen
+----
+
+[cols="1,2",options="header"]
+|===
+|Keys |Action
+|`++<++Tab++>++` / `++<++S-Tab++>++` |Next / previous file (diffview)
+|`]c` / `[c` |Next / previous change within the file (diffview)
+|`s` or `-` in the file panel |Stage or unstage the whole file (diffview)
+|`gf` |Open the file in a normal window
+|`]h` / `[h` |Next / previous hunk (gitsigns, in the normal window)
+|`++<++leader++>++hp` |Preview the hunk
+|`++<++leader++>++hs` |Stage the hunk: keep it
+|`++<++leader++>++hr` |Reset the hunk: drop it
+|`++<++leader++>++gX` |Close diffview
+|===
+
+Staging marks a hunk as kept, and resetting throws it away. Edit anything that needs fixing before you stage it. When every hunk is done, commit what is staged.
+
+*Committed changes* are what an agent following the build protocol leaves at a stop, one commit per task. Read the whole branch since it left the trunk:
+
+[source,vim]
+----
+:DiffviewOpen origin/main...HEAD
+----
+
+The three dots compare from the point where the branch left `main`, so changes made on `main` since then do not show. Anything you want changed goes back to the agent as a correction, or becomes a commit of your own on the branch.
+
+*Trying an alternative.* To see what would happen if part of the change were different, try it in a throwaway worktree so the experiment never mixes with the change under review:
+
+[source,sh]
+----
+git worktree add --detach ../wt/try HEAD
+# experiment in ../wt/try, then
+git worktree remove --force ../wt/try
+----
+
+A colleague's merge request is reviewed the same way: fetch its branch, create a worktree for it, and open diffview against its target branch.
+
+[[learn]]
+=== Learning from corrections
+
+Every time you correct an agent, ask whether the correction is a rule. If it is, write it where the next session will read it: the project's `CLAUDE.md` (or the agent's equivalent), a skill, or the agent's memory. A correction made only in the conversation is made again in the next session.
+
+Rules work best with the reason attached. "Never edit the tests in the code phase, because the agent can make tests and code agree by changing either" lets the agent apply the rule to cases the wording did not foresee.
+
+[[gaps]]
+=== What this config does not do yet
+
+* *No command to start a review.* Opening a review means typing the `:DiffviewOpen` range by hand, for either an agent's branch or a merge request.
+* *No fetch by merge request number.* GitLab and GitHub use different refs (`refs/merge-requests/<n>/head`, `refs/pull/<n>/head`), so a command for both needs to detect the forge.
+* *No route for review comments back to a merge request.* Posting from Neovim needs one plugin per forge and a token in the editor. The other option, drafting comments in the editor and pasting them into the web page, has no tooling either. Not yet decided.
+* *No view of running agents.* Moving between several agent sessions is done by hand, through tmux windows or separate Neovim instances.
+* *`++<++leader++>++hu` (undo stage hunk) calls a deprecated gitsigns function.* It matters more once staging is how you keep a hunk.
+
+These are tracked in `recommendations/ideas.md`, *Things we'd like to add*, entry 7.
