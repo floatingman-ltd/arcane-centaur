@@ -36,7 +36,7 @@ If missing, install the .NET SDK:
 
 ```sh
 # Ubuntu / Debian
-sudo apt install dotnet-sdk-8.0
+sudo apt install dotnet-sdk-10.0
 ```
 
 ---

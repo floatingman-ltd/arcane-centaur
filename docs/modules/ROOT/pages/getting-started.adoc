@@ -76,7 +76,7 @@ Feature and language tooling is opt-in, one target each:
 |Target |Installs
 |`make lazygit` |xref:#lazygit[LazyGit]
 |`make lua` |lua-language-server and stylua — xref:languages/setup.adoc#lua[Lua]
-|`make dotnet` |.NET 8 and 10 SDKs, the dotnet tools, Roslyn LSP, netcoredbg — xref:languages/setup.adoc#dotnet[.NET]
+|`make dotnet` |.NET 10 and 11 SDKs, the dotnet tools, Roslyn LSP, netcoredbg — xref:languages/setup.adoc#dotnet[.NET]
 |`make haskell` |ghcup, GHC, cabal, HLS — xref:languages/setup.adoc#haskell[Haskell]
 |`make lisp` |lisp-swank images and MIT Scheme; checks Clojure, Fennel and Janet — xref:languages/setup.adoc#lisp[Lisp]
 |`make wsl` |win32yank, and wslu where the release packages it — xref:#wsl[WSL]
@@ -95,7 +95,9 @@ bump one, edit its file and re-run its target. The target installs the new versi
 the file into `~/.config/mise/conf.d/`, which is the point the change takes effect machine-wide; a
 failed bump leaves the previous version in force. The tools mise does not install (mise itself,
 Roslyn, win32yank, the .NET SDK channels, the dotnet tools) are pinned at the top of the `Makefile` and can be
-overridden for one run, for example `make dotnet ROSLYN_VERSION=…`. The versions in the manual
+overridden for one run, for example `make dotnet ROSLYN_VERSION=…`, or per machine by exporting the
+variable: `export DOTNET_CHANNELS=11.0` in `~/.zshenv` makes `make dotnet` install only .NET 11 (see
+xref:languages/dotnet.adoc#dotnet-sdk[the .NET guide]). The versions in the manual
 steps on this page match the pins; change both together.
 ====
 

@@ -21,7 +21,7 @@
 MISE_VERSION     ?= 2026.11.14
 ROSLYN_VERSION   ?= 5.4.0-2.26179.14
 WIN32YANK_VERSION ?= 0.1.1
-DOTNET_CHANNELS  ?= 10.0 8.0
+DOTNET_CHANNELS  ?= 11.0 10.0
 # csharprepl stays at 0.9.2: 0.9.3 and 0.9.4 ship a tools/any/any/ layout that
 # SDK 10.0.115 and 10.0.404 reject ("DotnetToolSettings.xml was not found").
 DOTNET_TOOLS     ?= fsautocomplete@0.87.0 fantomas@8.1.3 csharprepl@0.9.2 csharpier@1.4.2 easydotnet@3.4.38
@@ -251,7 +251,7 @@ lua: mise ## Install lua-language-server and stylua at the mise/lua.toml pins
 	verify_tool lua-language-server 0 $(SHIMS)/lua-language-server
 	verify_tool stylua 0 $(SHIMS)/stylua
 
-dotnet: mise ## Install .NET SDKs ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and netcoredbg
+dotnet: mise ## Install .NET SDK channels ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and netcoredbg
 	@. $(LIB)
 	refuse_root
 	require_x86_64

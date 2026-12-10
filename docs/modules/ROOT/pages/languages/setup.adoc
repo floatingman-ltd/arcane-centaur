@@ -139,7 +139,7 @@ never blocked and nothing errors.
 
 Guide: xref:languages/dotnet.adoc#prerequisites[.NET Prerequisites]
 
-*Make target:* `make dotnet` installs both SDKs, every tool below and Roslyn at the versions pinned in the `Makefile`, and netcoredbg 3.2.0-1092 through mise (`mise/dotnet.toml`). See xref:getting-started.adoc#one-command[One-command install].
+*Make target:* `make dotnet` installs the .NET 10 and 11 SDKs, every tool below and Roslyn at the versions pinned in the `Makefile`, and netcoredbg 3.2.0-1092 through mise (`mise/dotnet.toml`). See xref:getting-started.adoc#one-command[One-command install].
 
 [cols="1,1,2",options="header"]
 |===
@@ -147,7 +147,7 @@ Guide: xref:languages/dotnet.adoc#prerequisites[.NET Prerequisites]
 
 |*.NET SDK*
 |Compiler, `dotnet fsi`, and the `dotnet tool` host everything else installs through
-|`dotnet-install.sh` into `~/.dotnet`, 8 and 10 side by side — see xref:languages/dotnet.adoc#dotnet-sdk[the .NET guide]
+|`dotnet-install.sh` into `~/.dotnet`, .NET 10 and 11 side by side — see xref:languages/dotnet.adoc#dotnet-sdk[the .NET guide]
 
 |*Microsoft.CodeAnalysis.LanguageServer*
 |C# LSP (Roslyn), driven by roslyn.nvim

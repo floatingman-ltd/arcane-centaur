@@ -60,6 +60,10 @@ Genuinely incomplete, and each says so in place.
 
 ## C. Changes in flight, paused mid-validation
 
+**`Hotfix · makefile-wslu-csharprepl` — waiting on a fresh Ubuntu 26.04. Logged 2026-12-10, not blocked on anything else.** Branch `fix/makefile-wslu-csharprepl`, pushed. It makes `wslu` optional in `make wsl`, pins the dotnet tools (csharprepl at 0.9.2), drops .NET 8 and adds .NET 11 to `make dotnet`. Only dry runs and the parsing logic were checked, on this laptop (Ubuntu 24.04).
+
+**To do:** spin up a new WSL Ubuntu 26.04 distribution with nothing from this config on it (the 2026-11-30 install already has the defects worked around by hand, so it cannot show the fixes working from nothing), clone the repo to `~/.config/nvim`, check out the branch, and walk `openspec/TEST_PLAN.md` § `Hotfix · makefile-wslu-csharprepl`, WC.1-WC.7. The PR waits until every box there is ticked.
+
 **`add-remote-session-profile` — remote validation. Blocked on the remote host, which is being rebuilt as of 2026-09-11; expected back around 2026-09-25.** This is the one live piece of work in the repository, and it is paused rather than abandoned.
 
 The code is complete and pushed: branch `feat/add-remote-session-profile`, commits `f009e6f` (proposal artifacts) and `d35552b` (implementation). It adds `term.is_remote` to `lua/config/terminal.lua` and wires `ttimeoutlen` and lualine's repaint interval to it, closing the code side of GitHub issues #189, #188 and #187. 19 of 31 tasks are done; the remainder is validation plus post-merge close-out.

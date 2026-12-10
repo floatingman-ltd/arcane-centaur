@@ -4519,12 +4519,13 @@ On OX and this machine, after MI.3:
 
 **Branch:** `fix/makefile-wslu-csharprepl`
 
-Two `make` defects from the 2026-11-30 fresh WSL install of Ubuntu 26.04 (`resolute`). `make wsl` stopped at `apt_ensure wslu unzip` because 26.04 does not package `wslu`, so win32yank was never installed; `wslu` is now installed only when `apt-cache show wslu` finds it, otherwise the target warns and continues to win32yank. `make doctor` labels `wslview` as `make wsl (optional)`. `make dotnet` installed every dotnet tool unpinned, and csharprepl 0.9.3/0.9.4 fail on SDK 10; the tools are now pinned in `DOTNET_TOOLS` at the top of the `Makefile` (fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2, easydotnet 3.4.38), installed with `--version`, and a different installed version is warned about and left alone. Docs: `getting-started.adoc` (pin note, `make wsl` row, `wslview` row) and `languages/setup.adoc` (install commands with `--version`).
+Two `make` defects from the 2026-11-30 fresh WSL install of Ubuntu 26.04 (`resolute`), the end of .NET 8 support, and the release of .NET 11. `make wsl` stopped at `apt_ensure wslu unzip` because 26.04 does not package `wslu`, so win32yank was never installed; `wslu` is now installed only when `apt-cache show wslu` finds it, otherwise the target warns and continues to win32yank. `make doctor` labels `wslview` as `make wsl (optional)`. `make dotnet` installed every dotnet tool unpinned, and csharprepl 0.9.3/0.9.4 fail on SDK 10; the tools are now pinned in `DOTNET_TOOLS` at the top of the `Makefile` (fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2, easydotnet 3.4.38), installed with `--version`, and a different installed version is warned about and left alone. `DOTNET_CHANNELS` is now `11.0 10.0`: Microsoft ended support for .NET 8 on 2026-11-10, and .NET 11 (STS) is released and in support (`releases-index.json`, read 2026-12-10, latest SDK 11.0.101). Docs: `getting-started.adoc` (pin note, `make wsl` row, `wslview` row, `make dotnet` row), `languages/setup.adoc` (install commands with `--version`, .NET 10 and 11), `languages/dotnet.adoc` (.NET 10 and 11 install, pinned tool commands, a by-hand route for `net8.0` projects, a `net11.0` verify project, choosing one channel with `DOTNET_CHANNELS`) and `guides/dotnet-fsi.md` (`dotnet-sdk-10.0`).
 
-The pins other than csharprepl are the latest stable NuGet release on or before 2026-11-30 (read from the NuGet registration API on 2026-12-10), so they should match what the 26.04 install received; that was not read from the host.
+The pins other than csharprepl are the latest stable NuGet release on or before 2026-11-30 (read from the NuGet registration API on 2026-12-10), so they should match what the 2026-11-30 install received; that was not read from the host.
 
 **Prerequisites:**
-- The fresh WSL Ubuntu 26.04 install from 2026-11-30, with this branch checked out.
+- A newly installed WSL Ubuntu 26.04 distribution, spun up for this test, with nothing from this config on it. The 2026-11-30 install already has wslu skipped, win32yank, csharprepl 0.9.2 and .NET 8 put there by hand, so it cannot show the fixes working from nothing.
+- `git` and `make` installed, the repo cloned to `~/.config/nvim`, this branch checked out.
 
 ### Prepare
 
@@ -4533,47 +4534,63 @@ The pins other than csharprepl are the latest stable NuGet release on or before 
 
 - [ ] Branch checked out; help lists `wsl` and `dotnet`; both dry runs exit 0
 
-> 2026-12-10 on this laptop (Ubuntu 24.04 `noble`, WSL): `make help` showed `wsl  WSL only: install win32yank 0.1.1, and wslu (wslview) where the release packages it`; `make -n dotnet` and `make -n wsl` exited 0. `apt-cache show wslu` exits 0 on `noble`, and 100 for a package that does not exist. The tool-version loop, run against this laptop's `dotnet tool list -g`, reported each of the five tools as installed at a version other than its pin, and a made-up tool as to be installed. `make doctor` printed `✗ wslview  missing  make wsl (optional)`. Not run: `make wsl` or `make dotnet` against a real host.
+> 2026-12-10 on this laptop (Ubuntu 24.04 `noble`, WSL): `make help` showed `wsl  WSL only: install win32yank 0.1.1, and wslu (wslview) where the release packages it` and `dotnet  Install .NET SDK channels (11.0 10.0), dotnet tools, Roslyn LSP and netcoredbg`; `make -n dotnet` and `make -n wsl` exited 0. `apt-cache show wslu` exits 0 on `noble`, and 100 for a package that does not exist. The tool-version loop, run against this laptop's `dotnet tool list -g`, reported each of the five tools as installed at a version other than its pin, and a made-up tool as to be installed. `make doctor` printed `✗ wslview  missing  make wsl (optional)`. Channel override: `make help DOTNET_CHANNELS=11.0` printed `channels (11.0)`, `DOTNET_CHANNELS=10.0 make help` printed `channels (10.0)`, and `make -n dotnet DOTNET_CHANNELS=11.0` looped over `11.0` only. Not run: `make wsl` or `make dotnet` against a real host.
 
 ### Validate
 
-#### WC.1 — `make wsl` on Ubuntu 26.04
+#### WC.1 — `make install` on the fresh distribution
 
-1. On the 26.04 install, `make wsl`.
+1. `make install`
 
-- [ ] Prints `wslu is not packaged for this release — skipping wslview; open_url falls back to PowerShell`, then reports win32yank.exe as already installed, and exits 0
+- [ ] Completes and exits 0
 
-#### WC.2 — `make wsl` installs win32yank when it is missing
+#### WC.2 — `make wsl` from nothing
 
-1. On the 26.04 install, `mv ~/.local/bin/win32yank.exe /tmp/`, then `make wsl`, then `command -v win32yank.exe`.
-2. Put the original back if the new one is not at `~/.local/bin/win32yank.exe`.
+1. `make wsl`, then `command -v win32yank.exe`.
 
-- [ ] The wslu warning appears, win32yank 0.1.1 is downloaded into `~/.local/bin`, and `command -v` prints that path
+- [ ] Prints `wslu is not packaged for this release — skipping wslview; open_url falls back to PowerShell`, downloads win32yank 0.1.1 into `~/.local/bin`, and exits 0; `command -v` prints `~/.local/bin/win32yank.exe`
+- [ ] A second `make wsl` prints the wslu warning, then `win32yank.exe already installed — skipping`, and exits 0
 
 #### WC.3 — `make doctor` under WSL
 
 1. `make doctor`
 
-- [ ] `wslview` shows `make wsl (optional)` as its remedy
+- [ ] `win32yank.exe` is found at `~/.local/bin`, and `wslview` shows `make wsl (optional)` as its remedy
 
-#### WC.4 — dotnet tools at their pins
+#### WC.4 — `make dotnet` from nothing
 
-1. On the 26.04 install, `dotnet tool list -g`, then `make dotnet`.
+1. `make dotnet`, then `dotnet --list-sdks` and `dotnet tool list -g`.
 
-- [ ] Each tool already at its pin prints `<tool> <version> already installed`; any other version prints the `left as is; to converge` warning with the `dotnet tool update` command; the target exits 0
-- [ ] Record what `dotnet tool list -g` showed, to confirm or correct the pin note above
+- [ ] Completes and exits 0, with no `DotnetToolSettings.xml` error
+- [ ] `dotnet --list-sdks` shows a 10.0.x and an 11.0.x line, and no 8.0.x line
+- [ ] `dotnet tool list -g` shows fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2 and easydotnet 3.4.38
 
-#### WC.5 — dotnet tools from empty
+#### WC.5 — `make dotnet` re-run and drift
 
-1. `dotnet tool uninstall -g csharprepl`, then `make dotnet`, then `dotnet tool list -g`.
+1. `make dotnet` again.
+2. `dotnet tool update -g csharpier --version 1.4.1 --allow-downgrade`, then `make dotnet`, then `dotnet tool update -g csharpier --version 1.4.2`.
 
-- [ ] csharprepl 0.9.2 installs, and the target exits 0
+- [ ] Step 1 prints `<tool> <version> already installed` for all five and exits 0
+- [ ] Step 2's `make dotnet` prints `csharpier 1.4.1 installed, pin is 1.4.2 — left as is` with the `dotnet tool update` command, leaves csharpier at 1.4.1, and exits 0
 
-#### WC.6 — docs build
+#### WC.6 — .NET 11 projects in the editor
+
+1. `dotnet new console -f net11.0 -o /tmp/t11 && dotnet run --project /tmp/t11`, and the same with `-f net10.0 -o /tmp/t10`.
+2. `dotnet new console -lang F# -f net11.0 -o /tmp/f11`.
+3. `nvim /tmp/t11/Program.cs`, wait for the LSP, then `:checkhealth vim.lsp`; introduce a type error and save.
+4. Set a breakpoint with `<F9>` and start debugging with `<F5>`.
+5. `nvim /tmp/f11/Program.fs`, `:checkhealth vim.lsp`; save with a formatting change.
+
+- [ ] Both projects print `Hello, World!`
+- [ ] Roslyn attaches to the `net11.0` C# file, reports the type error, and csharpier formats on save
+- [ ] netcoredbg stops at the breakpoint
+- [ ] fsautocomplete attaches to the `net11.0` F# file and Fantomas formats on save
+
+#### WC.7 — docs build
 
 1. `./docker/antora/run.sh antora-playbook.yml`
 
-- [ ] No new warnings from `getting-started.adoc` or `languages/setup.adoc`, and the changed rows render
+- [ ] No new warnings from `getting-started.adoc`, `languages/setup.adoc` or `languages/dotnet.adoc`, and the changed rows render
 
 ### Raise PR & merge
 

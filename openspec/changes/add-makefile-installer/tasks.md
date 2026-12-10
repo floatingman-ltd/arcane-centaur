@@ -38,6 +38,8 @@ Each opt-in target gets a "make target" line in its section of `languages/setup.
 - [ ] 5.3 `dotnet`: `dotnet-install.sh` for channels 8 and 10 into `~/.dotnet`, the dotnet tools from `languages/setup.adoc`, Roslyn, and netcoredbg through mise (`mise/dotnet.toml`, `github:` backend). Verify that `dotnet --list-sdks` shows both, and that an `.fs` buffer attaches fsautocomplete.
   > **Partly checked 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`):** `dotnet --list-sdks` shows 8.0.428 and 10.0.404. Not checked: fsautocomplete attaching to an `.fs` buffer.
   >
+  > **Amended 2026-12-10:** channel 8 is dropped (.NET 8 support ended 2026-11-10) and channel 11 added; `DOTNET_CHANNELS` is `11.0 10.0` on branch `fix/makefile-wslu-csharprepl`.
+  >
   > **Defect found here; fix on branch `fix/makefile-wslu-csharprepl` (2026-12-10), which pins the dotnet tools in `DOTNET_TOOLS`.** The first run failed at csharprepl: 0.9.3 and later ship a `tools/any/any/` layout that SDK 10.0.404 rejects (`Settings file 'DotnetToolSettings.xml' was not found in the package`). `dotnet tool install -g csharprepl --version 0.9.2`, then a re-run of `make dotnet`, completed: Roslyn 5.4.0 and netcoredbg 3.2.0 installed, `mise/dotnet.toml` activated. Fix (pin the dotnet tools) is on that branch.
 - [ ] 5.4 `haskell`: ghcup non-interactive, then ghc, cabal and hls. Verify that `haskell-language-server-wrapper --version` runs.
 - [ ] 5.5 `docker` (check Docker and Compose v2, then build `docker/lisp-swank`) and `lisp` (depends on `docker`, plus `mit-scheme`; Clojure, Fennel and Janet check-only). Verify that without Docker running it fails with the docs link, and with Docker it builds the images.
