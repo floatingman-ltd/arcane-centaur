@@ -11,6 +11,7 @@ Agreed running order. Details live in the sections below; this is just the queue
 3. **Lua cheatsheet** — *Things we'd like to add*, entry 1d. Lua is the only language in `nav.adoc` with a Guide and no Cheatsheet. Docs-only, no runtime risk, no TEST_PLAN section; the cheapest item in this file. Queued 2026-09-11 ahead of Terraform deliberately, so the inconsistency closes before new languages add to it.
 4. **Terraform support** — *Things we'd like to add*, entry 1c. Every answer is official and `conform` already ships `terraform_fmt`. One decision is open before implementation: how the `terraform` binary is provided, given it is not installed and the containers principle. Kept as a change entirely separate from the Lua work.
 5. **JavaScript / TypeScript** — *Things we'd like to add*, entry 1a. **Explored 2026-09-11; still not ready to propose.** The exploration found that the three original unknowns (`ts_ls` vs `vtsls`, prettier vs biome, eslint as a second server) are all downstream of one unanswered question: whether this is for editing the occasional JS file or for real frontend application work. Those are a weekend and a project respectively. It also found that the Node dependency is already carried and that `javascript` is already a loaded filetype, so two arguments against it turned out to be false. See the entry for what a proposal would need.
+6. **Ansible support** — *Things we'd like to add*, entry 8. **Explored 2026-12-10; one experiment before proposing.** Builds on `add-yaml-support` (on `feat/add-yaml-support`, 31/32 tasks). For authoring only. The open question is how `ansiblels` reaches a containerised Ansible: its own execution-environment setting, or wrapper scripts on `PATH`. A short experiment settles it.
 
 Shipped work is **deleted from this file**, not archived in it. The record lives in three places
 that are already authoritative: the implementation in `openspec/changes/archive/<date>-<name>/`, the
@@ -294,6 +295,40 @@ Everything else in this file is unranked and can be picked up opportunistically.
    **Already in this config:** gitsigns hunk stage/reset/preview/navigation (`<leader>hs`, `<leader>hr`, `<leader>hp`, `]h`/`[h`), diffview for the working tree (`<leader>gD`) and file history (`<leader>gH`), fugitive status and blame, claudecode.nvim's per-edit accept/reject. **Missing:** a single command to start a review from either source, a diffview range on a key (everything since the merge base), MR/PR fetch by number, any route for comments back to a forge, and a one-step throwaway worktree for exploring. `<leader>hu` (undo stage hunk) calls a deprecated gitsigns function (*Things that seem broken*), which matters more once staging is the accept action.
 
    Before proposing: check `tried-and-backed-out.md` for any forge plugin, and explore the comment route first, since it decides whether the editor holds a forge token at all.
+
+8. **Ansible support. Explored 2026-12-10; one experiment before proposing.** For writing playbooks and roles on a personal machine, not running them: no `ansible-console`, no `--check` runs, no vault editing, and no SSH, inventory or vault secrets inside a container. YAML support was split out to stand on its own and is built as `add-yaml-support`; Ansible layers on top of it.
+
+   **Measured 2026-12-10:**
+
+   - **Neovim has no Ansible detection.** The 0.12.6 runtime's `filetype.lua` and `filetype/detect.lua` never mention Ansible, so this config must decide which YAML is Ansible and set `yaml.ansible`.
+   - **`nvim-lspconfig` ships `ansiblels`.** Filetypes `{ "yaml.ansible" }` only; root markers `ansible.cfg`, `.ansible-lint`; settings for `ansible.path`, `python.interpreterPath`, `validation.lint.path`, and `executionEnvironment.enabled` (default `false`).
+   - **Install route.** `ansible-language-server` is not in the mise registry; `npm view @ansible/ansible-language-server version` printed `26.6.0`, so it can use the same `npm:` backend as `yaml-language-server`. `ansible-lint` is not in the registry either (`pipx:ansible-lint` resolves to `26.11.1`, `pipx:ansible-core` to `2.22.1`), but the containers rule puts both in a container, not on the host.
+   - **Image.** `ghcr.io/ansible/community-ansible-dev-tools:latest` resolves (`docker manifest inspect`). Upstream documents it as bundling `ansible-core`, `ansible-lint` and `ansible-navigator`; its contents were not inspected.
+   - **conform ships an `ansible-lint` formatter**, but it is `--fix=all` on the file on disk (`stdin = false`), so it rewrites the file rather than filtering the buffer. Not for format-on-save; usable as a deliberate keymap.
+   - **Jinja.** nvim-treesitter defines `jinja` and `jinja_inline` parsers, not installed here. The YAML injection query has no Jinja injection, so `"{{ var }}"` inside YAML highlights as a plain string.
+   - **One server per buffer already holds.** `add-yaml-support` measured that `yamlls` does not attach to a `yaml.ansible` buffer, whether the filetype comes from `vim.filetype.add` or a modeline.
+
+   **Candidate pieces:**
+
+   | # | Piece | What it gives | Size |
+   |---|---|---|---|
+   | 1 | Filetype detection for `yaml.ansible` by path | Everything keys off this: `playbooks/`, `roles/*/tasks/`, `handlers/`, `group_vars/`, `host_vars/`, `site.yml` | small |
+   | 2 | Treesitter for `yaml.ansible` | Register the `yaml` parser for the filetype so highlighting and indent survive; the `FileType yaml` hook does not fire for it | small |
+   | 3 | `ansiblels` | Module and option completion, hover docs, syntax check, lint diagnostics | medium |
+   | 4 | Containerised `ansible` / `ansible-lint` | What `ansiblels` calls, from the dev-tools image | medium; the risk |
+   | 5 | `yamlfmt` on save for Ansible files | The same whitespace-only formatting as plain YAML | small, if conform resolves `yaml.ansible` to the `yaml` entry (unchecked) |
+   | 6 | `<localleader>` maps | `ansible-lint --fix` on demand; `ansible-doc` for the module under the cursor if hover does not cover it | small |
+   | 7 | Jinja | `*.j2` via the `jinja` parser; `{{ }}` inside YAML strings needs a custom injection query | small / medium |
+   | 8 | `make ansible`, docs, TEST_PLAN | The `make yaml` shape | medium |
+
+   **Open: how `ansiblels` reaches Ansible (piece 4).** Everything after it depends on the answer.
+
+   - **A. Its execution-environment setting**, pointed at the dev-tools image. No wrapper to maintain, and collections come with the image. Untested; how it mounts the project is unknown.
+   - **B. Wrapper scripts on `PATH`**, with the identity mount (`-v "$PWD:$PWD" -w "$PWD" --user`) measured in `add-terraform-support` design D4. Known-good mechanics, but `ansible-doc` lookups and installed collections become this config's problem, and `python.interpreterPath` assumes a host Python that can import Ansible. If B is chosen, lift the Terraform wrapper into a shared helper rather than writing a second copy.
+
+   **The experiment:** install `ansiblels`, point it at the image under A, open a playbook, and check diagnostics, hover and completion. Repeat under B if A fails.
+
+   **Suggested first change:** pieces 1, 2, 3, 5 and 8, plus whichever of A or B the experiment supports. Pieces 6 and 7 follow once the base works. Depends on `add-yaml-support` merging first, and on `add-terraform-support`'s wrapper if B is chosen.
 
 ## Things to keep an eye on
 
