@@ -2,7 +2,6 @@
 
 ## Purpose
 In-editor `:ClaudeSuggest` / `:ClaudeExplain` commands that send the current selection (or whole buffer) to the `claude` CLI and show the response in a floating window, using Claude Code's built-in authentication.
-
 ## Requirements
 ### Requirement: Suggest command
 The plugin SHALL provide a `:ClaudeSuggest` command that passes the current visual selection (or whole buffer when no selection is active) as context to the `claude` CLI (`claude -p`) and displays the response in a floating scratch window.
@@ -47,4 +46,11 @@ The integration SHALL expose `<leader>gcs` for suggest and `<leader>gce` for exp
 #### Scenario: Visual mode explain keymap
 - **WHEN** the user presses `<leader>gce` in visual mode
 - **THEN** `:ClaudeExplain` is triggered with the selected lines
+
+### Requirement: Claude one-shot commands only when Claude is selected
+`:ClaudeSuggest`, `:ClaudeExplain` and their `<leader>gcs`/`<leader>gce` maps SHALL be registered only when `config.ai_agent` selects Claude.
+
+#### Scenario: Copilot selected
+- **WHEN** `NVIM_AI_AGENT=copilot`
+- **THEN** `:ClaudeSuggest` SHALL NOT exist and `<leader>gcs` SHALL run `:CopilotSuggest`
 

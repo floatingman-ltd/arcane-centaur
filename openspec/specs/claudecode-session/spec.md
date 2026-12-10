@@ -6,7 +6,6 @@ Provides a persistent, editor-aware Claude Code session through `coder/claudecod
 Two constraints shape the configuration as much as the features do. It uses Neovim's native terminal provider rather than pulling in `snacks.nvim`, and it stays entirely out of the `<leader>a` namespace, which belongs to avante. A keymap collision between two AI assistants is precisely the failure this capability is written to prevent.
 
 It coexists with the one-shot `claude_cli` commands rather than replacing them: the session is for sustained work, while `<leader>gcs` and `<leader>gce` remain for a single question about the buffer in front of you.
-
 ## Requirements
 ### Requirement: Editor-aware Claude Code session via MCP
 A persistent, editor-aware Claude session SHALL be provided by `coder/claudecode.nvim` over the WebSocket MCP protocol, exposing session toggle/focus, context add, selection send, and diff accept/reject, with maps under the `<leader>gc` "Claude" group.
@@ -40,3 +39,15 @@ The existing `claude_cli` one-shot integration SHALL continue to work alongside 
 #### Scenario: Suggest/Explain still work
 - **WHEN** the user presses `<leader>gcs` or `<leader>gce`
 - **THEN** `:ClaudeSuggest` / `:ClaudeExplain` SHALL run `claude -p` and show the result in a floating window, exactly as before this change
+
+### Requirement: claudecode.nvim loads only when Claude is selected
+`coder/claudecode.nvim` SHALL load, and its `<leader>gcc/gcf/gcb/gcv/gca/gcr` maps SHALL be bound, only when `config.ai_agent` selects Claude.
+
+#### Scenario: Claude selected
+- **WHEN** `$NVIM_AI_AGENT` is unset
+- **THEN** `<leader>gcc` SHALL toggle a Claude Code session exactly as before this change
+
+#### Scenario: Copilot selected
+- **WHEN** `NVIM_AI_AGENT=copilot`
+- **THEN** `:ClaudeCode` SHALL NOT exist and none of claudecode's maps SHALL be bound
+

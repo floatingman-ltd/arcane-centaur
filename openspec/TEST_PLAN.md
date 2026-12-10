@@ -4287,7 +4287,7 @@ Mostly documentation: every user command that plugins define and a user would ty
 1. `git fetch origin && git checkout feat/add-ai-agent-selector`
 2. `find . -name '*.lua' -print0 | xargs -0 luac -p` (expect no output).
 
-- [ ] Branch checked out, all Lua parses
+- [X] Branch checked out, all Lua parses
 
 > Headless pass 2026-11-20 on this laptop:
 > - The selector returned `claude Claude true false` with the variable unset and `copilot Copilot false true` for `Copilot`. For `gemini` it returned claude and warned `NVIM_AI_AGENT="gemini" is not recognised (expected claude or copilot); using claude`.
@@ -4310,17 +4310,17 @@ Mostly documentation: every user command that plugins define and a user would ty
 3. Select two lines, press `<leader>gcv`.
 4. `<leader>gce` on a buffer.
 
-- [ ] which-key shows the `gc` group labelled "Claude"
-- [ ] `<leader>gcc` toggles the Claude Code session as before
-- [ ] `<leader>gcv` sends the selection to Claude, and the lines are not commented
-- [ ] `<leader>gce` shows a Claude explanation in a float
-- [ ] `<leader>ac` does nothing, and `:Copilot` is not a command
+- [X] which-key shows the `gc` group labelled "Claude"
+- [X] `<leader>gcc` toggles the Claude Code session as before
+- [X] `<leader>gcv` sends the selection to Claude, and the lines are not commented
+- [X] `<leader>gce` shows a Claude explanation in a float
+- [X] `<leader>ac` does nothing, and `:Copilot` is not a command
 
 #### AS.2 — Unrecognised value
 
 1. `NVIM_AI_AGENT=gemini nvim`
 
-- [ ] A warning naming `gemini` appears, and `<leader>gc` is labelled "Claude"
+- [X] A warning naming `gemini` appears, and `<leader>gc` is labelled "Claude"
 
 #### AS.3 — Copilot wiring on this laptop
 
@@ -4330,30 +4330,30 @@ Mostly documentation: every user command that plugins define and a user would ty
 4. Select two lines, press `<leader>gcv` quickly.
 5. Close Neovim, start it again as in step 1, and press `<leader>gcb` before anything else.
 
-- [ ] which-key shows the `gc` group labelled "Copilot", with no `a` or `r` entry under it
-- [ ] `<leader>gcc` opens a right-hand split running `copilot`; the second press closes it; `<leader>gcf` reopens the same session in terminal-insert mode
-- [ ] `<leader>gcb` puts `@lua/config/ai_agent.lua ` on the session input, not submitted
-- [ ] `<leader>gcv` puts the selection, headed `lua/config/ai_agent.lua:N-M` and fenced, on the input, not submitted, and the lines are not commented
-- [ ] Step 5 starts the session and the `@` mention arrives once it is ready
-- [ ] `:ClaudeCode` and `:ClaudeSuggest` are not commands
+- [X] which-key shows the `gc` group labelled "Copilot", with no `a` or `r` entry under it
+- [X] `<leader>gcc` opens a right-hand split running `copilot`; the second press closes it; `<leader>gcf` reopens the same session in terminal-insert mode
+- [X] `<leader>gcb` puts `@lua/config/ai_agent.lua ` on the session input, not submitted
+- [X] `<leader>gcv` puts the selection, headed `lua/config/ai_agent.lua:N-M` and fenced, on the input, not submitted, and the lines are not commented
+- [X] Step 5 starts the session and the `@` mention arrives once it is ready
+- [X] `:ClaudeCode` and `:ClaudeSuggest` are not commands
 
 #### AS.4 — Copilot one-shot failure path on this laptop
 
 1. In the AS.3 session, `<leader>gce`.
 
-- [ ] An error notification shows the CLI's `Access denied by policy settings` message, and no float opens
+- [X] An error notification shows the CLI's `Access denied by policy settings` message, and no float opens
 
 #### AS.5 — Missing CLI
 
 1. `PATH=/usr/bin:/bin NVIM_AI_AGENT=copilot nvim`, then `<leader>gcc` and `<leader>gcs`.
 
-- [ ] Both show an error naming `npm install -g @github/copilot`; no split or float opens
+- [X] Both show an error naming `npm install -g @github/copilot`; no split or float opens
 
 #### AS.6 — Docs build
 
 1. `./docker/antora/run.sh antora-playbook.yml`
 
-- [ ] The build completes with no new warnings for the pages this branch touches
+- [X] The build completes with no new warnings for the pages this branch touches
 
 > 2026-11-20 build: no warnings from `ai/ai-tools.adoc`, `ai/ai-tools-cheatsheet.adoc` or `getting-started.adoc`. The `#choosing-agent` and `#copilot` anchors render, and the cheatsheet and getting-started link to `ai-tools.html#choosing-agent`.
 
@@ -4376,17 +4376,19 @@ Mostly documentation: every user command that plugins define and a user would ty
 
 > 2026-11-20: merged by the user's decision with Prepare and AS.1–AS.6 unticked; defects found in use are logged separately. AS.7 (the client, Copilot licensed) was walked and passed. Prepare, AS.3, AS.4 and AS.6 have only the headless and build evidence recorded above; AS.1, AS.2 and AS.5 have none beyond the headless gating check. Listed in `openspec/DEFERRED_VERIFICATION.md` group B.
 
+> 2026-12-10: the user walked every remaining step live across two installs and confirmed them all; Prepare, AS.1-AS.6 and Post-merge ticked on that confirmation. Removed from `openspec/DEFERRED_VERIFICATION.md` group B.
+
 ### Raise PR & merge
 
-- [ ] Every box above is ticked
-- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
-- [ ] Merged
+- [X] Every box above is ticked
+- [X] PR raised with an explicit `--title` (the branch has more than one commit)
+- [X] Merged
 
 ### Post-merge
 
 1. `git checkout main && git pull --rebase`
 
-- [ ] `nvim` on `main` with the variable unset behaves as AS.1
+- [X] `nvim` on `main` with the variable unset behaves as AS.1
 
 ---
 
