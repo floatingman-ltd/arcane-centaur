@@ -13,7 +13,7 @@
   "easy-dotnet.nvim": { "branch": "main", "commit": "775a0771b041a327b91bd032409d72c51964ef12" },
   "fzf-lua": { "branch": "main", "commit": "ab9617d6f61075aec53d648416d61aa9c0b1f8cf" },
   "gitsigns.nvim": { "branch": "main", "commit": "c932f605baf74156ecfd2f6de4e498cdb815e310" },
-  "haskell-tools.nvim": { "branch": "master", "commit": "d223712c767011350ed887c3152da4955d9b1457" },
+  "haskell-tools.nvim": { "branch": "main", "commit": "d223712c767011350ed887c3152da4955d9b1457" },
   "iron.nvim": { "branch": "master", "commit": "412bda80063d88f92041322655c35e5c34f341a0" },
   "kulala.nvim": { "branch": "main", "commit": "dcad056448773ae5b54cadbfdbd188a599cfebd3" },
   "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
