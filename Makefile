@@ -12,8 +12,8 @@
 #     stylua, netcoredbg) are pinned in mise/<group>.toml and installed by mise.
 #     To bump one, edit that file and re-run its target.
 #   - Tools mise cannot fetch (mise itself, Roslyn, win32yank, the .NET SDK
-#     channels) are pinned below. Override on the command line, e.g.
-#     make dotnet ROSLYN_VERSION=5.4.0-2.26179.14
+#     channels, the dotnet tools) are pinned below. Override on the command
+#     line, e.g. make dotnet ROSLYN_VERSION=5.4.0-2.26179.14
 # The docs (getting-started.adoc, languages/setup.adoc) state both kinds and
 # must match them.
 
@@ -22,6 +22,9 @@ MISE_VERSION     ?= 2026.11.14
 ROSLYN_VERSION   ?= 5.4.0-2.26179.14
 WIN32YANK_VERSION ?= 0.1.1
 DOTNET_CHANNELS  ?= 10.0 8.0
+# csharprepl stays at 0.9.2: 0.9.3 and 0.9.4 ship a tools/any/any/ layout that
+# SDK 10.0.115 and 10.0.404 reject ("DotnetToolSettings.xml was not found").
+DOTNET_TOOLS     ?= fsautocomplete@0.87.0 fantomas@8.1.3 csharprepl@0.9.2 csharpier@1.4.2 easydotnet@3.4.38
 
 # ── Minimums (what verify accepts; mise/*.toml holds what gets installed) ────
 NVIM_MIN := 0.12.0
@@ -222,7 +225,7 @@ doctor: ## Report installed tools, versions, PATH and shadowing installs (change
 	report mit-scheme 0 lisp
 	for c in clojure fennel janet; do report $$c 0 "lisp (check-only)"; done
 	report claude 0 "ai (check-only)"
-	if is_wsl; then report win32yank.exe 0 wsl; report wslview 0 wsl; fi
+	if is_wsl; then report win32yank.exe 0 wsl; report wslview 0 "wsl (optional)"; fi
 	step "PATH"
 	path_hint
 	mise_shadow_check
@@ -262,9 +265,13 @@ dotnet: mise ## Install .NET SDKs ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP
 	done
 	verify_tool dotnet 0
 	step "dotnet tools"
-	installed=$$(dotnet tool list -g | awk 'NR>2 {print tolower($$1)}')
-	for t in fsautocomplete fantomas csharprepl csharpier easydotnet; do
-	  if grep -qx "$$t" <<<"$$installed"; then ok "$$t already installed"; else dotnet tool install -g "$$t"; fi
+	installed=$$(dotnet tool list -g | awk 'NR>2 {print tolower($$1), $$2}')
+	for spec in $(DOTNET_TOOLS); do
+	  t=$${spec%@*} v=$${spec#*@}
+	  have_v=$$(awk -v t="$$t" '$$1 == t {print $$2}' <<<"$$installed")
+	  if [ -z "$$have_v" ]; then dotnet tool install -g "$$t" --version "$$v"
+	  elif [ "$$have_v" = "$$v" ]; then ok "$$t $$v already installed"
+	  else warn "$$t $$have_v installed, pin is $$v — left as is; to converge: dotnet tool update -g $$t --version $$v"; fi
 	done
 	step "Roslyn language server $(ROSLYN_VERSION)"
 	if have Microsoft.CodeAnalysis.LanguageServer; then ok "already installed — skipping"
@@ -327,12 +334,17 @@ lisp: docker ## Build the lisp-swank images and install MIT Scheme; check Clojur
 	  if have $$c; then ok "$$c found"; else warn "$$c not found — see docs/modules/ROOT/pages/languages/setup.adoc#lisp"; fi
 	done
 
-wsl: ## WSL only: install wslu (wslview) and win32yank $(WIN32YANK_VERSION)
+wsl: ## WSL only: install win32yank $(WIN32YANK_VERSION), and wslu (wslview) where the release packages it
 	@. $(LIB)
 	refuse_root
 	step "WSL integration"
 	if ! is_wsl; then ok "not running under WSL — nothing to do"; exit 0; fi
-	apt_ensure wslu unzip
+	apt_ensure unzip
+	# wslu is optional (open_url falls back to PowerShell) and absent from some
+	# releases, e.g. Ubuntu 26.04; win32yank is the only clipboard bridge.
+	if ! dpkg-query -W -f='$${Status}' wslu 2>/dev/null | grep -q '^install ok installed$$'; then sudo apt-get update -qq; fi
+	if apt-cache show wslu >/dev/null 2>&1; then apt_ensure wslu
+	else warn "wslu is not packaged for this release — skipping wslview; open_url falls back to PowerShell"; fi
 	if have win32yank.exe; then ok "win32yank.exe already installed — skipping"; exit 0; fi
 	mktmp
 	fetch $(GH)/equalsraf/win32yank/releases/download/v$(WIN32YANK_VERSION)/win32yank-x64.zip "$$TMP/w.zip"
@@ -354,7 +366,7 @@ ai: ## Check the AI agent CLI for this machine (check-only — account-bound)
 TEST_TARGETS ?= install
 # Only the Makefile's own pins travel as arguments; the mise pins travel in mise/.
 PIN_VARS := MISE_VERSION ROSLYN_VERSION WIN32YANK_VERSION
-PIN_ARGS := $(foreach v,$(PIN_VARS),$(v)=$($(v))) DOTNET_CHANNELS=\"$(DOTNET_CHANNELS)\"
+PIN_ARGS := $(foreach v,$(PIN_VARS),$(v)=$($(v))) DOTNET_CHANNELS=\"$(DOTNET_CHANNELS)\" DOTNET_TOOLS=\"$(DOTNET_TOOLS)\"
 
 test-fresh: ## Run make $(TEST_TARGETS) from this working tree in a throwaway $(TEST_IMAGE) container
 	@. $(LIB)

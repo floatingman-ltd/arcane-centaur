@@ -4512,3 +4512,77 @@ On OX and this machine, after MI.3:
 1. `git checkout main && git pull --rebase`, then `make doctor`.
 
 - [ ] Same report as MI.2
+
+---
+
+## Hotfix · makefile-wslu-csharprepl
+
+**Branch:** `fix/makefile-wslu-csharprepl`
+
+Two `make` defects from the 2026-11-30 fresh WSL install of Ubuntu 26.04 (`resolute`). `make wsl` stopped at `apt_ensure wslu unzip` because 26.04 does not package `wslu`, so win32yank was never installed; `wslu` is now installed only when `apt-cache show wslu` finds it, otherwise the target warns and continues to win32yank. `make doctor` labels `wslview` as `make wsl (optional)`. `make dotnet` installed every dotnet tool unpinned, and csharprepl 0.9.3/0.9.4 fail on SDK 10; the tools are now pinned in `DOTNET_TOOLS` at the top of the `Makefile` (fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2, easydotnet 3.4.38), installed with `--version`, and a different installed version is warned about and left alone. Docs: `getting-started.adoc` (pin note, `make wsl` row, `wslview` row) and `languages/setup.adoc` (install commands with `--version`).
+
+The pins other than csharprepl are the latest stable NuGet release on or before 2026-11-30 (read from the NuGet registration API on 2026-12-10), so they should match what the 26.04 install received; that was not read from the host.
+
+**Prerequisites:**
+- The fresh WSL Ubuntu 26.04 install from 2026-11-30, with this branch checked out.
+
+### Prepare
+
+1. `git fetch origin && git checkout fix/makefile-wslu-csharprepl`
+2. `make help` and `make -n wsl dotnet`.
+
+- [ ] Branch checked out; help lists `wsl` and `dotnet`; both dry runs exit 0
+
+> 2026-12-10 on this laptop (Ubuntu 24.04 `noble`, WSL): `make help` showed `wsl  WSL only: install win32yank 0.1.1, and wslu (wslview) where the release packages it`; `make -n dotnet` and `make -n wsl` exited 0. `apt-cache show wslu` exits 0 on `noble`, and 100 for a package that does not exist. The tool-version loop, run against this laptop's `dotnet tool list -g`, reported each of the five tools as installed at a version other than its pin, and a made-up tool as to be installed. `make doctor` printed `✗ wslview  missing  make wsl (optional)`. Not run: `make wsl` or `make dotnet` against a real host.
+
+### Validate
+
+#### WC.1 — `make wsl` on Ubuntu 26.04
+
+1. On the 26.04 install, `make wsl`.
+
+- [ ] Prints `wslu is not packaged for this release — skipping wslview; open_url falls back to PowerShell`, then reports win32yank.exe as already installed, and exits 0
+
+#### WC.2 — `make wsl` installs win32yank when it is missing
+
+1. On the 26.04 install, `mv ~/.local/bin/win32yank.exe /tmp/`, then `make wsl`, then `command -v win32yank.exe`.
+2. Put the original back if the new one is not at `~/.local/bin/win32yank.exe`.
+
+- [ ] The wslu warning appears, win32yank 0.1.1 is downloaded into `~/.local/bin`, and `command -v` prints that path
+
+#### WC.3 — `make doctor` under WSL
+
+1. `make doctor`
+
+- [ ] `wslview` shows `make wsl (optional)` as its remedy
+
+#### WC.4 — dotnet tools at their pins
+
+1. On the 26.04 install, `dotnet tool list -g`, then `make dotnet`.
+
+- [ ] Each tool already at its pin prints `<tool> <version> already installed`; any other version prints the `left as is; to converge` warning with the `dotnet tool update` command; the target exits 0
+- [ ] Record what `dotnet tool list -g` showed, to confirm or correct the pin note above
+
+#### WC.5 — dotnet tools from empty
+
+1. `dotnet tool uninstall -g csharprepl`, then `make dotnet`, then `dotnet tool list -g`.
+
+- [ ] csharprepl 0.9.2 installs, and the target exits 0
+
+#### WC.6 — docs build
+
+1. `./docker/antora/run.sh antora-playbook.yml`
+
+- [ ] No new warnings from `getting-started.adoc` or `languages/setup.adoc`, and the changed rows render
+
+### Raise PR & merge
+
+- [ ] Every box above is ticked
+- [ ] PR raised
+- [ ] Merged
+
+### Post-merge
+
+1. `git checkout main && git pull --rebase`, then `make doctor`.
+
+- [ ] Same report as WC.3
