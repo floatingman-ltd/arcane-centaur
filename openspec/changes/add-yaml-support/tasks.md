@@ -24,10 +24,10 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 - [x] 2.3 Add both tools to `make doctor`'s Optional section, and `yaml` to `.PHONY` and the help text
 - [x] 2.4 Run `make yaml` on this machine and confirm `make doctor` shows both with the pinned versions
   > `make yaml` exit 0: activated `mise/yaml.toml` as `~/.config/mise/conf.d/arcane-centaur-yaml.toml`; `yamlfmt 0.21.0` and `yaml-language-server 2.0.0` verified from the pinned installs and through `$SHIMS`. `make doctor` lists both with the shim paths and `mise/yaml.toml  active`. Through the shim, `yamlfmt` on the task 1.6 fixture took 19, 18, 17, 19, 17 ms.
-- [ ] 2.5 Run `make test-fresh TEST_TARGETS="install yaml"` and confirm it completes
+- [x] 2.5 Run `make test-fresh TEST_TARGETS="install yaml"` and confirm it completes
   > **Not ticked: fails for a reason outside this change.** `make test-fresh TEST_TARGETS="install yaml"` failed in `make install`'s `plugins` step: `lazy-lock.json changed during restore`, because `haskell-tools.nvim` restored with `"branch": "main"` where the lockfile says `"master"` (same commit). This change touches neither that plugin nor the lockfile. The same failure ends every `test-fresh` run, because `test-fresh` always re-runs `make install`.
   > **Found and fixed on the way: `make yaml` passed with a broken server.** With `TEST_TARGETS="apt mise node yaml"` the YAML step itself completed, but it reported `yaml-language-server 24.22.3`. That number was the Node pin, taken from the mise error `No version is set for shim: node`, because `mise/base.toml` activates only after all its pins install. `make yaml` now checks the `node` shim first and stops with `run make install first`. Verified by hand in a fresh `ubuntu:24.04` container: the guard fires after `make apt mise node`; after `make neovim tree-sitter base-active`, `make yaml` reports `yaml-language-server 2.0.0` and the shim prints `2.0.0`. Design D3, the spec, both docs pages and TEST_PLAN YA.9 updated.
-  > Tick once the `haskell-tools.nvim` lock entry is fixed and a `test-fresh` run completes.
+  > **Passed 2026-12-10** after `lazy-lock.json` was changed to track `haskell-tools.nvim` on `main` (upstream renamed its default branch; `master` no longer exists, and the locked commit is unchanged). `make test-fresh TEST_TARGETS="install yaml"` ended `fresh make install yaml succeeded`, exit 0. Inside the run, `make yaml` reported `yaml-language-server 2.0.0` and `yamlfmt 0.21.0` through the shims, and the `make install` re-run reported every step already satisfied.
 
 ## 3. Treesitter
 
@@ -73,4 +73,5 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 - [ ] 7.2 Walk every Validate step in a live Neovim session, ticking each only once confirmed, and logging any defect and its fix inline
 - [x] 7.3 Include a step comparing treesitter indenting against the runtime `GetYAMLIndent()` when pressing Enter after a sequence item and after a mapping key (D6)
   > TEST_PLAN YA.1 steps 3 and 4.
-- [ ] 7.4 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
+- [x] 7.4 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
+  > Done at each artifact commit so far; keep doing it for any later one.
