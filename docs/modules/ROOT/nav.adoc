@@ -17,6 +17,9 @@
 * Lua
 ** xref:languages/lua.adoc[Guide]
 ** xref:languages/lua-cheatsheet.adoc[Cheatsheet]
+* YAML
+** xref:languages/yaml.adoc[Guide]
+** xref:languages/yaml-cheatsheet.adoc[Cheatsheet]
 
 .Editor Core
 * xref:editor/editing.adoc[Editing Cheatsheet]

@@ -76,6 +76,7 @@ Feature and language tooling is opt-in, one target each:
 |Target |Installs
 |`make lazygit` |xref:#lazygit[LazyGit]
 |`make lua` |lua-language-server and stylua — xref:languages/setup.adoc#lua[Lua]
+|`make yaml` |yaml-language-server and yamlfmt — xref:languages/setup.adoc#yaml[YAML]
 |`make dotnet` |.NET 8 and 10 SDKs, the dotnet tools, Roslyn LSP, netcoredbg — xref:languages/setup.adoc#dotnet[.NET]
 |`make haskell` |ghcup, GHC, cabal, HLS — xref:languages/setup.adoc#haskell[Haskell]
 |`make lisp` |lisp-swank images and MIT Scheme; checks Clojure, Fennel and Janet — xref:languages/setup.adoc#lisp[Lisp]

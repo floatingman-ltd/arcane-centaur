@@ -1,0 +1,137 @@
+== Working with YAML
+
+This configuration provides LSP support, schema validation and format-on-save for YAML via `yaml-language-server` and `yamlfmt`. Formatting changes layout only: the measured diff on a test file was indentation and spacing, with the parsed data identical before and after.
+
+*Quick navigation*
+
+[cols="1,3"]
+|===
+| xref:#quick-start[Quick Start] | Open a YAML file and start editing
+| xref:#lsp[LSP] | Language server setup
+| xref:#schemas[Schemas] | Validation against JSON schemas
+| xref:#formatting[Formatting] | yamlfmt format-on-save, and why it is configured the way it is
+| xref:#prerequisites[Prerequisites] | Install yaml-language-server and yamlfmt
+|===
+
+'''''
+
+[[quick-start]]
+== Quick Start
+
+. *Open a YAML file* (`.yaml` or `.yml`). The LSP attaches automatically:
++
+[source,sh]
+----
+nvim docker-compose.yml
+----
+. *Use LSP keymaps* (see xref:../editor/code-intelligence.adoc[Code Intelligence cheatsheet] for the full list):
++
+[cols=",",options="header",]
+|===
+|Keys |Action
+|`K` |Hover documentation (schema descriptions, where a schema applies)
+|`<leader>ca` |Code action
+|`<leader>e` |Show diagnostics
+|`]d` / `[d` |Next / previous diagnostic
+|===
+. *Format on save.* `yamlfmt` runs automatically when you write the file. Manual format: `<leader>f`.
+
+'''''
+
+[[lsp]]
+== LSP
+
+`yamlls` (yaml-language-server) is configured in `lua/config/lsp.lua` and attaches to the `yaml` filetype and nvim-lspconfig's three YAML variants (`yaml.docker-compose`, `yaml.gitlab`, `yaml.helm-values`). It reports syntax errors and schema violations, and offers completion and hover from the schema when one applies.
+
+It does *not* attach to `yaml.ansible`. That filetype is reserved for the Ansible language server, so an Ansible buffer never runs two servers.
+
+The server's own formatter is switched off. Formatting comes from `yamlfmt` alone, so `vim.lsp.buf.format()` cannot apply a second style.
+
+Verify the server is attached with:
+
+[source,vim]
+----
+:lua =vim.lsp.get_clients({bufnr=0})
+----
+
+'''''
+
+[[schemas]]
+== Schemas
+
+A file is validated against a JSON schema in one of two ways:
+
+* *By file name, automatically.* The server looks up the https://www.schemastore.org/[SchemaStore] catalogue and matches well-known files by name: GitHub workflows under `.github/workflows/`, `docker-compose.yml`, `.gitlab-ci.yml` and many others. A GitHub workflow with a misspelled key reports `Property stepz is not allowed.` with no setup at all.
+* *By a modeline* on the first line, for any file:
++
+[source,yaml]
+----
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+----
+
+The catalogue and each schema are fetched over the network the first time they are needed. Offline, the server still reports syntax errors; only schema checks are lost.
+
+Kubernetes manifests have no catalogue entry and need a modeline or an explicit `yaml.schemas` setting.
+
+'''''
+
+[[formatting]]
+== Formatting
+
+`yamlfmt` runs via conform.nvim on every save (2-second timeout; it measured 17-19 ms through the mise shim). To format manually:
+
+[cols=",",options="header",]
+|===
+|Keys |Action
+|`<leader>f` |Format buffer
+|===
+
+`yamlfmt`'s defaults are not safe for hand-written YAML, so three options are passed from `lua/plugins/conform.lua`:
+
+[cols="1,2",options="header"]
+|===
+|Option |Without it
+|`retain_line_breaks_single` |Every blank line is deleted. With it, single blank lines are kept and a run of them collapses to one.
+|`drop_merge_tag` |A `<<: *anchor` merge key is rewritten as `!!merge <<: *anchor`.
+|`scan_folded_as_literal` |A folded `>` block is rewrapped, losing the author's line breaks.
+|===
+
+*A project's own `.yamlfmt` still applies.* The options above override only the keys they name, so a project that sets `indent: 4` keeps it. `yamlfmt` looks for `.yamlfmt` from the file's own directory upwards, not from wherever Neovim was started, so the project's style applies however you opened the file.
+
+Indent settings for YAML buffers come from Neovim's runtime ftplugin (2 spaces, expanded). Treesitter supplies `indentexpr`, because nvim-treesitter ships an indent query for YAML.
+
+'''''
+
+[[prerequisites]]
+== Prerequisites
+
+YAML-specific tools only. Base requirements (Neovim itself, git, a C compiler for the Treesitter parser) are in xref:getting-started.adoc[Getting Started]; the cross-language view is in xref:languages/setup.adoc#yaml[Language Setup].
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Dependency |Purpose |Install hint
+|`yaml-language-server` 2.0.0 |LSP (diagnostics, schema validation, completion, hover) |`make yaml`
+|`yamlfmt` 0.21.0 |Format-on-save |`make yaml`
+|===
+
+Both are missing-tolerant. Without `yaml-language-server`, Neovim reports once that the server could not be spawned and the file edits normally. Without `yamlfmt`, files save unformatted.
+
+=== Setup
+
+`make yaml` installs both through mise at the versions pinned in `mise/yaml.toml`, and activates the pins only once both have installed:
+
+[source,sh]
+----
+make yaml
+make doctor   # both should show a mise shim path and the pinned version
+----
+
+`yaml-language-server` is not in the mise registry; it comes from npm through mise's `npm:` backend, and it runs on the Node pinned in `mise/base.toml`. That pin takes effect only when `make install` completes, so run `make install` first on a new machine. `make node` on its own is not enough, and `make yaml` stops with a message saying so.
+
+Verify:
+
+[source,sh]
+----
+yamlfmt --version
+yaml-language-server --version
+----

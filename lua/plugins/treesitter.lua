@@ -16,6 +16,7 @@ local HIGHLIGHT_FILETYPES = {
   "http",
   "cs",
   "haskell",
+  "yaml",
 }
 
 return {

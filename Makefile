@@ -58,7 +58,7 @@ TEST_IMAGE ?= ubuntu:24.04
 HELP_VARS := NVIM_MIN TS_MIN NODE_MIN MISE_VERSION DOTNET_CHANNELS WIN32YANK_VERSION TEST_IMAGE TEST_TARGETS
 
 .PHONY: help install preflight apt mise neovim tree-sitter node base-active config plugins parsers \
-        shadow-check doctor lazygit lua dotnet haskell docker lisp wsl ai test-fresh
+        shadow-check doctor lazygit lua yaml dotnet haskell docker lisp wsl ai test-fresh
 
 help: ## List targets (this message)
 	@printf 'Usage: make <target> [VAR=value ...]\n\n'
@@ -212,6 +212,8 @@ doctor: ## Report installed tools, versions, PATH and shadowing installs (change
 	report lazygit 0 lazygit
 	report lua-language-server 0 lua
 	report stylua 0 lua
+	report yaml-language-server 0 yaml
+	report yamlfmt 0 yaml
 	report dotnet 0 dotnet
 	report fsautocomplete 0 dotnet
 	report Microsoft.CodeAnalysis.LanguageServer 0 dotnet
@@ -247,6 +249,20 @@ lua: mise ## Install lua-language-server and stylua at the mise/lua.toml pins
 	mise_verify lua stylua stylua 0
 	verify_tool lua-language-server 0 $(SHIMS)/lua-language-server
 	verify_tool stylua 0 $(SHIMS)/stylua
+
+yaml: mise ## Install yaml-language-server and yamlfmt at the mise/yaml.toml pins
+	@. $(LIB)
+	refuse_root
+	# yaml-language-server is a Node script; it needs the active mise/base.toml
+	# Node, which only `make install` activates. Without it the node shim prints
+	# an error naming the Node pin, and the version checks below read that as a
+	# version and pass.
+	"$(SHIMS)/node" --version >/dev/null 2>&1 || die "the Node pinned in mise/base.toml is not active - run make install first"
+	mise_install yaml yamlfmt npm:yaml-language-server
+	mise_verify yaml yamlfmt yamlfmt 0
+	mise_verify yaml npm:yaml-language-server yaml-language-server 0
+	verify_tool yamlfmt 0 $(SHIMS)/yamlfmt
+	verify_tool yaml-language-server 0 $(SHIMS)/yaml-language-server
 
 dotnet: mise ## Install .NET SDKs ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and netcoredbg
 	@. $(LIB)

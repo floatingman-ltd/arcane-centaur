@@ -39,7 +39,26 @@ This change is the base for a later `add-ansible-support` change. That change wi
 
 `conform` would not call the server's formatter anyway: an explicit formatter list means `lsp_format` defaults to `"never"`. The server's formatter is switched off so that a direct `vim.lsp.buf.format()` cannot produce a second, different style. `yamlls` formats through a bundled Prettier, whose output is not guaranteed to match `yamlfmt`'s.
 
-**Unverified - `yamlfmt`'s default may delete blank lines.** As I recall from upstream documentation, the basic formatter's `retain_line_breaks` option defaults to `false`, which would remove blank lines between blocks on every save. That is not acceptable for hand-written YAML. The intent is to pass the option through `conform`'s `prepend_args` (for example `-formatter retain_line_breaks=true`), so the behaviour comes from this repository and not from a file elsewhere in `~/.config`. **Neither the default nor the flag syntax has been verified.** Tasks 1.3 and 1.4 measure both before any configuration is written, and this decision is corrected if either is wrong.
+**Three `yamlfmt` options are passed as `prepend_args`, and `cwd` is set to the buffer's directory.** Measured 2026-12-10 against `yamlfmt` 0.21.0 (tasks 1.3 to 1.6):
+
+```lua
+prepend_args = {
+  "-formatter", "retain_line_breaks_single=true",
+  "-formatter", "drop_merge_tag=true",
+  "-formatter", "scan_folded_as_literal=true",
+},
+cwd = function(_, ctx) return vim.fs.dirname(ctx.filename) end,
+```
+
+- **`retain_line_breaks_single`**: the default deletes every blank line. This keeps single blank lines and collapses a run of them to one. `retain_line_breaks` (keep them exactly) was the alternative; collapsing runs is the normalisation a formatter is for.
+- **`drop_merge_tag`**: without it, `<<: *base` is rewritten as `!!merge <<: *base`. The data is unchanged, but it is a text change no author asked for.
+- **`scan_folded_as_literal`**: without it, a folded `>` scalar is rewrapped. Again the data is unchanged, but the author's line breaks are lost.
+
+With all three, the measured diff on the test fixture is indentation and spacing only, and the parsed data is identical. Each option needs its own `-formatter` flag; a comma-joined value fails.
+
+The options come from this repository rather than from a global `~/.config/yamlfmt` file, so the behaviour is versioned with the configuration. A project's own `.yamlfmt` still applies: `-formatter` overrides only the keys it names, measured with a project `indent: 4` that survived the flags.
+
+**`cwd` is required for that.** `yamlfmt` finds a project `.yamlfmt` from the working directory and its parents. It was found from a subdirectory of the project, and not found from outside it. conform runs formatters in Neovim's working directory unless the formatter sets `cwd`, so without this line, a project's style would apply only when Neovim was started inside that project.
 
 *Alternative rejected - Prettier.* It works, but needs Node at format time, and its YAML output reflows prose in block scalars under some settings. `yamlfmt` is a single static binary.
 
@@ -55,9 +74,9 @@ yamlfmt = "<pin>"
 
 `make yaml` follows the `make lua` pattern exactly: `mise_install`, `mise_verify`, then copy the group file into `~/.config/mise/conf.d/` once every pin installs. `make doctor` reports both tools.
 
-Measured on 2026-12-10: `mise latest yamlfmt` printed `0.21.0` and `mise latest npm:yaml-language-server` printed `2.0.0`. Those are the candidate pins. Both are native: they are editor machinery, in the same category as `lua-language-server` and `stylua`.
+Measured on 2026-12-10: `mise latest yamlfmt` printed `0.21.0` and `mise latest npm:yaml-language-server` printed `2.0.0`. Both were installed and exercised at those versions, and they are the pins. Both are native: they are editor machinery, in the same category as `lua-language-server` and `stylua`.
 
-**Assumption to verify first - mise's npm backend installs and shims the server.** Only `mise latest` has been run against it, not an install. The npm backend needs `npm` on `PATH` at install time; on this machine that is nvm's copy, and on a fresh host it would be the mise-pinned Node from `make node`. Task 1.1 installs it and checks that `yaml-language-server --stdio` starts through the shim. If it fails, the fallback is a Makefile recipe running `npm install --prefix` into a fixed directory, with the version pinned in the Makefile the way Roslyn's is.
+**Verified 2026-12-10 - mise's npm backend installs the server (task 1.1).** `mise install npm:yaml-language-server@2.0.0` took 2.6 s, using the Node pinned by `mise/base.toml`. **Corrected 2026-12-10 after a fresh-container run:** the server also *runs* on that Node, through the `node` shim, and the shim works only once `mise/base.toml` is active, which happens when all of its pins are installed (`make install`). `make node` alone is not enough. In a container with only `apt mise node`, `yaml-language-server --version` printed the mise error `No version is set for shim: node ... node@24.22.3`, and `mise_verify` read `24.22.3` from that message as the server's version and passed. `make yaml` therefore checks the `node` shim first and stops with `run make install first` if it fails; measured both ways in a fresh container. The installed server answered an LSP `initialize` request. Its shim resolves only once the pin is active, which is the `conf.d` copy `make yaml` performs. The `npm install --prefix` fallback is not needed.
 
 *Alternative rejected - `npm install -g` under nvm.* The version is unpinned, and the tool disappears when nvm switches Node versions.
 
@@ -89,11 +108,11 @@ The same applies to treesitter. The `FileType` autocmd pattern `yaml` is expecte
 
 ## Risks / Trade-offs
 
-- **[Risk] `yamlfmt` deletes blank lines or rewrites content on save.** → Tasks 1.3 to 1.6 measure this. The spec requires that formatting leaves the parsed document unchanged, checked by comparing the parsed data before and after a save.
+- **[Risk] `yamlfmt` rewrites content on save.** → Measured in tasks 1.3 to 1.6: the defaults delete blank lines, add `!!merge` tags and rewrap folded scalars. The three options in D2 stop all three on the test fixture. Constructs the fixture did not contain are untested; the spec's parsed-data check is the guard, and the manual validation repeats it on a real file.
 - **[Risk] The npm backend install fails or the shim does not resolve.** → The fallback in D3 keeps the version pinned. The spike runs first, so nothing is built on an untested route.
 - **[Risk] The SchemaStore catalogue cannot be fetched (offline, proxy).** → The server still starts and validates syntax; only schema-specific checks are lost. Not measured offline; validation step.
 - **[Risk] Treesitter YAML indenting is worse than the runtime's.** → Validation step. If it is, the remedy is an upstream query fix or a spec change to the indent rule, not a quiet exception in the code.
-- **[Trade-off] Format-on-save touches every YAML file opened and saved,** including files owned by other tools. A first save of an untidy file produces a whitespace-only diff. `yamlfmt` honours a project `.yamlfmt` (as I recall; task 1.5 checks it), so a repository can keep its own style.
+- **[Trade-off] Format-on-save touches every YAML file opened and saved,** including files owned by other tools. A first save of an untidy file produces a whitespace-only diff. A project `.yamlfmt` is honoured (measured, task 1.5), so a repository can keep its own style.
 
 ## Migration Plan
 
@@ -101,6 +120,4 @@ None. Nothing existing changes behaviour. To roll back, revert the commit; nothi
 
 ## Open Questions
 
-1. **D2 flag syntax and default:** resolved by measurement in task group 1, not by choice.
-
-D4 (schemas) was settled on 2026-12-10: keep the built-in SchemaStore lookup.
+None. D2's formatter options were resolved by measurement on 2026-12-10, and D4 (schemas) was settled the same day: keep the built-in SchemaStore lookup.

@@ -1,0 +1,71 @@
+== YAML Cheatsheet (yamlls {plus} yamlfmt)
+
+→ Back to xref:editor/keybindings.adoc[main cheatsheet] · xref:languages/yaml.adoc[Full guide] · xref:editor/keybindings.adoc#reading-tables[Reading these tables]
+
+NOTE: YAML has *no* `<localleader>` maps. There is no REPL to drive.
+
+== LSP
+
+Registered as `yamlls` in `lua/config/lsp.lua`, attaching automatically to `.yaml` and `.yml` buffers (not to `yaml.ansible`). These are the shared keymaps, identical in every LSP-backed language here.
+
+[cols=",,",options="header",]
+|===
+|Keys |Mode |Action
+|`gd` |Normal |Go to definition
+|`K` |Normal |Hover documentation from the schema, where one applies
+|`<leader>rn` |Normal |Rename symbol
+|`<leader>ca` |Normal |Code action
+|===
+
+`gr` is bound here as everywhere, but `yaml-language-server` 2.0.0 advertises no references provider, so it finds nothing in YAML.
+
+== Diagnostics
+
+[cols=",,",options="header",]
+|===
+|Keys |Mode |Action
+|`<leader>e` |Normal |Show diagnostics for the current line in a float
+|`]d` |Normal |Next diagnostic
+|`[d` |Normal |Previous diagnostic
+|`<leader>xx` |Normal |Project diagnostics in the trouble panel
+|`<leader>xX` |Normal |Buffer diagnostics only
+|===
+
+== Schemas
+
+[cols=",",options="header",]
+|===
+|How |Applies to
+|Automatic, by file name |Files the SchemaStore catalogue knows: `.github/workflows/*`, `docker-compose.yml`, `.gitlab-ci.yml` and others
+|`# yaml-language-server: $schema=<url>` on line 1 |Any file
+|===
+
+Schemas are fetched over the network on first use. Offline, syntax errors are still reported.
+
+== Formatting
+
+[cols=",,",options="header",]
+|===
+|Keys |Mode |Action
+|`<leader>f` |Normal |Format buffer
+|===
+
+`yamlfmt` runs on every write through conform.nvim. It changes layout only: single blank lines, `<<:` merge keys and folded `>` blocks are kept as written. A project `.yamlfmt` is honoured, found from the file's directory upwards. A missing `yamlfmt` means the file saves unformatted.
+
+== Text Objects, Indentation and Folding
+
+Treesitter highlighting and indentation are active. The YAML text-object query defines no functions or classes, so `af`/`if`, `ac`/`ic` and `]f`/`[f` do nothing in YAML buffers.
+
+Indent settings come from Neovim's runtime ftplugin: 2 spaces, expanded. Folding comes from nvim-ufo, which can use the folding ranges `yamlls` provides.
+
+== Other Active Plugins
+
+* *nvim-treesitter* - highlighting and indentation
+* *nvim-ufo* - folding
+* *conform.nvim* - `yamlfmt` on save
+* *blink.cmp* - completion, sourcing from `yamlls`, buffer words and paths
+* *trouble.nvim* - the diagnostics panel behind `<leader>x`
+
+'''''
+
+_LSP keymaps come from the shared `on_attach` in `lua/config/lsp.lua`, identical across every language. Formatting options are in `lua/plugins/conform.lua`; tool pins in `mise/yaml.toml`._

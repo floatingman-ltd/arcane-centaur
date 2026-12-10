@@ -33,6 +33,7 @@ These keymaps are active in any buffer where an LSP server has attached
 |`janet_lsp` |Janet |`jpm install janet-lsp`
 |`haskell-language-server` |Haskell |`ghcup install hls` (managed by haskell-tools.nvim)
 |`lua_ls` |Lua |See xref:languages/lua.adoc[Lua guide]
+|`yamlls` |YAML |`make yaml`; see xref:languages/yaml.adoc[YAML guide]
 |===
 
 _Keymaps defined in `lua/config/lsp.lua`._
