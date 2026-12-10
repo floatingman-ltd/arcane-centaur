@@ -30,7 +30,7 @@ so you install only what you actually use.
 
 The repo's `Makefile` performs the xref:#neovim[Neovim] and xref:#required-everyone[Required for
 everyone] steps on this page, then installs the plugins and builds the treesitter parsers.
-Release binaries (Neovim, `tree-sitter`, Node.js, and the opt-in lazygit, Lua and netcoredbg
+Release binaries (Neovim, `tree-sitter`, Node.js, and the opt-in lazygit, Lua, YAML and netcoredbg
 tools) are installed by https://mise.jdx.dev[mise], which the Makefile installs first.
 Ubuntu or Debian on x86_64 only; elsewhere, follow the manual steps below.
 
@@ -114,7 +114,7 @@ It copies the working tree, uncommitted changes included, into the container, an
 [NOTE]
 ====
 *Where the version pins live.* Tools mise installs are pinned in `mise/<group>.toml`: `base.toml`
-(Neovim, `tree-sitter`, Node.js), `lazygit.toml`, `lua.toml` and `dotnet.toml` (netcoredbg). To
+(Neovim, `tree-sitter`, Node.js), `lazygit.toml`, `lua.toml`, `yaml.toml` and `dotnet.toml` (netcoredbg). To
 bump one, edit its file and re-run its target. The target installs the new version, then copies
 the file into `~/.config/mise/conf.d/`, which is the point the change takes effect machine-wide; a
 failed bump leaves the previous version in force. The tools mise does not install (mise itself,

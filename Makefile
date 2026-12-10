@@ -9,7 +9,8 @@
 #
 # Two kinds of pin (design D4, D13):
 #   - Release binaries (Neovim, tree-sitter, Node, lazygit, lua-language-server,
-#     stylua, netcoredbg) are pinned in mise/<group>.toml and installed by mise.
+#     stylua, yamlfmt, yaml-language-server, netcoredbg) are pinned in
+#     mise/<group>.toml and installed by mise.
 #     To bump one, edit that file and re-run its target.
 #   - Tools mise cannot fetch (mise itself, Roslyn, win32yank, the .NET SDK
 #     channels) are pinned below. Override on the command line, e.g.
