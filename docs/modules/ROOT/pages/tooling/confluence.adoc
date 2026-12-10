@@ -115,7 +115,7 @@ Confluence page URL:
 
 [source,markdown]
 ----
-| `lld/0015/0015a_licence-data-persistence-and-synchronisation.md` | DRIVER-LLD-0015: Licence Data Persistence | https://novascotia-rmvmt.atlassian.net/wiki/spaces/ROAD/pages/172065288/... | |
+| `design/0001-example.md` | Example Design | https://acme.atlassian.net/wiki/spaces/TEAM/pages/123456/... | |
 ----
 
 If the current file is not in the page map, the command reports an error
@@ -160,7 +160,7 @@ repository to the page being published:
 
 [source,sh]
 ----
-export CONFLUENCE_FILTER_LUA="/home/walt/src/rmv/drive-api/scripts/confluence_filter.lua"
+export CONFLUENCE_FILTER_LUA="$HOME/src/project/scripts/confluence_filter.lua"
 ----
 
 '''''

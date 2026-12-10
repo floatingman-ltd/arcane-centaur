@@ -3033,7 +3033,7 @@ If the marp service is not mounting a directory containing a usable deck, record
 
 - [X] `:MarpPreview` opens the slide deck in the Windows browser
 
-> Run against `/home/walt/src/rmv/drive-api/README.md`, the one deck the marp container is serving — it mounts that directory, not this repo, and `M.preview()` builds the URL from the basename only (`lua/config/marp.lua:58-65`). A weaker case than OU.5: the URL contains no `=`, so it confirms the third call site reaches `open_url`, not that punctuation survives.
+> Run against `/home/walt/src/project/README.md`, the one deck the marp container is serving — it mounts that directory, not this repo, and `M.preview()` builds the URL from the basename only (`lua/config/marp.lua:58-65`). A weaker case than OU.5: the URL contains no `=`, so it confirms the third call site reaches `open_url`, not that punctuation survives.
 
 #### OU.7 — WSL with no display still opens the browser
 
@@ -3853,10 +3853,10 @@ Put the cursor on a `vim.fn.*` call — `vim.fn.setreg` at `lua/config/util.lua:
 
 **Branch:** none — committed straight to `main` as a hotfix.
 
-`,sp` built the preview URL relative to Neovim's working directory. When that differed from the directory the markserv container mounts at `/docs`, the URL was wrong and the server returned 404 — e.g. nvim started in `~/src/rmv` with `MD_DIR=~/src/rmv/docs` opened `/docs/_local/...` instead of `/_local/...`. `lua/config/mdpreview.lua` now reads the mount source from the container publishing port 8090 (`docker ps` + `docker inspect`) and builds the URL relative to that.
+`,sp` built the preview URL relative to Neovim's working directory. When that differed from the directory the markserv container mounts at `/docs`, the URL was wrong and the server returned 404 — e.g. nvim started in `~/src/project` with `MD_DIR=~/src/project/docs` opened `/docs/_local/...` instead of `/_local/...`. `lua/config/mdpreview.lua` now reads the mount source from the container publishing port 8090 (`docker ps` + `docker inspect`) and builds the URL relative to that.
 
 **Prerequisites:**
-- markserv container running with a known `MD_DIR`, e.g. `MD_DIR=~/src/rmv/docs docker compose -f ~/.config/nvim/docker/markserv/docker-compose.yml up -d`
+- markserv container running with a known `MD_DIR`, e.g. `MD_DIR=~/src/project/docs docker compose -f ~/.config/nvim/docker/markserv/docker-compose.yml up -d`
 
 ### Prepare
 
@@ -3865,27 +3865,27 @@ Put the cursor on a `vim.fn.*` call — `vim.fn.setreg` at `lua/config/util.lua:
 
 - [ ] Pulled; all Lua parses  _(TODO — deferred 2026-10-01; bench test later or respond to defects. Listed in `openspec/DEFERRED_VERIFICATION.md` group B.)_
 
-> Headless pass 2026-10-01 on the WSL machine, container mounted at `~/src/rmv`, `open_url` stubbed to print. From cwd `~/src/rmv` and from cwd `~/src/rmv/docs/_local`, `docs/_local/task/ml-215/session-primer.md` gave `http://localhost:8090/docs/_local/task/ml-215/session-primer.md` both times. From cwd `/tmp`, `testdocs/test.md` gave the "not under the served directory" warning and no URL. Each run took 71–130 ms from `:edit` to URL, including both `docker` calls. Not exercised: a mount at a subdirectory of the cwd, and the no-container fallback.
+> Headless pass 2026-10-01 on the WSL machine, container mounted at `~/src/project`, `open_url` stubbed to print. From cwd `~/src/project` and from cwd `~/src/project/docs/_local`, `docs/_local/task/notes/session-primer.md` gave `http://localhost:8090/docs/_local/task/notes/session-primer.md` both times. From cwd `/tmp`, `testdocs/test.md` gave the "not under the served directory" warning and no URL. Each run took 71–130 ms from `:edit` to URL, including both `docker` calls. Not exercised: a mount at a subdirectory of the cwd, and the no-container fallback.
 
 ### Validate
 
 #### MR.1 — cwd above the mount root
 
-1. `cd ~/src/rmv && nvim docs/_local/task/ml-215/desk-image-capture-flow.md`
+1. `cd ~/src/project && nvim docs/_local/task/notes/example.md`
 2. Press `,sp`.
 
-- [ ] Browser opens `http://localhost:8090/_local/task/ml-215/desk-image-capture-flow.md` and the page renders (no 404)
+- [ ] Browser opens `http://localhost:8090/_local/task/notes/example.md` and the page renders (no 404)
 
 #### MR.2 — cwd inside a subdirectory of the mount
 
-1. `cd ~/src/rmv/docs/_local/task && nvim ml-215/desk-image-capture-flow.md`
+1. `cd ~/src/project/docs/_local/task && nvim notes/example.md`
 2. Press `,sp`.
 
 - [ ] Same URL as MR.1; page renders
 
 #### MR.3 — cwd equal to the mount root (previous behaviour)
 
-1. `cd ~/src/rmv/docs && nvim _local/task/ml-215/desk-image-capture-flow.md`
+1. `cd ~/src/project/docs && nvim _local/task/notes/example.md`
 2. Press `,sp`.
 
 - [ ] Same URL as MR.1; page renders
