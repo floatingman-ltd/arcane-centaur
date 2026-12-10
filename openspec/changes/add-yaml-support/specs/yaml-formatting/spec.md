@@ -26,6 +26,19 @@ Formatting SHALL change layout only. The parsed data of a YAML file SHALL be ide
 - **WHEN** a YAML file with a single blank line between top-level keys is saved
 - **THEN** that blank line SHALL still be present after formatting
 
+#### Scenario: Merge keys and folded scalars keep their text
+- **WHEN** a YAML file containing a `<<: *anchor` merge key and a folded `>` scalar is saved
+- **THEN** the merge key SHALL NOT gain a `!!merge` tag
+- **AND** the folded scalar's line breaks SHALL be kept
+
+### Requirement: A project's own yamlfmt config applies
+A `.yamlfmt` file in the directory of the file being formatted, or in one of its parents, SHALL apply regardless of Neovim's working directory. The options this configuration passes SHALL override only the keys they name.
+
+#### Scenario: Project config found from outside the project
+- **WHEN** Neovim's working directory is outside a project that has a `.yamlfmt` setting `indent: 4`, and a YAML file in that project is saved
+- **THEN** the file SHALL be formatted with 4-space indentation
+- **AND** single blank lines SHALL still be kept
+
 ### Requirement: YAML tools are pinned and installed by make
 `yamlfmt` and `yaml-language-server` SHALL be pinned in `mise/yaml.toml` and installed by a `make yaml` target that follows the existing mise group pattern, and `make doctor` SHALL report both.
 
@@ -33,6 +46,10 @@ Formatting SHALL change layout only. The parsed data of a YAML file SHALL be ide
 - **WHEN** `make yaml` is run on a host with mise installed
 - **THEN** `yamlfmt` and `yaml-language-server` SHALL resolve through the mise shims at the pinned versions
 - **AND** `mise/yaml.toml` SHALL be copied into `~/.config/mise/conf.d/` only after both install
+
+#### Scenario: make yaml before the base toolchain is active
+- **WHEN** `make yaml` is run on a host where the Node pinned in `mise/base.toml` is not active
+- **THEN** it SHALL stop before installing anything, with a message to run `make install` first
 
 #### Scenario: Fresh host install
 - **WHEN** `make test-fresh TEST_TARGETS="install yaml"` is run
