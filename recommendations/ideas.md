@@ -11,7 +11,7 @@ Agreed running order. Details live in the sections below; this is just the queue
 3. **Lua cheatsheet** — *Things we'd like to add*, entry 1d. Lua is the only language in `nav.adoc` with a Guide and no Cheatsheet. Docs-only, no runtime risk, no TEST_PLAN section; the cheapest item in this file. Queued 2026-09-11 ahead of Terraform deliberately, so the inconsistency closes before new languages add to it.
 4. **Terraform support** — *Things we'd like to add*, entry 1c. Every answer is official and `conform` already ships `terraform_fmt`. One decision is open before implementation: how the `terraform` binary is provided, given it is not installed and the containers principle. Kept as a change entirely separate from the Lua work.
 5. **JavaScript / TypeScript** — *Things we'd like to add*, entry 1a. **Explored 2026-09-11; still not ready to propose.** The exploration found that the three original unknowns (`ts_ls` vs `vtsls`, prettier vs biome, eslint as a second server) are all downstream of one unanswered question: whether this is for editing the occasional JS file or for real frontend application work. Those are a weekend and a project respectively. It also found that the Node dependency is already carried and that `javascript` is already a loaded filetype, so two arguments against it turned out to be false. See the entry for what a proposal would need.
-6. **Ansible support** — *Things we'd like to add*, entry 8. **Explored 2026-12-10; one experiment before proposing.** Builds on `add-yaml-support` (on `feat/add-yaml-support`, 31/32 tasks). For authoring only. The open question is how `ansiblels` reaches a containerised Ansible: its own execution-environment setting, or wrapper scripts on `PATH`. A short experiment settles it.
+6. **Ansible support** — *Things we'd like to add*, entry 8. **Explored 2026-12-10; experiment passed 2026-12-11.** Builds on `add-yaml-support` (on `feat/add-yaml-support`, 31/32 tasks). For authoring only; full route (`ansiblels` + container) chosen 2026-12-11. The 2026-12-11 experiment showed `ansiblels`'s own execution-environment setting reaches the container with the right mount, so no wrapper scripts are needed; ready to propose once `add-yaml-support` merges.
 
 Shipped work is **deleted from this file**, not archived in it. The record lives in three places
 that are already authoritative: the implementation in `openspec/changes/archive/<date>-<name>/`, the
@@ -296,7 +296,9 @@ Everything else in this file is unranked and can be picked up opportunistically.
 
    Before proposing: check `tried-and-backed-out.md` for any forge plugin, and explore the comment route first, since it decides whether the editor holds a forge token at all.
 
-8. **Ansible support. Explored 2026-12-10; one experiment before proposing.** For writing playbooks and roles on a personal machine, not running them: no `ansible-console`, no `--check` runs, no vault editing, and no SSH, inventory or vault secrets inside a container. YAML support was split out to stand on its own and is built as `add-yaml-support`; Ansible layers on top of it.
+8. **Ansible support. Explored 2026-12-10; experiment passed 2026-12-11.** For writing playbooks and roles on a personal machine, not running them: no `ansible-console`, no `--check` runs, no vault editing, and no SSH, inventory or vault secrets inside a container. YAML support was split out to stand on its own and is built as `add-yaml-support`; Ansible layers on top of it.
+
+   **Decided 2026-12-11: the full route.** Module option completion is relied on while writing tasks, so `ansiblels` backed by the dev-tools image is the target. The lighter route, `yamlls` with the SchemaStore Ansible schemas and no container, was considered and declined: it gives keyword completion and structural validation but no per-module options, hover or lint, and it would reverse `add-yaml-support` D5. Authoring-only means the container is a source of module docs and lint rules and never executes against a host, which favours option A below.
 
    **Measured 2026-12-10:**
 
@@ -328,7 +330,17 @@ Everything else in this file is unranked and can be picked up opportunistically.
 
    **The experiment:** install `ansiblels`, point it at the image under A, open a playbook, and check diagnostics, hover and completion. Repeat under B if A fails.
 
-   **Suggested first change:** pieces 1, 2, 3, 5 and 8, plus whichever of A or B the experiment supports. Pieces 6 and 7 follow once the base works. Depends on `add-yaml-support` merging first, and on `add-terraform-support`'s wrapper if B is chosen.
+   **Experiment result 2026-12-11: A works; B is not needed.** Headless run, `ansible-language-server` 26.6.0 from npm, image `community-ansible-dev-tools:latest` (digest `sha256:27fa7152…`, 2.06 GB; `ansible-core` 2.22.0, `ansible-lint` 26.11.1, Python 3.14.10). A live interactive pass is still to do.
+
+   - **Settings bug, with a workaround.** 26.6.0 turns its own `volumeMounts` default into `{ default = [], description = ... }` instead of `[]`, so enabling the execution environment fails with `e is not iterable` and every later call logs `ExecutionEnvironment service not correctly initialized`. Passing `volumeMounts = {}` fixes it; Neovim encodes an empty Lua table as `[]`.
+   - **Mount.** The server mounts the project itself, at the same path inside and out: `docker run --rm --workdir <root> -v <root>:<root> --user=1000`. This is the identity mount `add-terraform-support` D4 needed, with no wrapper.
+   - **Hover** on `ansible.builtin.copy` returned the module documentation.
+   - **Completion** on a new option line under `ansible.builtin.copy` returned 19 options and left out the `src`, `dest` and `mode` already present.
+   - **Lint** reported `risky-file-permissions` on the task with no `mode`. A misspelt `destination:` on `copy` was not flagged, and running `ansible-lint` directly in the container does not flag it either: lint's `args` rule did flag a missing `path` on `ansible.builtin.file`, so the gap is lint's coverage of `copy`, not the integration.
+   - **Docs cache.** On start the server runs a long-lived container named after the image (`docker run -i --rm -d ... bash`) and `docker cp`s the module and plugin trees out of it for hover and completion.
+   - **Host needs** only `docker` and the npm-installed server. No host Python or Ansible, so `python.interpreterPath` stays empty.
+
+   **Suggested first change:** pieces 1, 2, 3, 5 and 8, using A with the `volumeMounts` workaround. Pieces 6 and 7 follow once the base works. Depends on `add-yaml-support` merging first.
 
 ## Things to keep an eye on
 
