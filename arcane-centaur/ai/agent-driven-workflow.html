@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Untitled :: Arcane Centaur Docs</title>
+    <link rel="canonical" href="https://floatingman-ltd.github.io/arcane-centaur/arcane-centaur/ai/agent-driven-workflow.html">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="../../_/css/site.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://floatingman-ltd.github.io/arcane-centaur">Arcane Centaur Docs</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#">Home</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Products</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Product A</a>
+            <a class="navbar-item" href="#">Product B</a>
+            <a class="navbar-item" href="#">Product C</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Services</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Service A</a>
+            <a class="navbar-item" href="#">Service B</a>
+            <a class="navbar-item" href="#">Service C</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="#">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="arcane-centaur" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Arcane Centaur</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../getting-started.html">Getting Started</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Languages</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../languages/setup.html">Language Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">.NET</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lisp Family</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp.html">Lisp / Clojure / Scheme / Fennel</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp-cheatsheet.html">Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet.html">Janet Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet-cheatsheet.html">Janet Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Haskell</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lua</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Editor Core</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/editing.html">Editing Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/navigation.html">Navigation Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/code-intelligence.html">Code Intelligence Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Git</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/vim-fugitive.html">vim-fugitive</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/gitsigns.html">gitsigns</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/diffview.html">diffview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/lazygit.html">LazyGit</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/clipboard.html">Clipboard</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI &amp; Automation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="ai-tools.html">AI Tools Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="ai-tools-cheatsheet.html">AI Tools Cheatsheet</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <a class="nav-link" href="agent-driven-workflow.html">Agent-Driven Workflow</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Content Creation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown.html">Markdown Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown-cheatsheet.html">Markdown Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc.html">AsciiDoc Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc-cheatsheet.html">AsciiDoc Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/diagrams.html">Diagrams &amp; PlantUML</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/presentations.html">Presentations (MARP)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest.html">REST / HTTP Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest-cheatsheet.html">REST Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Project Tooling</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/jira.html">Jira Integration</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/confluence.html">Confluence Publishing</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Other</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/architecture.html">Architecture</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/extensions.html">Extensions</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/remote-sessions-intro.html">Remote Sessions: an Introduction</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/terminals-ssh-tmux-mosh.html">Terminals, SSH, tmux and mosh</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/contributing.html">Contributing to Docs</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/jira-project-map.html">Jira Project Map</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Arcane Centaur</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Arcane Centaur</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Arcane Centaur</a></li>
+    <li>AI &amp; Automation</li>
+    <li><a href="agent-driven-workflow.html">Agent-Driven Workflow</a></li>
+  </ul>
+</nav>
+<div class="edit-this-page"><a href="file:///antora/docs/modules/ROOT/pages/ai/agent-driven-workflow.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<div class="sect1">
+<h2 id="_agent_driven_development_workflow"><a class="anchor" href="#_agent_driven_development_workflow"></a>Agent-Driven Development Workflow</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This page describes how to build software when AI agents write most of the code. You decide what gets built, approve each stage, review what the agents produce, and check that it works. The agents do the typing. Neovim stops being mainly an editor and becomes where you write intent, watch agents, and review their changes.</p>
+</div>
+<div class="paragraph">
+<p>The process has fixed stopping points. An agent runs one phase of the work, stops, and reports. You approve the next phase or correct course. Between stops the agent works on its own. Several agents can run at once, each on its own change in its own worktree.</p>
+</div>
+<div class="paragraph">
+<p><strong>Quick navigation</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#principles">Principles</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The rules the rest of the page follows</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#shape">The shape</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Steps and phases, start to finish</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#design">Step 0: Design</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Intent, specs and a plan, before any code</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#base">Step 1: Set the base</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A worktree, a branch and a test baseline</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#wire">Step 2: Prove the wire</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Call external services for real first</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#build">Step 3: Build</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Interfaces, red tests, then code</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#verify">Step 4: Verify and close out</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Run the real thing, then merge</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#stops">Stopping points</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What an agent reports when it stops</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#parallel">Running agents in parallel</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Worktrees, shared files and where agents run</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#review">Reviewing an agent&#8217;s changes</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Walking the diff in Neovim</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#learn">Learning from corrections</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Turning a correction into a rule</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#gaps">What this config does not do yet</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Known gaps</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="principles"><a class="anchor" href="#principles"></a>Principles</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Nothing lives only in the conversation.</strong> Agent sessions are cleared often. Every decision, finding and next step is written to a file in the repository and committed before a stop. A new session must be able to resume from the files alone.</p>
+</li>
+<li>
+<p><strong>Stop at the end of every phase, and nowhere else.</strong> An agent never starts the next phase because the last one looks done. Counting the stops when the plan is made means nobody is surprised by a pause.</p>
+</li>
+<li>
+<p><strong>Measure, never guess.</strong> Every count, test total or SHA an agent reports comes from a command it ran. A plausible number that was not measured is worse than none.</p>
+</li>
+<li>
+<p><strong>Tests are written before the code, and the code does not edit them.</strong> An agent that writes both can make them agree by changing either. Fixing the tests first takes that option away.</p>
+</li>
+<li>
+<p><strong>A test that passes before the code exists is a defect in the test.</strong> It never reached the code it claims to test.</p>
+</li>
+<li>
+<p><strong>Prove external calls for real before building against a mock.</strong> A mock built from guesses lets a whole feature pass its tests and never work.</p>
+</li>
+<li>
+<p><strong>One change per worktree.</strong> Parallel agents never share a working tree, an index or a build output.</p>
+</li>
+<li>
+<p><strong>Push only with approval.</strong> Local commits are free. Anything that leaves the machine, such as a push, a merge request or a comment on one, waits for you.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="shape"><a class="anchor" href="#shape"></a>The shape</h3>
+<div class="paragraph">
+<p>The work runs in <strong>steps</strong>, in order. Each step contains <strong>phases</strong>. A phase ends at a stopping point. A phase contains <strong>tasks</strong>, the checkboxes in the plan, which do not stop.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">Step 0  Design               explore -&gt; proposal -&gt; specs -&gt; patterns -&gt; design -&gt; tasks
+Step 1  Set the base         base
+Step 2  Prove the wire       probe -&gt; reconcile -&gt; mock   (only if the work calls an external service)
+Step 3  Build                one sequence per repository, each:
+                             generated -&gt; refactor -&gt; interfaces -&gt; migrations -&gt; tests -&gt; code
+Step 4  Verify and close out verify -&gt; ready -&gt; review -&gt; merge -&gt; close out</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A phase that does not apply to a piece of work is skipped without a stop, and nothing after it is renumbered. Work that calls no external service has no Step 2; its build is still Step 3. Give every task an ID of the form <code>step.phase.task</code> (<code>0.5.2</code>, <code>3.5.1</code>) and use the same ID in the plan, the commit messages and the stop reports, so each traces back to a task.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="design"><a class="anchor" href="#design"></a>Step 0: Design</h3>
+<div class="paragraph">
+<p>No code. Step 0 produces the change&#8217;s design documents. In this repository they are an OpenSpec change under <code>openspec/changes/&lt;name&gt;/</code>; see <a href="ai-tools.html#openspec" class="xref page">OpenSpec</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Phase</th>
+<th class="tableblock halign-left valign-top">Produces</th>
+<th class="tableblock halign-left valign-top">Ends when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Explore</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Findings and open questions, in a notes file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">You confirm the details are settled</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Proposal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>proposal.md</code>: why, what changes, what is out of scope</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">You agree the scope</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Requirements, each with scenarios</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every requirement is testable</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Patterns</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of existing code the change could reuse, extend or extract</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">You have decided each one</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Design</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>design.md</code>: decisions, signatures, which phases apply</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every decision is settled</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tasks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tasks.md</code>: the numbered plan</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">It validates, the stops are counted, and you have reviewed it item by item</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Explore is a conversation.</strong> The agent presents what it found and asks one question at a time. It does not draft anything or resolve an open question by assuming the answer.</p>
+</div>
+<div class="paragraph">
+<p><strong>Patterns comes before design.</strong> Agents write new code readily and reuse existing code less readily. Asking for reuse candidates first, and deciding each one yourself, keeps the change from duplicating what is already there.</p>
+</div>
+<div class="paragraph">
+<p><strong>The plan review is the last approval before code.</strong> Go through the plan with the agent one item at a time: scope, shape, tests, manual checks, risks. Correct anything wrong in its document, not in the conversation.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="base"><a class="anchor" href="#base"></a>Step 1: Set the base</h3>
+<div class="paragraph">
+<p>Create a worktree and branch for the change from a freshly fetched trunk, never from a local branch that may have drifted:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">git fetch origin
+git worktree add -b feat/&lt;name&gt; ../wt/&lt;name&gt; origin/main</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then record a <strong>test baseline</strong>: build and run the tests the change will touch, and write down the passing and failing counts. Every later phase compares against these numbers. A changed passing count means something that worked before is broken.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="wire"><a class="anchor" href="#wire"></a>Step 2: Prove the wire</h3>
+<div class="paragraph">
+<p>Only when the work calls an external service. Before any client code exists:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Probe.</strong> Call each endpoint the design lists, for real, and save the raw responses.</p>
+</li>
+<li>
+<p><strong>Reconcile.</strong> Compare them with what the design assumed, and fix the design where they differ.</p>
+</li>
+<li>
+<p><strong>Mock.</strong> Build the test fixtures and the mock from the recorded responses, not from the documentation.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>A call that fails is a finding to raise that day, not a reason to carry on against the mock.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="build"><a class="anchor" href="#build"></a>Step 3: Build</h3>
+<div class="paragraph">
+<p>One <strong>sequence</strong> of phases per repository. When one repository&#8217;s client is generated from another&#8217;s schema, the schema&#8217;s repository runs first.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Phase</th>
+<th class="tableblock halign-left valign-top">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Generated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Regenerate machine-written code (clients, schemas). Check the diff touches only what it should.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Refactor</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Move existing code onto any shared abstraction decided in Patterns, with no change in behaviour.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Interfaces</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every new public type and method, with bodies that only throw "not implemented".</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Migrations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Database migrations generated from the interface phase&#8217;s entity changes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tests</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The full test set, all failing on "not implemented".</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Code</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implementations replacing the stubs, one commit per implementation, <strong>without editing the tests</strong>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Red tests are committed, not pushed.</strong> Committing them at the end of the tests phase gives a fixed target; pushing them would turn the CI pipeline red. The push at the end of the code phase carries them together with the code that turns them green.</p>
+</div>
+<div class="paragraph">
+<p><strong>Check that the reds are the intended reds.</strong> The passing count must equal the baseline, and the failing count must equal the number of new tests. A test that passes here never reached the stub.</p>
+</div>
+<div class="paragraph">
+<p><strong>Mutation-check every test that is green from the start.</strong> Tests that lock existing behaviour pass before any code is written, by design. Before trusting one, break the code it covers on purpose, confirm the test fails, then restore the code from a backup copy.</p>
+</div>
+<div class="paragraph">
+<p><strong>Review agents run on every commit.</strong> For each commit, start background agents that read that commit by its SHA, not the working tree, which keeps moving. Typical reviewers are a general code review, the project&#8217;s linter rules, and a duplication check against the Patterns decisions. The coding agent fixes their findings within the same phase. A finding it disagrees with goes into the stop report for you to decide.</p>
+</div>
+<div class="paragraph">
+<p><strong>The build can run unattended.</strong> Once you approve Step 3, a script can run each phase in a fresh agent session, one after another. The script stops when a phase does not end where it should. A hook blocks every push during the run, so nothing leaves the machine until you have read the results at a single push stop.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="verify"><a class="anchor" href="#verify"></a>Step 4: Verify and close out</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Phase</th>
+<th class="tableblock halign-left valign-top">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Verify</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Run the real application, not only the tests. Drive every variant the change touches. Record each spec scenario as <strong>observed</strong> (seen working, with a screenshot or recording) or <strong>inferred</strong> (with the reason it was not run).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ready</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Final merge request description, specs checked against the code, linter findings at zero.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Review</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One commit per reviewer comment, each approved by you before it is pushed.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Merge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Merge, then check the result on the deployed environment.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Close out</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Archive the design, remove the worktree and branch, leave nothing behind.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="stops"><a class="anchor" href="#stops"></a>Stopping points</h3>
+<div class="paragraph">
+<p>At every stop the agent reports three things, in this order:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>What was completed.</strong> The task ID and result in one line, then the measured evidence: test counts, SHAs, review findings. It names the commits made and whether they are pushed.</p>
+</li>
+<li>
+<p><strong>What comes next.</strong> The next task ID, what it does, and what it needs from you: an approval, a decision, an action only you can take.</p>
+</li>
+<li>
+<p><strong>Whether the session can be cleared.</strong> Before reporting, the agent writes progress and the next phase into the change&#8217;s notes file and commits it. The report ends with anything still uncommitted and the one-line prompt that resumes the work in a fresh session.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The notes file is what makes clearing safe. Keep one per change, with a <code>Status:</code> line naming the next phase, so the same prompt starts or resumes the work:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">Status: 3.5 Tests complete, reds committed, not pushed. Next: 3.6 Code.</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="parallel"><a class="anchor" href="#parallel"></a>Running agents in parallel</h3>
+<div class="paragraph">
+<p>Each agent works on one change in its own worktree. Never point two agents at the same working tree.</p>
+</div>
+<div class="paragraph">
+<p>Some files are shared by every session, such as the repository&#8217;s notes, the design documents folder, or a top-level README. In those:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>An agent edits only its own change&#8217;s files, and re-reads a file just before editing it.</p>
+</li>
+<li>
+<p>It commits by naming paths, <code>git commit -m "&#8230;&#8203;"&#8201;&#8212;&#8201;&lt;paths&gt;</code>, never <code>git add -A</code>, so nothing another session staged is swept in.</p>
+</li>
+<li>
+<p>It never resets, rebases or reverts another session&#8217;s commits.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Where agents run.</strong> Pick whichever fits the task. All three can be in use at once:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Where</th>
+<th class="tableblock halign-left valign-top">How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inside Neovim</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Claude Code session in a terminal split: <code>&lt;leader&gt;gcc</code> to toggle, <code>&lt;leader&gt;gcb</code> to add the current buffer, <code>&lt;leader&gt;gcv</code> to send a selection. See <a href="ai-tools.html" class="xref page">AI Tools Guide</a>. One session per Neovim instance, so run one Neovim per worktree.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tmux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One tmux window per change, each with its own agent session started in that change&#8217;s worktree. Neovim stays in its own window for writing specs and reviewing.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cloud</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A remote agent session works on a branch and pushes it. Fetch the branch, create a worktree for it, and review it like any other change.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="review"><a class="anchor" href="#review"></a>Reviewing an agent&#8217;s changes</h3>
+<div class="paragraph">
+<p>Review the agent&#8217;s work as one batch at a stop, not edit by edit as it happens.</p>
+</div>
+<div class="paragraph">
+<p><strong>Uncommitted changes</strong> are where an agent&#8217;s edits land before anything is committed. Get the overview in diffview, then keep or drop each hunk in the file itself:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-vim hljs" data-lang="vim">:DiffviewOpen</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Keys</th>
+<th class="tableblock halign-left valign-top">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;Tab&gt;</code> / <code>&lt;S-Tab&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Next / previous file (diffview)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>]c</code> / <code>[c</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Next / previous change within the file (diffview)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>s</code> or <code>-</code> in the file panel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stage or unstage the whole file (diffview)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gf</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open the file in a normal window</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>]h</code> / <code>[h</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Next / previous hunk (gitsigns, in the normal window)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;leader&gt;hp</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Preview the hunk</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;leader&gt;hs</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stage the hunk: keep it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;leader&gt;hr</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reset the hunk: drop it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;leader&gt;gX</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Close diffview</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Staging marks a hunk as kept, and resetting throws it away. Edit anything that needs fixing before you stage it. When every hunk is done, commit what is staged.</p>
+</div>
+<div class="paragraph">
+<p><strong>Committed changes</strong> are what an agent following the build protocol leaves at a stop, one commit per task. Read the whole branch since it left the trunk:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-vim hljs" data-lang="vim">:DiffviewOpen origin/main...HEAD</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The three dots compare from the point where the branch left <code>main</code>, so changes made on <code>main</code> since then do not show. Anything you want changed goes back to the agent as a correction, or becomes a commit of your own on the branch.</p>
+</div>
+<div class="paragraph">
+<p><strong>Trying an alternative.</strong> To see what would happen if part of the change were different, try it in a throwaway worktree so the experiment never mixes with the change under review:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">git worktree add --detach ../wt/try HEAD
+# experiment in ../wt/try, then
+git worktree remove --force ../wt/try</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A colleague&#8217;s merge request is reviewed the same way: fetch its branch, create a worktree for it, and open diffview against its target branch.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="learn"><a class="anchor" href="#learn"></a>Learning from corrections</h3>
+<div class="paragraph">
+<p>Every time you correct an agent, ask whether the correction is a rule. If it is, write it where the next session will read it: the project&#8217;s <code>CLAUDE.md</code> (or the agent&#8217;s equivalent), a skill, or the agent&#8217;s memory. A correction made only in the conversation is made again in the next session.</p>
+</div>
+<div class="paragraph">
+<p>Rules work best with the reason attached. "Never edit the tests in the code phase, because the agent can make tests and code agree by changing either" lets the agent apply the rule to cases the wording did not foresee.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="gaps"><a class="anchor" href="#gaps"></a>What this config does not do yet</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>No command to start a review.</strong> Opening a review means typing the <code>:DiffviewOpen</code> range by hand, for either an agent&#8217;s branch or a merge request.</p>
+</li>
+<li>
+<p><strong>No fetch by merge request number.</strong> GitLab and GitHub use different refs (<code>refs/merge-requests/&lt;n&gt;/head</code>, <code>refs/pull/&lt;n&gt;/head</code>), so a command for both needs to detect the forge.</p>
+</li>
+<li>
+<p><strong>No route for review comments back to a merge request.</strong> Posting from Neovim needs one plugin per forge and a token in the editor. The other option, drafting comments in the editor and pasting them into the web page, has no tooling either. Not yet decided.</p>
+</li>
+<li>
+<p><strong>No view of running agents.</strong> Moving between several agent sessions is done by hand, through tmux windows or separate Neovim instances.</p>
+</li>
+<li>
+<p><strong><code>&lt;leader&gt;hu</code> (undo stage hunk) calls a deprecated gitsigns function.</strong> It matters more once staging is how you keep a hunk.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These are tracked in <code>recommendations/ideas.md</code>, <strong>Things we&#8217;d like to add</strong>, entry 7.</p>
+</div>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>
