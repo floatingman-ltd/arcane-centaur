@@ -746,6 +746,36 @@ See the xref:editor/clipboard.adoc[Clipboard guide] for provider setup per envir
 
 Most build failures are caused by missing `build-essential` or `node`. Install the system deps above and run `:Lazy build <plugin-name>` to retry. For missing highlighting, check the C compiler and the tree-sitter CLI, then run `:TSUpdate`.
 
+=== `mise install` fails with `HTTP 401`
+
+[source,text]
+----
+neovim@0.12.6 · failed: ... Failed to fetch release v0.12.6: HTTP 401
+----
+
+mise sends the GitHub CLI's token from `~/.config/gh/hosts.yml` with its release lookups. If that token has expired or been revoked, GitHub rejects the request outright, even though the same request without a token would succeed. `gh auth status` confirms it with `The token in ... is invalid`.
+
+Log in again from the same environment that runs `make install`. A login done in Windows does not reach WSL, which keeps its own `hosts.yml`.
+
+[source,sh]
+----
+gh auth login -h github.com
+make install
+----
+
+`gh auth logout -h github.com` also clears the error, and mise then makes anonymous requests. GitHub limits those to 60 an hour.
+
+=== An old Neovim still runs after `make install`
+
+A Neovim installed by hand, for example under `/opt/nvim-linux-x86_64` and put on `PATH` in `~/.zshrc`, is found before mise's shim. `make doctor` warns about it. Delete the `export PATH=` line from your rc file and the directory, then open a new shell:
+
+[source,sh]
+----
+sudo rm -rf /opt/nvim-linux-x86_64
+exec zsh
+which -a nvim
+----
+
 [[missing-icons]]
 === Some icons show as boxes even with a Nerd Font
 
