@@ -55,7 +55,15 @@ return {
       vim.api.nvim_create_autocmd("FileType", {
         pattern = HIGHLIGHT_FILETYPES,
         callback = function(args)
-          vim.treesitter.start()
+          -- On a fresh machine nvim-treesitter installs parsers in the background,
+          -- so the first FileType can fire before the parser exists, and
+          -- vim.treesitter.start() throws. Skip until the parser is there; the
+          -- buffer keeps regex syntax, and the next open gets treesitter.
+          local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+          if not lang or not vim.treesitter.language.add(lang) then
+            return
+          end
+          vim.treesitter.start(args.buf, lang)
           if has_indent_query(vim.bo[args.buf].filetype) then
             vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
           end

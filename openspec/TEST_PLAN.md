@@ -4545,10 +4545,14 @@ YAML gets the `yaml` treesitter parser (highlighting, and treesitter indenting b
 2. `:lua =vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil` and `:set indentexpr?`
 3. On a line `items:` press `o`, type `- a`, press Enter. On a line `key:` (a mapping that opens a block) press `o`.
 4. Repeat step 3 with `:set indentexpr=GetYAMLIndent()` for comparison, then reopen the file.
+5. `:TSUninstall yaml`, quit, and open the file again. Then `:TSInstall yaml`, wait for it to finish, quit, and open the file again.
 
 - [ ] Keys, values, strings and comments are highlighted in distinct colours
 - [ ] Step 2 prints `true`, and `indentexpr=v:lua.require'nvim-treesitter'.indentexpr()`
 - [ ] Step 3 indents the new lines at least as sensibly as the runtime's `GetYAMLIndent()` does in step 4. If it is worse, record how, here, as a defect (design D6)
+- [ ] Step 5: with the parser uninstalled the file opens with no error and regex highlighting; after reinstalling, step 2 prints `true` again
+
+> **Defect found 2026-12-11, live pass on a second machine:** opening a YAML file on the first launch after checkout failed with `Error in BufReadPost Autocommands for "*"` and `Parser could not be created ... language "yaml"`. nvim-treesitter installs parsers in the background, and the `FileType` hook in `lua/plugins/treesitter.lua` called `vim.treesitter.start()` before the `yaml` parser existed. `make parsers` cleared it. This affects every filetype in `HIGHLIGHT_FILETYPES`, not only YAML. **Fix:** the hook resolves the buffer's language and returns early unless `vim.treesitter.language.add(lang)` succeeds, which returns `nil` without throwing when the parser is missing (checked on 0.12.6). Step 5 covers it.
 
 #### YA.2 — Language server attaches
 
