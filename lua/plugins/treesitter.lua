@@ -19,6 +19,14 @@ local HIGHLIGHT_FILETYPES = {
   "yaml",
 }
 
+-- Filetypes that keep Neovim's runtime indentexpr even though nvim-treesitter
+-- ships an indents.scm for them, because the runtime one indents better.
+-- yaml: the query begins an indent only for a mapping pair that already has a
+-- block value, so `o` on a bare `key:` lands at column 0, where the runtime's
+-- GetYAMLIndent(v:lnum) indents it. A local query extension that fixed `key:`
+-- broke `o` after `items:` instead. Drop the entry once upstream fixes it.
+local KEEP_RUNTIME_INDENT = { yaml = true }
+
 return {
   {
     "nvim-treesitter/nvim-treesitter",
@@ -64,7 +72,8 @@ return {
             return
           end
           vim.treesitter.start(args.buf, lang)
-          if has_indent_query(vim.bo[args.buf].filetype) then
+          local ft = vim.bo[args.buf].filetype
+          if not KEEP_RUNTIME_INDENT[ft] and has_indent_query(ft) then
             vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
           end
         end,

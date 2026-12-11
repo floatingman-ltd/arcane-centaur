@@ -4517,7 +4517,7 @@ On OX and this machine, after MI.3:
 
 **Branch:** `feat/add-yaml-support`
 
-YAML gets the `yaml` treesitter parser (highlighting, and treesitter indenting because nvim-treesitter ships an indent query), `yamlls` (`yaml-language-server`) with its own formatter switched off, and `yamlfmt` on save through conform. `yamlfmt` runs with three `-formatter` options (`retain_line_breaks_single`, `drop_merge_tag`, `scan_folded_as_literal`) and `cwd` set to the buffer's directory, so a project `.yamlfmt` applies. Both tools are pinned in `mise/yaml.toml` and installed by `make yaml`. Docs: `languages/yaml.adoc`, `languages/yaml-cheatsheet.adoc`, nav entries, a YAML row and section in Language Setup, a `make yaml` row in Getting Started, a `yamlls` row in Code Intelligence.
+YAML gets the `yaml` treesitter parser for highlighting, with indenting left to the runtime `GetYAMLIndent(v:lnum)` (design D6), `yamlls` (`yaml-language-server`) with its own formatter switched off, and `yamlfmt` on save through conform. `yamlfmt` runs with three `-formatter` options (`retain_line_breaks_single`, `drop_merge_tag`, `scan_folded_as_literal`) and `cwd` set to the buffer's directory, so a project `.yamlfmt` applies. Both tools are pinned in `mise/yaml.toml` and installed by `make yaml`. Docs: `languages/yaml.adoc`, `languages/yaml-cheatsheet.adoc`, nav entries, a YAML row and section in Language Setup, a `make yaml` row in Getting Started, a `yamlls` row in Code Intelligence.
 
 **Prerequisites:**
 - mise installed and its shims on `PATH`; `make install` run, so the Node pin from `mise/base.toml` is active.
@@ -4543,16 +4543,21 @@ YAML gets the `yaml` treesitter parser (highlighting, and treesitter indenting b
 
 1. Open a `.yaml` file with nested mappings and a sequence.
 2. `:lua =vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil` and `:set indentexpr?`
-3. On a line `items:` press `o`, type `- a`, press Enter. On a line `key:` (a mapping that opens a block) press `o`.
-4. Repeat step 3 with `:set indentexpr=GetYAMLIndent()` for comparison, then reopen the file.
+3. On a line `items:` press `o`, type `- a`, press Enter. On a bare `key:` (no value yet) press `o`. On `defaults: &defaults` press `o`.
+4. Repeat step 3 with `:set indentexpr=v:lua.require'nvim-treesitter'.indentexpr()` for comparison, then reopen the file.
 5. `:TSUninstall yaml`, quit, and open the file again. Then `:TSInstall yaml`, wait for it to finish, quit, and open the file again.
 
 - [ ] Keys, values, strings and comments are highlighted in distinct colours
-- [ ] Step 2 prints `true`, and `indentexpr=v:lua.require'nvim-treesitter'.indentexpr()`
-- [ ] Step 3 indents the new lines at least as sensibly as the runtime's `GetYAMLIndent()` does in step 4. If it is worse, record how, here, as a defect (design D6)
+- [ ] Step 2 prints `true`, and `indentexpr=GetYAMLIndent(v:lnum)`
+- [ ] Step 3: `- a` and the line after it start at column 2; the line after `key:` starts at 2; the line after `defaults: &defaults` starts at 0, the accepted gap (design D6)
+- [ ] Step 4: treesitter gives 0 after `key:` and 2 after `defaults: &defaults`, the reverse of step 3
 - [ ] Step 5: with the parser uninstalled the file opens with no error and regex highlighting; after reinstalling, step 2 prints `true` again
 
 > **Defect found 2026-12-11, live pass on a second machine:** opening a YAML file on the first launch after checkout failed with `Error in BufReadPost Autocommands for "*"` and `Parser could not be created ... language "yaml"`. nvim-treesitter installs parsers in the background, and the `FileType` hook in `lua/plugins/treesitter.lua` called `vim.treesitter.start()` before the `yaml` parser existed. `make parsers` cleared it. This affects every filetype in `HIGHLIGHT_FILETYPES`, not only YAML. **Fix:** the hook resolves the buffer's language and returns early unless `vim.treesitter.language.add(lang)` succeeds, which returns `nil` without throwing when the parser is missing (checked on 0.12.6). Step 5 covers it.
+
+> **Test plan defect found 2026-12-11, same pass:** step 4 said `:set indentexpr=GetYAMLIndent()`. The runtime function takes the line number (`indent/yaml.vim` sets `GetYAMLIndent(v:lnum)`), so the argument-less form fails on every line and indents to column 0, which reads as broken indenting. Measured: `o`, `- a`, Enter on `items:` gave `- a` at column 0 with `GetYAMLIndent()` and `  - a` with `GetYAMLIndent(v:lnum)`. Step 4 and the checkbox now name `GetYAMLIndent(v:lnum)`.
+
+> **Defect found 2026-12-11, step 3 (design D6):** treesitter indenting is worse than `GetYAMLIndent(v:lnum)` after a bare mapping key. `o` on `key:` (no value yet) puts the cursor at column 0 under treesitter and at 2 under `GetYAMLIndent(v:lnum)`, confirmed live on the second machine and measured headless. `o`, `- a`, Enter after `items:` gives 2 / 2 under both. Cause: nvim-treesitter's `queries/yaml/indents.scm` begins an indent only for `(block_mapping_pair value: (block_node))`, and a key with no value yet has no `value`. A scratch `;; extends` query adding `((block_mapping_pair !value) @indent.begin (#set! indent.immediate 1))` fixed `key:` but dropped `o` after `items:` and after `defaults: &defaults` to column 0, so it was not adopted. **Remedy, chosen 2026-12-11:** YAML keeps the runtime `GetYAMLIndent(v:lnum)` through `KEEP_RUNTIME_INDENT` in `lua/plugins/treesitter.lua`, with the `treesitter-editing` spec and design D6 updated. Measured headless afterwards: `GetYAMLIndent(v:lnum)` gives 0 on `o` after `defaults: &defaults`, where treesitter gave 2. That gap is accepted and recorded in D6, the spec and the YAML guide. Steps 2 to 4 were rewritten for the new default.
 
 #### YA.2 — Language server attaches
 

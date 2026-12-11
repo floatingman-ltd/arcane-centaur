@@ -98,7 +98,9 @@ Kubernetes manifests have no catalogue entry and need a modeline or an explicit 
 
 *A project's own `.yamlfmt` still applies.* The options above override only the keys they name, so a project that sets `indent: 4` keeps it. `yamlfmt` looks for `.yamlfmt` from the file's own directory upwards, not from wherever Neovim was started, so the project's style applies however you opened the file.
 
-Indent settings for YAML buffers come from Neovim's runtime ftplugin (2 spaces, expanded). Treesitter supplies `indentexpr`, because nvim-treesitter ships an indent query for YAML.
+Indent settings for YAML buffers come from Neovim's runtime ftplugin (2 spaces, expanded), and so does `indentexpr`: `GetYAMLIndent(v:lnum)`. Treesitter highlights YAML but does not indent it. nvim-treesitter's YAML indent query does not indent the line after a bare `key:`, which the runtime does.
+
+*Known gap:* `o` on a key with an anchor, such as `defaults: &defaults`, starts the new line at column 0. Indent it by hand with `<C-t>` in insert mode.
 
 '''''
 

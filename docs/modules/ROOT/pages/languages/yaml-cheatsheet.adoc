@@ -54,13 +54,13 @@ Schemas are fetched over the network on first use. Offline, syntax errors are st
 
 == Text Objects, Indentation and Folding
 
-Treesitter highlighting and indentation are active. The YAML text-object query defines no functions or classes, so `af`/`if`, `ac`/`ic` and `]f`/`[f` do nothing in YAML buffers.
+Treesitter highlighting is active; indentation is Neovim's runtime `GetYAMLIndent(v:lnum)`, which indents after a bare `key:` but not after `key: &anchor` (use `<C-t>`). The YAML text-object query defines no functions or classes, so `af`/`if`, `ac`/`ic` and `]f`/`[f` do nothing in YAML buffers.
 
 Indent settings come from Neovim's runtime ftplugin: 2 spaces, expanded. Folding comes from nvim-ufo, which can use the folding ranges `yamlls` provides.
 
 == Other Active Plugins
 
-* *nvim-treesitter* - highlighting and indentation
+* *nvim-treesitter* - highlighting
 * *nvim-ufo* - folding
 * *conform.nvim* - `yamlfmt` on save
 * *blink.cmp* - completion, sourcing from `yamlls`, buffer words and paths
