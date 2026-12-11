@@ -75,3 +75,5 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
   > TEST_PLAN YA.1 steps 3 and 4.
 - [x] 7.4 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
   > Done at each artifact commit so far; keep doing it for any later one.
+- [x] 7.5 Keep the runtime `GetYAMLIndent(v:lnum)` for YAML after the live pass found treesitter indenting worse after a bare `key:` (D6)
+  > `KEEP_RUNTIME_INDENT` in `lua/plugins/treesitter.lua`; `treesitter-editing` delta modifies the indent requirement and the YAML scenario. Measured headless 2026-12-11: YAML `indentexpr=GetYAMLIndent(v:lnum)` with treesitter highlighting active, Lua still `v:lua.require'nvim-treesitter'.indentexpr()`. Accepted gap: `o` on `key: &anchor` gives column 0.

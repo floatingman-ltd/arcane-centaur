@@ -4,7 +4,7 @@ YAML has no support in this configuration: no treesitter parser, no language ser
 
 ## What Changes
 
-- **Add the `yaml` treesitter parser** to `lua/config/treesitter_parsers.lua` and `yaml` to `HIGHLIGHT_FILETYPES` in `lua/plugins/treesitter.lua`. `nvim-treesitter` ships an `indents.scm` for YAML (checked in the installed plugin on 2026-12-10), so the existing computed rule also turns on treesitter indenting for YAML.
+- **Add the `yaml` treesitter parser** to `lua/config/treesitter_parsers.lua` and `yaml` to `HIGHLIGHT_FILETYPES` in `lua/plugins/treesitter.lua`. YAML keeps Neovim's runtime indent (`GetYAMLIndent(v:lnum)`) rather than treesitter's, because the treesitter query does not indent after a bare `key:`; the `treesitter-editing` spec names the exception (design D6).
 - **Register `yamlls`** (`yaml-language-server`) in `lua/config/lsp.lua` through `vim.lsp.config`/`vim.lsp.enable`, using the shared `on_attach` and `capabilities`.
 - **Format on save with `yamlfmt`** through `conform`, which already includes a `yamlfmt` formatter. It changes whitespace only, never values. `yamlls` formatting stays unused.
 - **Pin both tools in a new `mise/yaml.toml`**, installed by a new `make yaml` target, the way `make lua` installs `mise/lua.toml`.
@@ -21,7 +21,7 @@ Not breaking. No existing filetype, keymap or server changes.
 
 ### Modified Capabilities
 
-- `treesitter-editing`: the requirement listing the languages that get treesitter highlighting gains YAML.
+- `treesitter-editing`: the requirement listing the languages that get treesitter highlighting gains YAML, and the indent requirement gains a listed exception that keeps YAML on its runtime indent.
 - `docs-language-setup`: the Language Setup matrix gains a YAML row. The requirement that the matrix lists every supported language is unchanged; this adds an entry to it.
 
 ## Impact

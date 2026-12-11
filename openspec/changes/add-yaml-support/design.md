@@ -14,7 +14,7 @@ This change is the base for a later `add-ansible-support` change. That change wi
 ## Goals / Non-Goals
 
 **Goals:**
-- Treesitter highlighting, and indenting under the existing computed rule, for `yaml` buffers.
+- Treesitter highlighting for `yaml` buffers, with indenting left to the runtime `GetYAMLIndent(v:lnum)` (D6).
 - `yamlls` diagnostics, completion, hover and schema validation for `yaml` buffers.
 - Format-on-save that does not change what the document means.
 - Both tools pinned and installed by `make`, through mise, like `make lua`.
@@ -102,16 +102,32 @@ Kubernetes manifests have no SchemaStore glob and need an explicit `yaml.schemas
 
 The same applies to treesitter. The `FileType` autocmd pattern `yaml` is expected not to match `yaml.ansible`, so this change does not start highlighting there. Whether that holds, and what Ansible buffers need, belongs to the Ansible change; this change only records it.
 
-### D6 - Treesitter indenting follows the existing computed rule
+### D6 - YAML keeps the runtime indent
 
-`yaml` ships an `indents.scm`, so adding it to `HIGHLIGHT_FILETYPES` turns on treesitter `indentexpr` with no exception written for it. That is what the `treesitter-editing` spec requires, and an exception would contradict the rule's reason for existing. Whether the treesitter indent behaves at least as well as `GetYAMLIndent()` when continuing a sequence or mapping after Enter is a manual validation step.
+`yaml` ships an `indents.scm`, so the existing computed rule would turn on treesitter `indentexpr` for it. The first draft of this design did exactly that and left the comparison with `GetYAMLIndent(v:lnum)` to manual validation. The live pass on 2026-12-11 found treesitter worse on the most common edit, and YAML now keeps the runtime `indentexpr` through a `KEEP_RUNTIME_INDENT` list in `lua/plugins/treesitter.lua`. Highlighting is unchanged.
+
+Measured headless on 2026-12-11 with `o` on each line of a fixture, confirmed live for the first row:
+
+| Edit | Treesitter | `GetYAMLIndent(v:lnum)` |
+|---|---|---|
+| `o` on a bare `key:` | 0 | 2 |
+| `o`, `- a`, Enter on `items:` | 2 / 2 | 2 / 2 |
+| `o` on `defaults: &defaults` | 2 | 0 |
+
+The query begins an indent only for `(block_mapping_pair value: (block_node))`, and a key with no value yet has none. **Accepted gap:** a key with an anchor (`key: &anchor`) gets no indent from `GetYAMLIndent(v:lnum)`. A bare key is typed far more often than an anchored one.
+
+*Alternative rejected - a local `;; extends` indent query.* Adding `((block_mapping_pair !value) @indent.begin (#set! indent.immediate 1))` fixed `key:` but dropped `o` on `items:` and on `defaults: &defaults` to column 0.
+
+*Alternative rejected - keep treesitter indenting and document the `key:` gap.* It leaves the common edit broken to keep the rare one working.
+
+The exception is an explicit, commented list, not a quiet one, and the `treesitter-editing` spec now names it. Drop the `yaml` entry when upstream's query indents a bare key.
 
 ## Risks / Trade-offs
 
 - **[Risk] `yamlfmt` rewrites content on save.** → Measured in tasks 1.3 to 1.6: the defaults delete blank lines, add `!!merge` tags and rewrap folded scalars. The three options in D2 stop all three on the test fixture. Constructs the fixture did not contain are untested; the spec's parsed-data check is the guard, and the manual validation repeats it on a real file.
 - **[Risk] The npm backend install fails or the shim does not resolve.** → The fallback in D3 keeps the version pinned. The spike runs first, so nothing is built on an untested route.
 - **[Risk] The SchemaStore catalogue cannot be fetched (offline, proxy).** → The server still starts and validates syntax; only schema-specific checks are lost. Not measured offline; validation step.
-- **[Risk] Treesitter YAML indenting is worse than the runtime's.** → Validation step. If it is, the remedy is an upstream query fix or a spec change to the indent rule, not a quiet exception in the code.
+- **[Risk] Treesitter YAML indenting is worse than the runtime's.** → It was, after a bare `key:`. Resolved by D6: the spec names YAML as keeping its runtime indent, and the anchored-key gap that trades in is recorded there.
 - **[Trade-off] Format-on-save touches every YAML file opened and saved,** including files owned by other tools. A first save of an untidy file produces a whitespace-only diff. A project `.yamlfmt` is honoured (measured, task 1.5), so a repository can keep its own style.
 
 ## Migration Plan
