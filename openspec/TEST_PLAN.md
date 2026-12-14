@@ -4533,9 +4533,9 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 3. `make yaml`, then `make doctor`.
 4. Start `nvim` once and wait for the parser installs to finish, or run `make parsers`.
 
-- [ ] Branch checked out, all Lua parses
-- [ ] `make yaml` ends with both tools verified through `~/.local/share/mise/shims`, and `make doctor` lists `yaml-language-server 2.0.0`, `yamlfmt 0.21.0` and `mise/yaml.toml  active`
-- [ ] `:checkhealth nvim-treesitter` lists `yaml` as installed
+- [X] Branch checked out, all Lua parses
+- [X] `make yaml` ends with both tools verified through `~/.local/share/mise/shims`, and `make doctor` lists `yaml-language-server 2.0.0`, `yamlfmt 0.21.0` and `mise/yaml.toml  active`
+- [X] `:checkhealth nvim-treesitter` lists `yaml` as installed
 
 ### Validate
 
@@ -4547,11 +4547,11 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 4. Repeat step 3 with `:set indentexpr=v:lua.require'nvim-treesitter'.indentexpr()` for comparison, then reopen the file.
 5. `:TSUninstall yaml`, quit, and open the file again. Then `:TSInstall yaml`, wait for it to finish, quit, and open the file again.
 
-- [ ] Keys, values, strings and comments are highlighted in distinct colours
-- [ ] Step 2 prints `true`, and `indentexpr=GetYAMLIndent(v:lnum)`
-- [ ] Step 3: `- a` and the line after it start at column 2; the line after `key:` starts at 2; the line after `defaults: &defaults` starts at 0, the accepted gap (design D6)
-- [ ] Step 4: treesitter gives 0 after `key:` and 2 after `defaults: &defaults`, the reverse of step 3
-- [ ] Step 5: with the parser uninstalled the file opens with no error and regex highlighting; after reinstalling, step 2 prints `true` again
+- [X] Keys, values, strings and comments are highlighted in distinct colours
+- [X] Step 2 prints `true`, and `indentexpr=GetYAMLIndent(v:lnum)`
+- [X] Step 3: `- a` and the line after it start at column 2; the line after `key:` starts at 2; the line after `defaults: &defaults` starts at 0, the accepted gap (design D6)
+- [X] Step 4: treesitter gives 0 after `key:` and 2 after `defaults: &defaults`, the reverse of step 3
+- [X] Step 5: with the parser uninstalled the file opens with no error and regex highlighting; after reinstalling, step 2 prints `true` again
 
 > **Defect found 2026-12-11, live pass on a second machine:** opening a YAML file on the first launch after checkout failed with `Error in BufReadPost Autocommands for "*"` and `Parser could not be created ... language "yaml"`. nvim-treesitter installs parsers in the background, and the `FileType` hook in `lua/plugins/treesitter.lua` called `vim.treesitter.start()` before the `yaml` parser existed. `make parsers` cleared it. This affects every filetype in `HIGHLIGHT_FILETYPES`, not only YAML. **Fix:** the hook resolves the buffer's language and returns early unless `vim.treesitter.language.add(lang)` succeeds, which returns `nil` without throwing when the parser is missing (checked on 0.12.6). Step 5 covers it.
 
@@ -4565,16 +4565,16 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 2. Press `K` on a key, `<leader>ca`, and `gd` on an alias `*name` that has an anchor `&name` in the same file.
 3. Break the file: indent one key of a mapping one space more than its siblings.
 
-- [ ] Step 1 lists `yamlls`
-- [ ] `gd` jumps from the alias to its anchor; `K` and `<leader>ca` respond without error
-- [ ] Step 3 produces a diagnostic on that line, visible with `<leader>e` and `]d`
+- [X] Step 1 lists `yamlls`
+- [X] `gd` jumps from the alias to its anchor; `K` and `<leader>ca` respond without error
+- [X] Step 3 produces a diagnostic on that line, visible with `<leader>e` and `]d`
 
 #### YA.3 — One server per buffer for `yaml.ansible`
 
 1. In a file named `site.yml`, add as the last line `# vim: set filetype=yaml.ansible :` and reopen it (`:e!`).
 2. `:set filetype?` and list the clients as in YA.2 step 1.
 
-- [ ] `filetype=yaml.ansible`, and no `yamlls` client is attached
+- [X] `filetype=yaml.ansible`, and no `yamlls` client is attached
 
 #### YA.4 — Schemas
 
@@ -4582,9 +4582,9 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 2. Create `modeline.yaml` whose first line is `# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json`, followed by `on: push` and `bogus_key: 1`. Open it.
 3. Press `K` on `runs-on` in the workflow file.
 
-- [ ] Step 1 reports `Property stepz is not allowed.` with no modeline
-- [ ] Step 2 reports `Property bogus_key is not allowed.`
-- [ ] Step 3 shows the schema's description of `runs-on`
+- [X] Step 1 reports `Property stepz is not allowed.` with no modeline
+- [X] Step 2 reports `Property bogus_key is not allowed.`
+- [X] Step 3 shows the schema's description of `runs-on`
 
 #### YA.5 — Format on save
 
@@ -4593,31 +4593,31 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 3. Compare the parsed data: `python3 -c 'import yaml,sys; print(list(yaml.safe_load_all(open(sys.argv[1]))))' <file>` on both.
 4. Make another edit and press `<leader>f` instead of saving.
 
-- [ ] The diff contains indentation and spacing changes only. The comment, the single blank lines and the `>` block's line breaks are all kept, and `<<:` has no `!!merge` tag
-- [ ] Step 3 prints identical data for both files
-- [ ] `<leader>f` formats the same way
-- [ ] `:ConformInfo` lists `yamlfmt` as ready
+- [X] The diff contains indentation and spacing changes only. The comment, the single blank lines and the `>` block's line breaks are all kept, and `<<:` has no `!!merge` tag
+- [X] Step 3 prints identical data for both files
+- [X] `<leader>f` formats the same way
+- [X] `:ConformInfo` lists `yamlfmt` as ready
 
 #### YA.6 — Project `.yamlfmt` from outside the project
 
 1. Make a directory `proj/` with `.yamlfmt` containing `formatter:`, `  type: basic`, `  indent: 4`, and `proj/p.yaml` containing a nested mapping and two blank lines between two keys.
 2. Start `nvim` in the directory *above* `proj/`, open `proj/p.yaml` and `:w`.
 
-- [ ] Nested keys are indented 4 spaces, and the two blank lines become one
+- [X] Nested keys are indented 4 spaces, and the two blank lines become one
 
 #### YA.7 — Missing tools
 
 1. `env PATH=/usr/bin:/bin "$(mise which nvim)" /tmp/missing.yaml`, where the file has untidy spacing.
 2. `:w`, then `:messages`.
 
-- [ ] The file opens and saves, unformatted
-- [ ] `:messages` shows only Neovim's "Spawning language server ... failed" line; no conform error and no Lua traceback
+- [X] The file opens and saves, unformatted
+- [X] `:messages` shows only Neovim's "Spawning language server ... failed" line; no conform error and no Lua traceback
 
 #### YA.9 — `make yaml` before `make install`
 
 1. `make test-fresh TEST_TARGETS="apt mise node yaml"`
 
-- [ ] `make yaml` stops with `the Node pinned in mise/base.toml is not active - run make install first`, before installing anything
+- [X] `make yaml` stops with `the Node pinned in mise/base.toml is not active - run make install first`, before installing anything
 
 > Measured 2026-12-10 in a fresh `ubuntu:24.04` container by hand (not through `test-fresh`): `make apt mise node`, then `make yaml`, gave that message and `make: *** [Makefile:254: yaml] Error 1`. After `make neovim tree-sitter base-active`, `make yaml` reported `yaml-language-server 2.0.0` through the shim. Note that `test-fresh` itself currently fails afterwards in its `make install` re-run, on the `haskell-tools.nvim` lockfile line (see task 2.5).
 
