@@ -68,7 +68,8 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
   > `luac -p` clean; `Change 'add-pin-update' is valid`.
 - [x] 6.3 Walk every Validate step on this machine, ticking each only once confirmed, and logging any defect and its fix inline
   > Walked 2026-12-14 from the shell (every step is a `make` run; none involves the editor UI), plugin updates in the throwaway directory. Two defects found and fixed, logged under PU.8 and PU.11.
-- [ ] 6.4 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
+- [x] 6.4 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
+  > Refreshed 2026-12-14 after `7656fad`, which changed the proposal, design, host-provisioning spec and tasks. Re-run on every later branch commit that touches an artifact.
 
 ## 7. Close out
 
