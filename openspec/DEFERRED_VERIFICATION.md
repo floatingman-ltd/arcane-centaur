@@ -23,7 +23,6 @@ The risk is narrow but real: local and published differ in the Antora playbook u
 | `install-language-servers` | `LS.10` | Ticked on the local build. Published review deferred. |
 | `add-markserv-gfm-alerts` | `MA.6` | Ticked on the local build. User elected to inspect the published site and log defects separately; that has not happened. |
 | `add-fsharp-indent` | `FI.8` | Ticked on the local build. Published review deferred (2026-09-09). |
-| `add-yaml-support` | `YA.8` | Ticked on the local build: no new warnings, nav entries and setup links checked by script, pages not inspected by eye. Published review is a Post-merge step; defects are logged as docs fixes (2026-12-14). |
 
 **What to look for, consolidated:**
 
