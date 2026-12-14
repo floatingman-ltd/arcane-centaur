@@ -342,6 +342,15 @@ Everything else in this file is unranked and can be picked up opportunistically.
 
    **Suggested first change:** pieces 1, 2, 3, 5 and 8, using A with the `volumeMounts` workaround. Pieces 6 and 7 follow once the base works. Depends on `add-yaml-support` merging first.
 
+9. **`make outdated` / `make update` for the `Makefile` pins. Logged 2026-12-14 as a follow-on to `add-pin-update`.** That change covers the `mise/*.toml` pins and `lazy-lock.json` only. The pins at the top of the `Makefile` still have to be checked by hand, and each needs its own lookup because mise cannot resolve them:
+   - `MISE_VERSION`: GitHub releases of `jdx/mise` (or `mise latest mise`, to be measured).
+   - `ROSLYN_VERSION`: the `vs-impl` Azure DevOps NuGet feed the `dotnet` target downloads from; its versions are prerelease-shaped (`5.4.0-2.26179.14`), so the version-line rule does not apply and every bump would be explicit.
+   - `WIN32YANK_VERSION`: GitHub releases of `equalsraf/win32yank`.
+   - `DOTNET_TOOLS`: the NuGet API per tool. csharprepl is held at 0.9.2 deliberately (0.9.3 and 0.9.4 fail on SDK 10), so an update must be able to skip a held pin.
+   - `DOTNET_CHANNELS`: `releases-index.json`, with support status rather than newest version deciding the channels.
+
+   Treesitter parsers and apt packages were also left out of `add-pin-update` and are not part of this entry.
+
 ## Things to keep an eye on
 
 Not defects — they work as designed — but ergonomics we are not yet sure about. Left to settle with
