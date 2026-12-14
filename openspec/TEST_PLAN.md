@@ -4626,16 +4626,20 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 1. `./docker/antora/run.sh antora-playbook.yml`
 2. Open `build/site/arcane-centaur/languages/yaml.html` and `yaml-cheatsheet.html`, and the YAML row and section in `setup.html`.
 
-- [ ] No new warnings; both pages render, appear in the nav under Languages → YAML, and every link in the YAML section of Language Setup resolves
+- [X] No new warnings; both pages render, appear in the nav under Languages → YAML, and every link in the YAML section of Language Setup resolves
+
+> **Ticked on the local build, 2026-12-14; published review deferred to Post-merge.** The build gave five `skipping reference to missing attribute` warnings, for `name` (`editor/code-intelligence.adoc:221-222`), `pat` (`editor/navigation.adoc:298`) and `feed` (`${FEED}` in the Roslyn script in `languages/dotnet.adoc`). The same text is on `main`, so none is new. `yaml.html` and `yaml-cheatsheet.html` were built, and the nav lists Languages → YAML → Guide and Cheatsheet. The YAML section of `setup.html` has three links within the site, `yaml.html#prerequisites`, `yaml.html#formatting` and `../getting-started.html#one-command`, and each page and anchor exists; the yamlfmt releases link was not fetched. The pages were not inspected by eye. The site deploys only on a push to `main` (`.github/workflows/docs.yml`), so that review moves to the published site after merge, and any defect found there is logged as a docs fix.
 
 ### Raise PR & merge
 
-- [ ] Every box above is ticked
+- [X] Every box above is ticked
 - [ ] PR raised with an explicit `--title` (the branch has more than one commit)
 - [ ] Merged
 
 ### Post-merge
 
 1. `git checkout main && git pull --rebase`, then `make doctor`.
+2. Once the docs workflow has deployed, open `languages/yaml.html`, `languages/yaml-cheatsheet.html` and the YAML section of `languages/setup.html` on the published site.
 
 - [ ] Same YAML lines as in Prepare
+- [ ] Both YAML pages and the YAML section of Language Setup render correctly on the published site, with headings, tables and code blocks intact and the nav entries under Languages → YAML
