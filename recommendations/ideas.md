@@ -11,6 +11,7 @@ Agreed running order. Details live in the sections below; this is just the queue
 3. **Lua cheatsheet** — *Things we'd like to add*, entry 1d. Lua is the only language in `nav.adoc` with a Guide and no Cheatsheet. Docs-only, no runtime risk, no TEST_PLAN section; the cheapest item in this file. Queued 2026-09-11 ahead of Terraform deliberately, so the inconsistency closes before new languages add to it.
 4. **Terraform support** — *Things we'd like to add*, entry 1c. Every answer is official and `conform` already ships `terraform_fmt`. One decision is open before implementation: how the `terraform` binary is provided, given it is not installed and the containers principle. Kept as a change entirely separate from the Lua work.
 5. **JavaScript / TypeScript** — *Things we'd like to add*, entry 1a. **Explored 2026-09-11; still not ready to propose.** The exploration found that the three original unknowns (`ts_ls` vs `vtsls`, prettier vs biome, eslint as a second server) are all downstream of one unanswered question: whether this is for editing the occasional JS file or for real frontend application work. Those are a weekend and a project respectively. It also found that the Node dependency is already carried and that `javascript` is already a loaded filetype, so two arguments against it turned out to be false. See the entry for what a proposal would need.
+6. **Ansible support** — *Things we'd like to add*, entry 8. **Explored 2026-12-10; experiment passed 2026-12-11.** Builds on `add-yaml-support`, merged 2026-12-14 in PR #212. For authoring only; full route (`ansiblels` + container) chosen 2026-12-11. The 2026-12-11 experiment showed `ansiblels`'s own execution-environment setting reaches the container with the right mount, so no wrapper scripts are needed; ready to propose.
 
 Shipped work is **deleted from this file**, not archived in it. The record lives in three places
 that are already authoritative: the implementation in `openspec/changes/archive/<date>-<name>/`, the
@@ -30,7 +31,7 @@ delete the entry.
 
 - ~~`open_url` never reaches `open` on macOS~~ — **won't fix. macOS is out of scope for this configuration.** The diagnosis was sound and the fix was a one-line exemption, but nobody here runs macOS and nobody intends to, so it would ship an unverifiable behaviour change to serve a platform this config does not target. Anyone wanting Neovim tooling on a Mac should expect to do their own platform work. Do not re-log this; the `open` entry left in `lua/config/util.lua`'s opener lists is harmless dead weight on Linux and WSL, where `open` is not an executable.
 
-- ~~Publish the config as a lazy.nvim distribution (`publish-as-lazy-distribution`)~~ — **declined 2026-11-25 in favour of `make install` plus mise (`add-makefile-installer`).** The proposal turned the repository into a LazyVim-style plugin: every module renamed under `arcane.*`, a second `arcane-centaur-starter` repository holding `lazy-lock.json`, release-please tagging every merge, and machines updating through `:Lazy sync`. Both changes answered "how does this config get onto a machine". Make plus mise answers it without breaking anything, and it also installs the host tools (Neovim, `tree-sitter`, Node, language servers), which the distribution left as manual doc steps. The distribution was declined for its cost against a config still under active development: a breaking rename of every Lua module, two in-flight branches to rebase, a second repository to keep in step, and an unresolved open question (whether release-please can tag every merge without a PAT or a manual merge). **What is given up:** isolation between development and daily use. `~/.config/nvim` stays both the checkout and the live editor. A `git worktree` for branch work keeps the live tree on `main` without the restructure. The proposal was never mirrored onto `main`; its full text is in commit `49b4b27` on `feat/add-makefile-installer`, if a published release flow is ever wanted again.
+- ~~Publish the config as a lazy.nvim distribution (`publish-as-lazy-distribution`)~~ — **declined 2026-11-25 in favour of `make install` plus mise (`add-makefile-installer`).** The proposal turned the repository into a LazyVim-style plugin: every module renamed under `arcane.*`, a second `arcane-centaur-starter` repository holding `lazy-lock.json`, release-please tagging every merge, and machines updating through `:Lazy sync`. Both changes answered "how does this config get onto a machine". Make plus mise answers it without breaking anything, and it also installs the host tools (Neovim, `tree-sitter`, Node, language servers), which the distribution left as manual doc steps. The distribution was declined for its cost against a config still under active development: a breaking rename of every Lua module, two in-flight branches to rebase, a second repository to keep in step, and an unresolved open question (whether release-please can tag every merge without a PAT or a manual merge). **What is given up:** isolation between development and daily use. `~/.config/nvim` stays both the checkout and the live editor. A `git worktree` for branch work keeps the live tree on `main` without the restructure. The proposal was never mirrored onto `main`. Its full text, restored from commit `49b4b27`, and the upstream findings behind it are in `recommendations/declined/publish-as-lazy-distribution/`; the empty `feat/publish-as-lazy-distribution` branch was deleted on 2026-12-10.
 
 Everything else in this file is unranked and can be picked up opportunistically.
 
@@ -271,6 +272,75 @@ Everything else in this file is unranked and can be picked up opportunistically.
    - **`is_remote` will be wrong in exactly the setup `#190` recommends — but it is resolvable.** `SSH_TTY` and `SSH_CONNECTION` are both absent inside a tmux session started *before* the SSH connection, because tmux cannot update the environment of panes that already exist; `#189`'s own notes say so and propose accepting it. **Verified 2026-09-10 (tmux 3.4):** `SSH_CONNECTION` is in tmux's default `update-environment`, so the server holds the attached client's value even when the pane does not. `tmux show-environment SSH_CONNECTION` returns it, printing a leading `-` when tmux knows the variable to be unset — which makes "unset" and "no answer" distinguishable, and the check reliable. Querying it when `$TMUX` is set closes the gap for one subprocess at startup, inside tmux only. Decide this before `#187` and `#188` are built on the flag, or remote behaviour applies in some remote sessions and not others.
 
    **Suggested order:** `#189`, then `#188`+`#187` bundled as one change with a shared TEST_PLAN section, then `#190` with `#192`'s `LocalForward` table folded into it, then `#191` alone. The first four are plausibly an afternoon and two OpenSpec changes; the last is its own project. The correction above frees `#190` to be picked up independently of `#191` if convenient, provided it carries the two tmux settings.
+
+7. **reviewing changes in the editor — Claude Code's edits and colleagues' MRs/PRs. Explored 2026-12-10; not ready to propose.** Replaces the patch-file review guide drafted on `docs/reviewing-patches` (deleted 2026-12-10, never pushed), which started from the wrong place: changes here rarely arrive as a `.patch` file, the worktree-apply-commit-clean-up sequence was too much ceremony for how often this happens, it was a list of shell commands with no editor tooling, and exporting `REVIEW:` comments as a diff is not how feedback needs to travel. The target is generic, for any repository.
+
+   **The shape: one review loop with two entry points.**
+
+   - **Open a change set.** Either Claude Code's uncommitted edits in the working tree, or a colleague's MR/PR branch fetched locally.
+   - **Walk it hunk by hunk**, and for each one: keep, drop, edit, comment, or explore ("what would be the effect if this were …").
+   - **Close out**, depending on the source. For Claude's edits, commit what survived; whether to commit at all is the go/no-go. For an MR, comments go back to the author and any fixes of your own are kept.
+
+   **Decided 2026-12-10 (operator):**
+
+   - **Claude Code's edits are reviewed in a batch, after it finishes**, not per edit as claudecode.nvim proposes them (`<leader>gca`/`<leader>gcr` stay for the per-edit case). Claude writes to the working tree; the review walks every uncommitted hunk, where staging a hunk keeps it, resetting it drops it, and the staged set is then committed.
+   - **Exploratory "what if" changes happen in a throwaway worktree**, so experiments never mix with the change under review, and are deleted afterwards.
+
+   **Open:**
+
+   - **How MR comments reach the author.** Either posted from Neovim as line comments on the MR, which needs one plugin per forge (GitLab and GitHub) and a token in the editor, or drafted in the editor with file and line and pasted into the web UI by hand. Undecided.
+   - **Fetching an MR/PR by number generically.** GitLab exposes `refs/merge-requests/<n>/head`, GitHub `refs/pull/<n>/head`; a generic command has to detect the forge from the remote URL. Not yet tried.
+   - **The base for an MR diff.** `origin/main...HEAD` (three-dot, from the merge base) shows only the MR's own changes; which branch is the target has to come from the forge or be given.
+
+   **Already in this config:** gitsigns hunk stage/reset/preview/navigation (`<leader>hs`, `<leader>hr`, `<leader>hp`, `]h`/`[h`), diffview for the working tree (`<leader>gD`) and file history (`<leader>gH`), fugitive status and blame, claudecode.nvim's per-edit accept/reject. **Missing:** a single command to start a review from either source, a diffview range on a key (everything since the merge base), MR/PR fetch by number, any route for comments back to a forge, and a one-step throwaway worktree for exploring. `<leader>hu` (undo stage hunk) calls a deprecated gitsigns function (*Things that seem broken*), which matters more once staging is the accept action.
+
+   Before proposing: check `tried-and-backed-out.md` for any forge plugin, and explore the comment route first, since it decides whether the editor holds a forge token at all.
+
+8. **Ansible support. Explored 2026-12-10; experiment passed 2026-12-11.** For writing playbooks and roles on a personal machine, not running them: no `ansible-console`, no `--check` runs, no vault editing, and no SSH, inventory or vault secrets inside a container. YAML support was split out to stand on its own and is built as `add-yaml-support`; Ansible layers on top of it.
+
+   **Decided 2026-12-11: the full route.** Module option completion is relied on while writing tasks, so `ansiblels` backed by the dev-tools image is the target. The lighter route, `yamlls` with the SchemaStore Ansible schemas and no container, was considered and declined: it gives keyword completion and structural validation but no per-module options, hover or lint, and it would reverse `add-yaml-support` D5. Authoring-only means the container is a source of module docs and lint rules and never executes against a host, which favours option A below.
+
+   **Measured 2026-12-10:**
+
+   - **Neovim has no Ansible detection.** The 0.12.6 runtime's `filetype.lua` and `filetype/detect.lua` never mention Ansible, so this config must decide which YAML is Ansible and set `yaml.ansible`.
+   - **`nvim-lspconfig` ships `ansiblels`.** Filetypes `{ "yaml.ansible" }` only; root markers `ansible.cfg`, `.ansible-lint`; settings for `ansible.path`, `python.interpreterPath`, `validation.lint.path`, and `executionEnvironment.enabled` (default `false`).
+   - **Install route.** `ansible-language-server` is not in the mise registry; `npm view @ansible/ansible-language-server version` printed `26.6.0`, so it can use the same `npm:` backend as `yaml-language-server`. `ansible-lint` is not in the registry either (`pipx:ansible-lint` resolves to `26.11.1`, `pipx:ansible-core` to `2.22.1`), but the containers rule puts both in a container, not on the host.
+   - **Image.** `ghcr.io/ansible/community-ansible-dev-tools:latest` resolves (`docker manifest inspect`). Upstream documents it as bundling `ansible-core`, `ansible-lint` and `ansible-navigator`; its contents were not inspected.
+   - **conform ships an `ansible-lint` formatter**, but it is `--fix=all` on the file on disk (`stdin = false`), so it rewrites the file rather than filtering the buffer. Not for format-on-save; usable as a deliberate keymap.
+   - **Jinja.** nvim-treesitter defines `jinja` and `jinja_inline` parsers, not installed here. The YAML injection query has no Jinja injection, so `"{{ var }}"` inside YAML highlights as a plain string.
+   - **One server per buffer already holds.** `add-yaml-support` measured that `yamlls` does not attach to a `yaml.ansible` buffer, whether the filetype comes from `vim.filetype.add` or a modeline.
+
+   **Candidate pieces:**
+
+   | # | Piece | What it gives | Size |
+   |---|---|---|---|
+   | 1 | Filetype detection for `yaml.ansible` by path | Everything keys off this: `playbooks/`, `roles/*/tasks/`, `handlers/`, `group_vars/`, `host_vars/`, `site.yml` | small |
+   | 2 | Treesitter for `yaml.ansible` | Register the `yaml` parser for the filetype so highlighting and indent survive; the `FileType yaml` hook does not fire for it | small |
+   | 3 | `ansiblels` | Module and option completion, hover docs, syntax check, lint diagnostics | medium |
+   | 4 | Containerised `ansible` / `ansible-lint` | What `ansiblels` calls, from the dev-tools image | medium; the risk |
+   | 5 | `yamlfmt` on save for Ansible files | The same whitespace-only formatting as plain YAML | small, if conform resolves `yaml.ansible` to the `yaml` entry (unchecked) |
+   | 6 | `<localleader>` maps | `ansible-lint --fix` on demand; `ansible-doc` for the module under the cursor if hover does not cover it | small |
+   | 7 | Jinja | `*.j2` via the `jinja` parser; `{{ }}` inside YAML strings needs a custom injection query | small / medium |
+   | 8 | `make ansible`, docs, TEST_PLAN | The `make yaml` shape | medium |
+
+   **Open: how `ansiblels` reaches Ansible (piece 4).** Everything after it depends on the answer.
+
+   - **A. Its execution-environment setting**, pointed at the dev-tools image. No wrapper to maintain, and collections come with the image. Untested; how it mounts the project is unknown.
+   - **B. Wrapper scripts on `PATH`**, with the identity mount (`-v "$PWD:$PWD" -w "$PWD" --user`) measured in `add-terraform-support` design D4. Known-good mechanics, but `ansible-doc` lookups and installed collections become this config's problem, and `python.interpreterPath` assumes a host Python that can import Ansible. If B is chosen, lift the Terraform wrapper into a shared helper rather than writing a second copy.
+
+   **The experiment:** install `ansiblels`, point it at the image under A, open a playbook, and check diagnostics, hover and completion. Repeat under B if A fails.
+
+   **Experiment result 2026-12-11: A works; B is not needed.** Headless run, `ansible-language-server` 26.6.0 from npm, image `community-ansible-dev-tools:latest` (digest `sha256:27fa7152…`, 2.06 GB; `ansible-core` 2.22.0, `ansible-lint` 26.11.1, Python 3.14.10). A live interactive pass is still to do.
+
+   - **Settings bug, with a workaround.** 26.6.0 turns its own `volumeMounts` default into `{ default = [], description = ... }` instead of `[]`, so enabling the execution environment fails with `e is not iterable` and every later call logs `ExecutionEnvironment service not correctly initialized`. Passing `volumeMounts = {}` fixes it; Neovim encodes an empty Lua table as `[]`.
+   - **Mount.** The server mounts the project itself, at the same path inside and out: `docker run --rm --workdir <root> -v <root>:<root> --user=1000`. This is the identity mount `add-terraform-support` D4 needed, with no wrapper.
+   - **Hover** on `ansible.builtin.copy` returned the module documentation.
+   - **Completion** on a new option line under `ansible.builtin.copy` returned 19 options and left out the `src`, `dest` and `mode` already present.
+   - **Lint** reported `risky-file-permissions` on the task with no `mode`. A misspelt `destination:` on `copy` was not flagged, and running `ansible-lint` directly in the container does not flag it either: lint's `args` rule did flag a missing `path` on `ansible.builtin.file`, so the gap is lint's coverage of `copy`, not the integration.
+   - **Docs cache.** On start the server runs a long-lived container named after the image (`docker run -i --rm -d ... bash`) and `docker cp`s the module and plugin trees out of it for hover and completion.
+   - **Host needs** only `docker` and the npm-installed server. No host Python or Ansible, so `python.interpreterPath` stays empty.
+
+   **Suggested first change:** pieces 1, 2, 3, 5 and 8, using A with the `volumeMounts` workaround. Pieces 6 and 7 follow once the base works. Depends on `add-yaml-support` merging first.
 
 ## Things to keep an eye on
 

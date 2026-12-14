@@ -114,3 +114,13 @@ vim.lsp.config("lua_ls", {
   },
 })
 vim.lsp.enable("lua_ls")
+
+-- YAML LSP (make yaml). Formatting is yamlfmt's, through conform, so the
+-- server's own formatter (on by default in nvim-lspconfig) is switched off to
+-- keep vim.lsp.buf.format() from applying a second style.
+vim.lsp.config("yamlls", {
+  on_attach = on_attach,
+  capabilities = capabilities,
+  settings = { yaml = { format = { enable = false } } },
+})
+vim.lsp.enable("yamlls")

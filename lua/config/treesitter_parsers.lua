@@ -20,4 +20,5 @@ return {
   "http",
   "c_sharp",
   "haskell",
+  "yaml",
 }

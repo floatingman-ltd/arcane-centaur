@@ -30,7 +30,7 @@ so you install only what you actually use.
 
 The repo's `Makefile` performs the xref:#neovim[Neovim] and xref:#required-everyone[Required for
 everyone] steps on this page, then installs the plugins and builds the treesitter parsers.
-Release binaries (Neovim, `tree-sitter`, Node.js, and the opt-in lazygit, Lua and netcoredbg
+Release binaries (Neovim, `tree-sitter`, Node.js, and the opt-in lazygit, Lua, YAML and netcoredbg
 tools) are installed by https://mise.jdx.dev[mise], which the Makefile installs first.
 Ubuntu or Debian on x86_64 only; elsewhere, follow the manual steps below.
 
@@ -63,6 +63,27 @@ export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
   `make install` returns — there is no first-launch wait.
 * *It never edits your shell rc files.* It prints the `PATH` line above instead.
 
+[[install-steps]]
+=== What `make install` runs
+
+`make install` runs these steps in order. Each is also a target of its own, so `make <step>` repeats one; the ones marked _check_ install nothing.
+
+[cols="1,3",options="header"]
+|===
+|Step |What it does
+|`preflight` |_Check._ Refuses to run as root, and stops unless the machine is x86_64 with `apt-get`. Creates `~/.local/bin`.
+|`apt` |Installs the apt base packages (`build-essential`, `curl`, `unzip`, `lua5.1`, `luarocks`, `ripgrep`, `fzf` and others), using `sudo`.
+|`mise` |Installs mise itself at `MISE_VERSION` into `~/.local/bin`.
+|`neovim` |Installs Neovim at the `mise/base.toml` pin.
+|`tree-sitter` |Installs the tree-sitter CLI at the `mise/base.toml` pin.
+|`node` |Installs Node.js at the `mise/base.toml` pin.
+|`base-active` |_Check._ Confirms `nvim`, `tree-sitter`, `node` and `npm` resolve through the mise shims at or above the minimum versions. It has no description in the `make` target list, because it only makes sense as part of `install`.
+|`config` |_Check._ Stops unless this checkout is the directory Neovim loads its config from (`${XDG_CONFIG_HOME:-~/.config}/${NVIM_APPNAME:-nvim}`).
+|`plugins` |Installs the plugins at their `lazy-lock.json` commits (a headless `Lazy! restore`), and fails if the restore changes `lazy-lock.json`.
+|`parsers` |Builds the treesitter parsers, blocking until done.
+|`shadow-check` |_Check._ Warns about other Neovim installs, and tools your shell resolves somewhere other than mise's pin. Never removes anything.
+|===
+
 `make doctor` reports every tool's presence and version, whether the mise shims and
 `~/.local/bin` are on `PATH`, any tool your shell resolves somewhere other than mise's pin (an nvm
 `node`, say), whether each pin file is active, and any other Neovim install that could shadow this one — a snap, an apt `neovim` or orphaned
@@ -76,6 +97,7 @@ Feature and language tooling is opt-in, one target each:
 |Target |Installs
 |`make lazygit` |xref:#lazygit[LazyGit]
 |`make lua` |lua-language-server and stylua — xref:languages/setup.adoc#lua[Lua]
+|`make yaml` |yaml-language-server and yamlfmt — xref:languages/setup.adoc#yaml[YAML]
 |`make dotnet` |.NET 10 and 11 SDKs, the dotnet tools, Roslyn LSP, netcoredbg — xref:languages/setup.adoc#dotnet[.NET]
 |`make haskell` |ghcup, GHC, cabal, HLS — xref:languages/setup.adoc#haskell[Haskell]
 |`make lisp` |lisp-swank images and MIT Scheme; checks Clojure, Fennel and Janet — xref:languages/setup.adoc#lisp[Lisp]
@@ -87,10 +109,12 @@ Feature and language tooling is opt-in, one target each:
 `make test-fresh` runs `make install` from your working tree in a throwaway `ubuntu:24.04`
 container — the way to check a Makefile change against a genuinely fresh machine.
 
+It copies the working tree, uncommitted changes included, into the container, and passes the Makefile pins above through as arguments. `TEST_TARGETS` chooses what it runs, for example `make test-fresh TEST_TARGETS="install lua"`; a bare container has no `curl` until the `apt` step runs, so start any custom list with `install` or `apt`. It then always runs `make install` a second time, and fails unless that second run is a no-op: nothing downloaded, installed or compiled. Only that re-run is checked; the `TEST_TARGETS` are not run twice.
+
 [NOTE]
 ====
 *Where the version pins live.* Tools mise installs are pinned in `mise/<group>.toml`: `base.toml`
-(Neovim, `tree-sitter`, Node.js), `lazygit.toml`, `lua.toml` and `dotnet.toml` (netcoredbg). To
+(Neovim, `tree-sitter`, Node.js), `lazygit.toml`, `lua.toml`, `yaml.toml` and `dotnet.toml` (netcoredbg). To
 bump one, edit its file and re-run its target. The target installs the new version, then copies
 the file into `~/.config/mise/conf.d/`, which is the point the change takes effect machine-wide; a
 failed bump leaves the previous version in force. The tools mise does not install (mise itself,
@@ -100,6 +124,22 @@ variable: `export DOTNET_CHANNELS=11.0` in `~/.zshenv` makes `make dotnet` insta
 xref:languages/dotnet.adoc#dotnet-sdk[the .NET guide]). The versions in the manual
 steps on this page match the pins; change both together.
 ====
+
+[[makefile-variables]]
+=== Makefile variables
+
+Each of these can be set for one run on the command line, as `make <target> NAME=value`. To change one permanently, edit the top of the `Makefile`. Plain `make` prints the current values.
+
+[cols="1,1,3",options="header"]
+|===
+|Variable |Default |Used by
+|`MISE_VERSION` |`2026.11.14` |`make mise`: the mise release to install
+|`ROSLYN_VERSION` |`5.4.0-2.26179.14` |`make dotnet`: the Roslyn language server package
+|`WIN32YANK_VERSION` |`0.1.1` |`make wsl`: the win32yank release
+|`DOTNET_CHANNELS` |`10.0 8.0` |`make dotnet`: the .NET SDK channels to install, space-separated, for example `make dotnet DOTNET_CHANNELS="10.0"`
+|`TEST_TARGETS` |`install` |`make test-fresh`: the targets to run in the container
+|`TEST_IMAGE` |`ubuntu:24.04` |`make test-fresh`: the container image
+|===
 
 ---
 [[neovim]]
@@ -708,3 +748,47 @@ See the xref:editor/clipboard.adoc[Clipboard guide] for provider setup per envir
 === A plugin requires a build step that fails
 
 Most build failures are caused by missing `build-essential` or `node`. Install the system deps above and run `:Lazy build <plugin-name>` to retry. For missing highlighting, check the C compiler and the tree-sitter CLI, then run `:TSUpdate`.
+
+=== `mise install` fails with `HTTP 401`
+
+[source,text]
+----
+neovim@0.12.6 · failed: ... Failed to fetch release v0.12.6: HTTP 401
+----
+
+mise sends the GitHub CLI's token from `~/.config/gh/hosts.yml` with its release lookups. If that token has expired or been revoked, GitHub rejects the request outright, even though the same request without a token would succeed. `gh auth status` confirms it with `The token in ... is invalid`.
+
+Log in again from the same environment that runs `make install`. A login done in Windows does not reach WSL, which keeps its own `hosts.yml`.
+
+[source,sh]
+----
+gh auth login -h github.com
+make install
+----
+
+`gh auth logout -h github.com` also clears the error, and mise then makes anonymous requests. GitHub limits those to 60 an hour.
+
+=== An old Neovim still runs after `make install`
+
+A Neovim installed by hand, for example under `/opt/nvim-linux-x86_64` and put on `PATH` in `~/.zshrc`, is found before mise's shim. `make doctor` warns about it. Delete the `export PATH=` line from your rc file and the directory, then open a new shell:
+
+[source,sh]
+----
+sudo rm -rf /opt/nvim-linux-x86_64
+exec zsh
+which -a nvim
+----
+
+[[missing-icons]]
+=== Some icons show as boxes even with a Nerd Font
+
+If most icons render but some show as `�` or a box, typically the markdown heading icons (`󰲡`) and callout icons such as `󰅾 Important`, the font predates Nerd Fonts 3.0 or is a partial "NF" build. The missing icons are the Material Design set, which Nerd Fonts 3.0 moved to codepoints from U+F0000 upwards; older and partial fonts carry the other icon sets but nothing in that range.
+
+To check, run this in a shell in the same terminal:
+
+[source,sh]
+----
+printf '\U000f0ca1 \U000f087e \n'
+----
+
+If the first two characters are boxes and the third is a folder, the font lacks that range. Install a Nerd Fonts 3.x release from https://www.nerdfonts.com/font-downloads and select it by its exact name, for example _FiraCode Nerd Font Mono_. Under WSL the font is installed and selected on the Windows side; see xref:#nerd-font-wsl[Under WSL (Windows Terminal)].
