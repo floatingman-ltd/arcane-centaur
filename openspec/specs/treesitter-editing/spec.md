@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides Treesitter-based syntax highlighting and semantic text objects/motions for non-Lisp languages (F#, C#, Haskell, Lua), delivered via the maintained `main` branch of `nvim-treesitter` (and `nvim-treesitter-textobjects`) through Neovim's core treesitter APIs. Treesitter indentation is applied only where `nvim-treesitter` ships an `indents.scm` for the language — among these, Lua alone — so that filetypes without a query keep their own indent handling rather than having it suppressed. Text objects and motions (`af`/`if`, `ac`/`ic`, `aa`/`ia`, `]f`/`[f`, `]F`/`[F`) are gated off for Lisp-family filetypes so vim-sexp retains structural editing there, and no bracket mappings owned by other plugins (gitsigns, vim-unimpaired, diff mode) are overridden.
+Provides Treesitter-based syntax highlighting and semantic text objects/motions for non-Lisp languages (F#, C#, Haskell, Lua, YAML), delivered via the maintained `main` branch of `nvim-treesitter` (and `nvim-treesitter-textobjects`) through Neovim's core treesitter APIs. Treesitter indentation is applied only where `nvim-treesitter` ships an `indents.scm` for the language, so that filetypes without a query keep their own indent handling rather than having it suppressed. Lua is the one filetype indented by treesitter. YAML has a query but keeps the runtime `GetYAMLIndent(v:lnum)`, because the query was measured indenting a bare `key:` worse; the gap that accepts is recorded with the requirement. Text objects and motions (`af`/`if`, `ac`/`ic`, `aa`/`ia`, `]f`/`[f`, `]F`/`[F`) are gated off for Lisp-family filetypes so vim-sexp retains structural editing there, and no bracket mappings owned by other plugins (gitsigns, vim-unimpaired, diff mode) are overridden.
 ## Requirements
 ### Requirement: Treesitter provided via the maintained `main` branch
 
@@ -18,7 +18,7 @@ The configuration SHALL use the `main` branch of `nvim-treesitter` (and `nvim-tr
 
 ### Requirement: Syntax highlighting active for supported non-core languages
 
-The configuration SHALL enable treesitter syntax highlighting for F#, C#, Haskell, and Lua buffers by starting the core highlighter for those filetypes.
+The configuration SHALL enable treesitter syntax highlighting for F#, C#, Haskell, Lua and YAML buffers by starting the core highlighter for those filetypes.
 
 #### Scenario: Highlight attaches in an F# buffer
 - **WHEN** a `.fsx`/`.fs` file is opened and its parser is installed
@@ -27,6 +27,11 @@ The configuration SHALL enable treesitter syntax highlighting for F#, C#, Haskel
 #### Scenario: Highlight attaches in a C# buffer
 - **WHEN** a `.cs` file is opened and its parser is installed
 - **THEN** `vim.treesitter.highlighter.active[bufnr]` is non-nil for that buffer
+
+#### Scenario: Highlight attaches in a YAML buffer
+- **WHEN** a `.yaml` or `.yml` file is opened and the `yaml` parser is installed
+- **THEN** `vim.treesitter.highlighter.active[bufnr]` is non-nil for that buffer
+- **AND** `indentexpr` SHALL be the runtime's `GetYAMLIndent(v:lnum)`, not the treesitter indent expression, under the exception in "Treesitter indentation only where a query exists"
 
 ### Requirement: Selection text objects in non-Lisp buffers
 
@@ -74,9 +79,11 @@ The configuration SHALL NOT override existing bracket mappings owned by other pl
 
 ### Requirement: Treesitter indentation only where a query exists
 
-Treesitter indentation SHALL be enabled for a filetype only when `nvim-treesitter` ships an `indents.scm` query for that filetype's language. Where no query exists, `indentexpr` SHALL be left unset so the filetype's own indent handling applies — `'lisp'` and `lispwords` in the Lisp-family ftplugins, and `autoindent`/`smartindent` elsewhere.
+Treesitter indentation SHALL be enabled for a filetype only when `nvim-treesitter` ships an `indents.scm` query for that filetype's language and the filetype is not listed as keeping its runtime indent. Where no query exists, `indentexpr` SHALL be left unset so the filetype's own indent handling applies — `'lisp'` and `lispwords` in the Lisp-family ftplugins, and `autoindent`/`smartindent` elsewhere.
 
 The check SHALL be performed at runtime against the queries actually present, rather than against a hardcoded list of filetypes, so it remains correct as queries are added or removed upstream. Because filetype and treesitter language names differ (`lisp` is `commonlisp`, `janet` is `janet_simple`, `cs` is `c_sharp`), the filetype SHALL be resolved to its language before the query is looked up.
+
+A filetype MAY be listed as keeping its runtime indent only where its runtime `indentexpr` was measured indenting a common edit better than the treesitter query. Each listed filetype SHALL carry the measurement and the gap it accepts in a comment beside the list. YAML is listed: the query gives no indent after a bare mapping key (`key:` with no value yet), where `GetYAMLIndent(v:lnum)` indents it. The accepted gap is that `GetYAMLIndent(v:lnum)` gives no indent after a key with an anchor (`key: &anchor`), where the query does.
 
 #### Scenario: A filetype with an indent query gets treesitter indenting
 - **WHEN** a Lua buffer is opened
@@ -98,6 +105,11 @@ The check SHALL be performed at runtime against the queries actually present, ra
 - **THEN** it SHALL resolve them to `commonlisp`, `janet_simple` and `c_sharp` respectively before checking for a query
 
 #### Scenario: The rule follows upstream rather than a fixed list
-- **WHEN** `nvim-treesitter` adds an `indents.scm` for a language already in use
+- **WHEN** `nvim-treesitter` adds an `indents.scm` for a language already in use and not listed as keeping its runtime indent
 - **THEN** that filetype SHALL gain treesitter indenting with no configuration change
+
+#### Scenario: YAML keeps its runtime indent
+- **WHEN** a YAML buffer is opened and the `yaml` parser is installed
+- **THEN** treesitter highlighting SHALL be active and `indentexpr` SHALL be `GetYAMLIndent(v:lnum)`
+- **AND** pressing `o` on a line `key:` with no value SHALL indent the new line by one level
 
