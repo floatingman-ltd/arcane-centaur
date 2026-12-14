@@ -118,6 +118,8 @@ This follows the containers-first rule: the fresh-machine claim is tested in a c
 
 ### D11 — Opt-in target split: install vs check-only
 > **Amended by D13.** `lazygit`, `lua` and netcoredbg (in `dotnet`) install through mise, and each group stays opt-in by having its own pin file. The rest of the split is unchanged.
+>
+> **Amended 2026-12-10.** `dotnet` installs channels 11 and 10: Microsoft ended support for .NET 8 on 2026-11-10, and .NET 11 (STS) is released and in support (`releases-index.json`, read 2026-12-10). Branch `fix/makefile-wslu-csharprepl`.
 
 The rule for each tool:
 - **Install** when it is a pinned release binary or a non-interactive vendor installer: `lua` (lua-language-server and stylua releases), `dotnet` (`dotnet-install.sh` 8 and 10, the dotnet tools, the netcoredbg release), `haskell` (ghcup with `BOOTSTRAP_HASKELL_NONINTERACTIVE=1`), `lazygit`, and `wsl` (wslu via apt, win32yank release).
