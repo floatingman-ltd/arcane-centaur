@@ -115,7 +115,8 @@ It copies the working tree, uncommitted changes included, into the container, an
 ====
 *Where the version pins live.* Tools mise installs are pinned in `mise/<group>.toml`: `base.toml`
 (Neovim, `tree-sitter`, Node.js), `lazygit.toml`, `lua.toml`, `yaml.toml` and `dotnet.toml` (netcoredbg). To
-bump one, edit its file and re-run its target. The target installs the new version, then copies
+bump one, run `make update` (see xref:#updating-pins[Checking for and applying updates]) or edit its
+file, then re-run its target. The target installs the new version, then copies
 the file into `~/.config/mise/conf.d/`, which is the point the change takes effect machine-wide; a
 failed bump leaves the previous version in force. The tools mise does not install (mise itself,
 Roslyn, win32yank, the .NET SDK channels, the dotnet tools) are pinned at the top of the `Makefile` and can be
@@ -140,6 +141,57 @@ Each of these can be set for one run on the command line, as `make <target> NAME
 |`TEST_TARGETS` |`install` |`make test-fresh`: the targets to run in the container
 |`TEST_IMAGE` |`ubuntu:24.04` |`make test-fresh`: the container image
 |===
+
+[[updating-pins]]
+=== Checking for and applying updates
+
+`make outdated` lists every pin in `mise/*.toml` that has a newer release, and every plugin in
+`lazy-lock.json` whose remote has newer commits. It changes nothing, like `make doctor`. For each
+mise pin it shows the pinned version, the newest release in the pin's version line, and the newest
+release overall. Versions come from `mise latest` and are compared with the repository's pin files,
+so a group never installed on this machine is still covered.
+
+A pin's *version line* is its major version, or `0.minor` for a `0.x` version: any Node.js 24.x.y
+is in line `24`, any Neovim 0.12.x in line `0.12`. A release inside the line is expected to be compatible;
+one outside it, such as Neovim 0.13 or Node.js 26, is where breaking changes go. Neovim minor
+releases have broken plugins that call private APIs before.
+
+To update, in this order:
+
+. `make outdated` to see what is behind.
+. `make update`. It rewrites the version on each pin line in `mise/<group>.toml` for every bump
+  that stays in its line, and updates the plugins with a headless `Lazy! update`, which rewrites
+  `lazy-lock.json` and installs the new commits.
+. Review `git diff`. For each bumped pin, `make update` lists the docs lines that state the old
+  version as `file:line`; correct the ones that refer to the pin. It does not edit the docs,
+  because a version string can appear for unrelated reasons.
+. Run the install target `make update` names for each changed pin file: `make install` for
+  `mise/base.toml`, `make <group>` for the others. Until then the machine keeps the previous
+  version, because the target copies the pin file into `~/.config/mise/conf.d/` only after
+  installing it.
+. Commit the pin files, `lazy-lock.json` and the docs together.
+
+`make update` never applies a bump that crosses a version line. It lists each one with the
+command that applies it, for example `make update TOOL=neovim`, which bumps that one tool to its
+newest release and changes nothing else. Take these one at a time, each with its own checks. A pin
+that is not `major.minor.patch`, such as netcoredbg's `3.2.0-1092`, has no line, so any newer
+release of it needs `TOOL=` too.
+
+`make update ONLY=mise` and `make update ONLY=plugins` limit the run to one kind of pin, so the
+two can be reviewed and committed separately.
+
+Plugin updates are installed as soon as they are written to `lazy-lock.json`. To go back to the
+committed plugins:
+
+[source,sh]
+----
+git checkout lazy-lock.json
+make plugins
+----
+
+A plugin whose update or build step fails makes `make update` fail and name it, and the revert
+above applies then too. Both targets need network access. The `Makefile`'s own pins
+(`MISE_VERSION`, `ROSLYN_VERSION` and the others above) are not covered: bump those by hand.
 
 ---
 [[neovim]]

@@ -3,6 +3,8 @@
 #   make            list targets (installs nothing)
 #   make install    base toolchain + plugins + treesitter parsers
 #   make doctor     report what is installed, what is missing, what shadows nvim
+#   make outdated   report pins and plugins with newer releases (changes nothing)
+#   make update     bump pins within their version line and update plugins
 #
 # Every target is idempotent, so re-running after a failure resumes where it
 # stopped. Any failing command stops the run and make names the failed target.
@@ -11,7 +13,7 @@
 #   - Release binaries (Neovim, tree-sitter, Node, lazygit, lua-language-server,
 #     stylua, yamlfmt, yaml-language-server, netcoredbg) are pinned in
 #     mise/<group>.toml and installed by mise.
-#     To bump one, edit that file and re-run its target.
+#     To bump one, run make update (or edit that file), then re-run its target.
 #   - Tools mise cannot fetch (mise itself, Roslyn, win32yank, the .NET SDK
 #     channels, the dotnet tools) are pinned below. Override on the command
 #     line, e.g. make dotnet ROSLYN_VERSION=5.4.0-2.26179.14
@@ -62,7 +64,7 @@ TEST_IMAGE ?= ubuntu:24.04
 HELP_VARS := NVIM_MIN TS_MIN NODE_MIN MISE_VERSION DOTNET_CHANNELS WIN32YANK_VERSION TEST_IMAGE TEST_TARGETS
 
 .PHONY: help install preflight apt mise neovim tree-sitter node base-active config plugins parsers \
-        shadow-check doctor lazygit lua yaml dotnet haskell docker lisp wsl ai test-fresh
+        shadow-check doctor outdated update lazygit lua yaml dotnet haskell docker lisp wsl ai test-fresh
 
 help: ## List targets (this message)
 	@printf 'Usage: make <target> [VAR=value ...]\n\n'
@@ -235,6 +237,57 @@ doctor: ## Report installed tools, versions, PATH and shadowing installs (change
 	shadow_check
 	step "mise pin files (active = copied into $(MISE_CONF_D))"
 	mise_pins_drift
+
+outdated: ## Report pins in mise/*.toml and plugins with newer releases (changes nothing)
+	@. $(LIB)
+	step "mise pins (mise/*.toml against mise latest)"
+	pins_check report
+	step "plugins (lazy-lock.json against each plugin's remote)"
+	have nvim || { warn "nvim not found — run make neovim to check plugins"; exit 0; }
+	( require_config_here $(CURDIR) ) || { warn "plugins not checked"; exit 0; }
+	mktmp
+	nvim --headless "+luafile $(CURDIR)/scripts/lazy-outdated.lua" </dev/null >"$$TMP/pending" || warn "plugin check exited $$?"
+	if [ -s "$$TMP/pending" ]; then
+	  printf '    %-28s %-9s %s\n' plugin locked newest
+	  while read -r name from to; do printf '    %-28s %-9s %s\n' "$$name" "$$from" "$$to"; done <"$$TMP/pending"
+	  printf '    apply with: make update ONLY=plugins\n'
+	else
+	  ok "every plugin is at its newest commit"
+	fi
+
+# ── Updating pins ─────────────────────────────────────────────────────────────
+
+ONLY ?=
+TOOL ?=
+
+update: ## Bump in-line pins in mise/*.toml and update plugins; review, install, commit (ONLY=mise|plugins, TOOL=<name>)
+	@. $(LIB)
+	refuse_root
+	case "$(ONLY)" in "" | mise | plugins) ;; *) die "ONLY must be mise or plugins, not '$(ONLY)'" ;; esac
+	[ -z "$(TOOL)" ] || [ "$(ONLY)" != plugins ] || die "TOOL= names a mise pin; it cannot be combined with ONLY=plugins"
+	if [ "$(ONLY)" != plugins ]; then
+	  if [ -n "$(TOOL)" ]; then step "mise pin $(TOOL) to its newest release"; else step "mise pins: bumps within each pin's version line"; fi
+	  pins_check update "$(TOOL)"
+	fi
+	if [ "$(ONLY)" = mise ] || [ -n "$(TOOL)" ]; then exit 0; fi
+	step "plugins (headless Lazy! update)"
+	have nvim || die "nvim not found — run make neovim first"
+	require_config_here $(CURDIR)
+	mktmp
+	cp lazy-lock.json "$$TMP/lazy-lock.before"
+	rc=0
+	nvim --headless --cmd "luafile $(CURDIR)/scripts/lazy-headless-errors.lua" \
+	  "+Lazy! update" "+luafile $(CURDIR)/scripts/lazy-restore-check.lua" +qa </dev/null >"$$TMP/log" 2>&1 || rc=$$?
+	if [ "$$rc" -ne 0 ]; then
+	  cat "$$TMP/log" >&2
+	  cmp -s "$$TMP/lazy-lock.before" lazy-lock.json || warn "lazy-lock.json was rewritten before the failure; to go back: git checkout lazy-lock.json && make plugins"
+	  die "plugin update failed: $$(grep -hE '^(not installed|task failed)' "$$TMP/log" | paste -sd' ' || true)"
+	fi
+	if cmp -s "$$TMP/lazy-lock.before" lazy-lock.json; then ok "every plugin was already at its newest commit"; exit 0; fi
+	git --no-pager diff --stat -- lazy-lock.json
+	join <(lock_commits "$$TMP/lazy-lock.before" | sort) <(lock_commits lazy-lock.json | sort) \
+	  | awk '$$2 != $$3 { printf "    %-28s %s -> %s\n", $$1, substr($$2, 1, 7), substr($$3, 1, 7) }'
+	printf '    installed at the new commits; to go back: git checkout lazy-lock.json && make plugins\n'
 
 # ── Opt-in feature targets ────────────────────────────────────────────────────
 

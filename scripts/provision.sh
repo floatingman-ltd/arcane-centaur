@@ -179,6 +179,144 @@ mise_pins_drift() {
   done
 }
 
+# ── Checking for and applying pin updates (add-pin-update) ───────────────────
+
+# pin_line VERSION — the version's line: its major version, or 0.minor for a
+# 0.x version. Fails, printing nothing, for anything not major.minor.patch.
+pin_line() {
+  [[ $1 =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || return 1
+  if [ "${BASH_REMATCH[1]}" = 0 ]; then
+    printf '0.%s\n' "${BASH_REMATCH[2]}"
+  else
+    printf '%s\n' "${BASH_REMATCH[1]}"
+  fi
+}
+
+# pin_set FILE TOOL VERSION — rewrite the quoted version on TOOL's pin line,
+# leaving every other line as it is. Fails unless exactly one line pins TOOL.
+pin_set() {
+  local file=$1 tool=$2 ver=$3 n tmp
+  n=$(awk -v t="$tool" '{ k = $0; sub(/ *=.*/, "", k); gsub(/"/, "", k) } k == t && /= *"[^"]*"/ { c++ } END { print c + 0 }' "$file")
+  [ "$n" -eq 1 ] || die "expected one pin for $tool in $file, found $n"
+  tmp=$(mktemp)
+  awk -v t="$tool" -v v="$ver" '{ k = $0; sub(/ *=.*/, "", k); gsub(/"/, "", k) }
+    k == t && /= *"[^"]*"/ { sub(/= *"[^"]*"/, "= \"" v "\"") } { print }' "$file" >"$tmp"
+  cat "$tmp" >"$file"
+  rm -f "$tmp"
+}
+
+# docs_lines VERSION — print file:line: text for each docs page line stating
+# VERSION, not counting longer versions that merely contain it (2.0.0 in
+# 12.0.0 or 2.0.0.1). A leading "v" still matches (v0.12.6).
+docs_lines() {
+  local re
+  re="(?<![0-9.])${1//./\\.}(?![0-9]|\.[0-9])"
+  grep -rnP -- "$re" "$DOCS_PAGES_DIR" | sed "s|^$REPO_DIR/||" || true
+}
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DOCS_PAGES_DIR="$REPO_DIR/docs/modules/ROOT/pages"
+
+# pins_check MODE [TOOL] — compare every pin in mise/*.toml with the newest
+# release in its line and overall, read from `mise latest` (not from the
+# conf.d copies, so groups never installed here are covered).
+#   MODE=report  print the comparison; change nothing; always succeed
+#   MODE=update  rewrite in-line bumps into the repo pin files and list the
+#                crossing ones; with TOOL, bump only that tool to the newest
+#                release overall. Never touches conf.d or installs anything.
+# A tool mise cannot resolve is named and skipped; in update mode the run
+# then fails after the other tools are done.
+pins_check() {
+  local mode=$1 only=${2:-} src group t v line inl newest err status
+  local -a failed=() crossing=() changed=()
+  local errf
+  errf=$(mktemp)
+  if [ -n "$only" ]; then
+    mise_pins_all | awk -v t="$only" '$2 == t { f = 1 } END { exit !f }' ||
+      die "no pin named '$only' — pins: $(mise_pins_all | awk '{ print $2 }' | paste -sd' ')"
+  fi
+  [ "$mode" = update ] || printf '    %-28s %-12s %-12s %-12s %s\n' tool pinned "in line" newest ""
+  while read -r group t v; do
+    [ -z "$only" ] || [ "$t" = "$only" ] || continue
+    src="$MISE_PINS_DIR/$group.toml"
+    if ! newest=$(mise latest "$t" 2>"$errf") || [ -z "$newest" ]; then
+      err=$(grep -m1 . "$errf" || true)
+      warn "$t (mise/$group.toml): could not resolve the newest release${err:+ — $err}"
+      failed+=("$t")
+      continue
+    fi
+    inl='' line=''
+    if line=$(pin_line "$v"); then
+      inl=$(mise latest "$t@$line" 2>/dev/null || true)
+      # mise matches by segment, but keep only a release really in the line.
+      [ -n "$inl" ] && [ "$(pin_line "$inl" || true)" = "$line" ] || inl=''
+    fi
+    if [ "$mode" = report ]; then
+      status=''
+      [ -n "$inl" ] && [ "$inl" != "$v" ] && version_ge "$inl" "$v" && status="behind in line (make update)"
+      if [ "$newest" != "${inl:-$v}" ] && version_ge "$newest" "${inl:-$v}"; then
+        if [ -z "$line" ]; then status="behind, not major.minor.patch (make update TOOL=$t)"
+        else status="${status:+$status; }newer line (make update TOOL=$t)"; fi
+      fi
+      if [ -n "$status" ]; then status="${_c_warn}${status}${_c_off}"; else status="${_c_ok}current${_c_off}"; fi
+      printf '    %-28s %-12s %-12s %-12s %s\n' "$t" "$v" "${inl:--}" "$newest" "$status"
+      continue
+    fi
+    local target=''
+    if [ -n "$only" ]; then
+      [ "$newest" != "$v" ] && version_ge "$newest" "$v" && target=$newest
+    else
+      [ -n "$inl" ] && [ "$inl" != "$v" ] && version_ge "$inl" "$v" && target=$inl
+      local now=${target:-$v}
+      [ "$newest" != "$now" ] && version_ge "$newest" "$now" && crossing+=("$t $now -> $newest: make update TOOL=$t")
+    fi
+    if [ -z "$target" ]; then
+      [ -z "$only" ] || ok "$t $v is already the newest release"
+      continue
+    fi
+    pin_set "$src" "$t" "$target"
+    ok "$t $v -> $target (mise/$group.toml)"
+    local hits
+    hits=$(docs_lines "$v")
+    if [ -n "$hits" ]; then
+      printf '      docs lines stating %s — correct them in the same commit:\n' "$v"
+      printf '%s\n' "$hits" | sed 's/^/        /'
+    else
+      printf '      no docs line states %s\n' "$v"
+    fi
+    case " ${changed[*]} " in *" $group "*) ;; *) changed+=("$group") ;; esac
+  done < <(mise_pins_all)
+  rm -f "$errf"
+  [ "$mode" = update ] || return 0
+  if [ ${#crossing[@]} -gt 0 ]; then
+    step "held back: each crosses a version line, apply one at a time"
+    printf '    %s\n' "${crossing[@]}"
+  fi
+  if [ ${#changed[@]} -gt 0 ]; then
+    step "bumped in the repo only — nothing is installed until its target runs"
+    for group in "${changed[@]}"; do
+      if [ "$group" = base ]; then printf '    mise/base.toml: make install\n'
+      else printf '    mise/%s.toml: make %s\n' "$group" "$group"; fi
+    done
+  elif [ -z "$only" ] && [ ${#failed[@]} -eq 0 ]; then
+    ok "no in-line bump to apply"
+  fi
+  [ ${#failed[@]} -eq 0 ] || die "could not resolve: ${failed[*]}"
+}
+
+# Every pin in every mise/<group>.toml, one "group tool version" per line.
+mise_pins_all() {
+  local src
+  for src in "$MISE_PINS_DIR"/*.toml; do
+    mise_pins "$src" | sed "s|^|$(basename "$src" .toml) |"
+  done
+}
+
+# lock_commits FILE — "name commit" for each plugin in a lazy-lock.json.
+lock_commits() {
+  sed -nE 's/^ *"([^"]+)": *\{.*"commit": *"([0-9a-f]+)".*/\1 \2/p' "$1"
+}
+
 # Print the PATH line to add when the user's shell lacks the mise shims or
 # ~/.local/bin. Recipes see both because the Makefile prepends them.
 path_hint() {
