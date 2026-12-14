@@ -70,7 +70,8 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 ## 7. Manual validation
 
 - [x] 7.1 Add `## Change · add-yaml-support` to `openspec/TEST_PLAN.md` with Prepare / Validate / Raise PR & merge / Post-merge subsections, one Validate step per spec scenario
-- [ ] 7.2 Walk every Validate step in a live Neovim session, ticking each only once confirmed, and logging any defect and its fix inline
+- [x] 7.2 Walk every Validate step in a live Neovim session, ticking each only once confirmed, and logging any defect and its fix inline
+  > Walked 2026-12-14: Prepare and YA.1 to YA.7 in a live session, YA.9 through `make test-fresh`. YA.8 was ticked on the local build, with the published-site review moved to the TEST_PLAN Post-merge step and listed in `openspec/DEFERRED_VERIFICATION.md` group A.
 - [x] 7.3 Include a step comparing treesitter indenting against the runtime `GetYAMLIndent()` when pressing Enter after a sequence item and after a mapping key (D6)
   > TEST_PLAN YA.1 steps 3 and 4.
 - [x] 7.4 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
