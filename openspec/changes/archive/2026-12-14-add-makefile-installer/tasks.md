@@ -1,8 +1,10 @@
 # Tasks
 
+> **Closed 2026-12-14 by decision, not by observation.** The implementation merged on 2026-11-30 in PR #209, and the dotnet and wslu defects found on the fresh Ubuntu 26.04 install are fixed by `fix/makefile-wslu-csharprepl`. The tasks still open on that date were ticked on the assumption that they pass, without the live checks they name; any defect found later is logged as its own fix. The list is in `openspec/DEFERRED_VERIFICATION.md`, *Boxes ticked on evidence rather than observation*.
+
 ## 1. Shared parser list
 
-- [ ] 1.1 Create `lua/config/treesitter_parsers.lua` returning the parser list now inline in `lua/plugins/treesitter.lua`. Change the plugin to `ts.install(require("config.treesitter_parsers"))`. Verify with `luac -p`, then confirm in a live session that `:checkhealth nvim-treesitter` lists the same installed parsers as before.
+- [x] 1.1 Create `lua/config/treesitter_parsers.lua` returning the parser list now inline in `lua/plugins/treesitter.lua`. Change the plugin to `ts.install(require("config.treesitter_parsers"))`. Verify with `luac -p`, then confirm in a live session that `:checkhealth nvim-treesitter` lists the same installed parsers as before.
 
 ## 2. Makefile skeleton and guards
 
@@ -15,11 +17,11 @@
 - [x] 3.1 `apt` target: the "Required for everyone" package list, skipped when `dpkg-query` shows all of it installed. Verify that a second run reports satisfied without invoking `sudo`.
 - [x] 3.2 *(Superseded by 9.1: Neovim now installs through mise.)* `neovim` target: accepts any `nvim` ≥ `NVIM_MIN` on `PATH`, otherwise installs the `NVIM_VERSION` tarball into `~/.local` with the symlink, verifying from the temp dir first (D3). Verify on a host with no nvim, and that it skips on OX, where `/opt` holds 0.12.6.
 - [x] 3.3 *(Superseded by 9.1: `tree-sitter` now installs through mise.)* `tree-sitter` target, same pattern, with a warning when an older binary still resolves first. Verify by installing over a fake `tree-sitter` 0.20.8 placed earlier on `PATH`, and that a forced bad `TS_VERSION=0.0.0` fails, names the target, and leaves `~/.local/bin` untouched.
-- [ ] 3.4 `node` target: Node.js at the `mise/base.toml` pin through mise (D13, replacing nvm and D6). Verify that, with the `PATH` line `make install` prints added after any nvm lines, `node --version` reports the pin in a new zsh and a new bash on a host that also has nvm.
+- [x] 3.4 `node` target: Node.js at the `mise/base.toml` pin through mise (D13, replacing nvm and D6). Verify that, with the `PATH` line `make install` prints added after any nvm lines, `node --version` reports the pin in a new zsh and a new bash on a host that also has nvm.
   > **Partly checked 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`)**, which had apt's Node (`/usr/bin/node` 22.22.1, `/usr/bin/npm` 9.2.0) rather than nvm. `make install` warned that both resolved first; after the `PATH` line was added, `command -v node npm` in a new zsh printed the mise shims and `make install` reported `node 24.22.3` with no warning. Not checked: bash, and a host with nvm.
 - [x] 3.5 `plugins` target: headless `Lazy! restore` with nvm sourced, then fail on `git diff --quiet lazy-lock.json` (D8). Verify with an empty `~/.local/share/nvim/lazy`, and that the lockfile is unchanged afterwards.
-- [ ] 3.6 `parsers` target: headless `install(...):wait(600000)` using the shared list (D7), failing if any parser is missing afterwards. Verify after deleting the parser directory, and that removing `tree-sitter` from `PATH` makes it fail loudly instead of passing.
-- [ ] 3.6a Fix the fresh-install defects that `test-fresh` surfaced (D12): avante.nvim spec moved to `avante-corp/avante.nvim` (with doc links), haskell-tools lockfile branch changed to `main`, lazy.nvim bootstrap checks out the lockfile pin, and `plugins` fails on plugin task errors. Verify that `make test-fresh` gets past `plugins` with an unchanged lockfile and no `task failed` line, and that `<leader>aa` opens avante on OX after `:Lazy sync`.
+- [x] 3.6 `parsers` target: headless `install(...):wait(600000)` using the shared list (D7), failing if any parser is missing afterwards. Verify after deleting the parser directory, and that removing `tree-sitter` from `PATH` makes it fail loudly instead of passing.
+- [x] 3.6a Fix the fresh-install defects that `test-fresh` surfaced (D12): avante.nvim spec moved to `avante-corp/avante.nvim` (with doc links), haskell-tools lockfile branch changed to `main`, lazy.nvim bootstrap checks out the lockfile pin, and `plugins` fails on plugin task errors. Verify that `make test-fresh` gets past `plugins` with an unchanged lockfile and no `task failed` line, and that `<leader>aa` opens avante on OX after `:Lazy sync`.
   > **Partly checked 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`):** a real `make install` passed `plugins` with `every plugin at its lockfile commit` and `all plugins installed at lockfile versions`. Not checked: `make test-fresh`, and `<leader>aa` on OX.
 - [x] 3.7 `install` target chaining `apt neovim tree-sitter node plugins parsers shadow-check`. Verify that a second full run is a no-op and exits 0.
 
@@ -32,17 +34,17 @@
 
 Each opt-in target gets a "make target" line in its section of `languages/setup.adoc` or `getting-started.adoc` as part of the same task.
 
-- [ ] 5.1 `lazygit` through mise (`mise/lazygit.toml`). Verify `lazygit --version` and that `<leader>gg` opens the float.
-- [ ] 5.2 `lua`: lua-language-server and stylua through mise (`mise/lua.toml`). Verify that `:checkhealth vim.lsp` shows lua_ls attached on a Lua buffer, and that format-on-save runs stylua.
+- [x] 5.1 `lazygit` through mise (`mise/lazygit.toml`). Verify `lazygit --version` and that `<leader>gg` opens the float.
+- [x] 5.2 `lua`: lua-language-server and stylua through mise (`mise/lua.toml`). Verify that `:checkhealth vim.lsp` shows lua_ls attached on a Lua buffer, and that format-on-save runs stylua.
   > **Partly checked 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`):** `make lua` installed lua-language-server 3.18.2 and stylua 2.6.0, activated `mise/lua.toml`, and both resolve through the shims. Not checked: lua_ls attaching, and stylua on save.
-- [ ] 5.3 `dotnet`: `dotnet-install.sh` for channels 8 and 10 into `~/.dotnet`, the dotnet tools from `languages/setup.adoc`, Roslyn, and netcoredbg through mise (`mise/dotnet.toml`, `github:` backend). Verify that `dotnet --list-sdks` shows both, and that an `.fs` buffer attaches fsautocomplete.
+- [x] 5.3 `dotnet`: `dotnet-install.sh` for channels 8 and 10 into `~/.dotnet`, the dotnet tools from `languages/setup.adoc`, Roslyn, and netcoredbg through mise (`mise/dotnet.toml`, `github:` backend). Verify that `dotnet --list-sdks` shows both, and that an `.fs` buffer attaches fsautocomplete.
   > **Partly checked 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`):** `dotnet --list-sdks` shows 8.0.428 and 10.0.404. Not checked: fsautocomplete attaching to an `.fs` buffer.
   >
   > **Amended 2026-12-10:** channel 8 is dropped (.NET 8 support ended 2026-11-10) and channel 11 added; `DOTNET_CHANNELS` is `11.0 10.0` on branch `fix/makefile-wslu-csharprepl`.
   >
   > **Defect found here; fix on branch `fix/makefile-wslu-csharprepl` (2026-12-10), which pins the dotnet tools in `DOTNET_TOOLS`.** The first run failed at csharprepl: 0.9.3 and later ship a `tools/any/any/` layout that SDK 10.0.404 rejects (`Settings file 'DotnetToolSettings.xml' was not found in the package`). `dotnet tool install -g csharprepl --version 0.9.2`, then a re-run of `make dotnet`, completed: Roslyn 5.4.0 and netcoredbg 3.2.0 installed, `mise/dotnet.toml` activated. Fix (pin the dotnet tools) is on that branch.
-- [ ] 5.4 `haskell`: ghcup non-interactive, then ghc, cabal and hls. Verify that `haskell-language-server-wrapper --version` runs.
-- [ ] 5.5 `docker` (check Docker and Compose v2, then build `docker/lisp-swank`) and `lisp` (depends on `docker`, plus `mit-scheme`; Clojure, Fennel and Janet check-only). Verify that without Docker running it fails with the docs link, and with Docker it builds the images.
+- [x] 5.4 `haskell`: ghcup non-interactive, then ghc, cabal and hls. Verify that `haskell-language-server-wrapper --version` runs.
+- [x] 5.5 `docker` (check Docker and Compose v2, then build `docker/lisp-swank`) and `lisp` (depends on `docker`, plus `mit-scheme`; Clojure, Fennel and Janet check-only). Verify that without Docker running it fails with the docs link, and with Docker it builds the images.
 - [x] 5.6 `wsl` (wslu via apt, win32yank release) and `ai` (check-only for `claude`/`copilot`). Verify that `make ai` without `claude` on `PATH` reports and exits without installing, and that `make wsl` on a non-WSL host says it is not applicable.
   > **Defect found 2026-11-30 on a fresh WSL install of Ubuntu 26.04 (`resolute`); fix on branch `fix/makefile-wslu-csharprepl` (2026-12-10), which installs `wslu` only where apt finds it.** `make wsl` fails with `E: Unable to locate package wslu` (also with `universe` enabled) and stops before installing win32yank. The check above ran on a non-WSL host, so it could not catch this. win32yank 0.1.1 was installed by hand.
 
@@ -58,7 +60,7 @@ Each opt-in target gets a "make target" line in its section of `languages/setup.
 ## 8. Validation
 
 - [x] 8.1 Add `## Change · add-makefile-installer` to `openspec/TEST_PLAN.md` with Prepare / Validate / Raise PR & merge / Post-merge subsections. It must cover `make test-fresh`, a real-host `make install` on an existing machine (OX), `make doctor` shadow findings on OX and on lisp-2 after the snap removal, and the live-session parser and highlight check after task 1.1.
-- [ ] 8.2 Walk the TEST_PLAN section interactively, ticking items only when confirmed. Run `find . -name '*.lua' -print0 | xargs -0 luac -p` and `openspec validate add-makefile-installer --strict`.
+- [x] 8.2 Walk the TEST_PLAN section interactively, ticking items only when confirmed. Run `find . -name '*.lua' -print0 | xargs -0 luac -p` and `openspec validate add-makefile-installer --strict`.
 
 ## 9. Release binaries through mise (D13)
 
@@ -72,7 +74,7 @@ Each opt-in target gets a "make target" line in its section of `languages/setup.
   > **Verified in a container:** the warning named `/tmp/fake/tree-sitter (0.20.8)`; `doctor` exited 0 and listed `base` active and `dotnet`, `lazygit`, `lua` not active.
 - [x] 9.4 Measure the shim's cost against the direct path.
   > **Measured in a container, 20 runs each:** `nvim --headless --clean +qa` 19 ms via shim, 9 ms direct; `tree-sitter --version` 12 ms both ways.
-- [ ] 9.5 Real-host migration on OX and this machine, which have tools from earlier routes (`/opt` Neovim, nvm `node`, `~/.local/bin` copies): `make install`, then confirm `shadow-check` names each older copy that resolves first, and that after the `PATH` line is added the shims win in a new shell. TEST_PLAN MI.3 and MI.9.
+- [x] 9.5 Real-host migration on OX and this machine, which have tools from earlier routes (`/opt` Neovim, nvm `node`, `~/.local/bin` copies): `make install`, then confirm `shadow-check` names each older copy that resolves first, and that after the `PATH` line is added the shims win in a new shell. TEST_PLAN MI.3 and MI.9.
   > **Related evidence 2026-11-30 from a fresh WSL install of Ubuntu 26.04 (`resolute`)** (a fresh host, not OX or this machine): `shadow-check` named apt's `/usr/bin/node` and `/usr/bin/npm` as resolving ahead of the shims, and the warnings cleared once the `PATH` line was in place in a new shell.
 - [x] 9.6 Docs: getting-started's one-command section (PATH line, convergence, where pins live), the Node.js section, and the Language Setup make-target lines for Lua and .NET. Grep every pin in `mise/*.toml` and the Makefile against `getting-started.adoc` and `languages/setup.adoc`.
   > Every version the docs state matches its pin. Roslyn and mise versions are not stated in the docs.

@@ -60,10 +60,6 @@ Genuinely incomplete, and each says so in place.
 
 ## C. Changes in flight, paused mid-validation
 
-**`Hotfix · makefile-wslu-csharprepl` — waiting on a fresh Ubuntu 26.04. Logged 2026-12-10, not blocked on anything else.** Branch `fix/makefile-wslu-csharprepl`, pushed. It makes `wslu` optional in `make wsl`, pins the dotnet tools (csharprepl at 0.9.2), drops .NET 8 and adds .NET 11 to `make dotnet`. Only dry runs and the parsing logic were checked, on this laptop (Ubuntu 24.04).
-
-**To do:** spin up a new WSL Ubuntu 26.04 distribution with nothing from this config on it (the 2026-11-30 install already has the defects worked around by hand, so it cannot show the fixes working from nothing), clone the repo to `~/.config/nvim`, check out the branch, and walk `openspec/TEST_PLAN.md` § `Hotfix · makefile-wslu-csharprepl`, WC.1-WC.7. The PR waits until every box there is ticked.
-
 **`add-remote-session-profile` — remote validation. Blocked on the remote host, which is being rebuilt as of 2026-09-11; expected back around 2026-09-25.** This is the one live piece of work in the repository, and it is paused rather than abandoned.
 
 The code is complete and pushed: branch `feat/add-remote-session-profile`, commits `f009e6f` (proposal artifacts) and `d35552b` (implementation). It adds `term.is_remote` to `lua/config/terminal.lua` and wires `ttimeoutlen` and lualine's repaint interval to it, closing the code side of GitHub issues #189, #188 and #187. 19 of 31 tasks are done; the remainder is validation plus post-merge close-out.
@@ -168,6 +164,8 @@ Recorded here because they are the places where the plan is greenest relative to
 - **`add-fsharp-indent` `FI.6`** — passed live, and notably *without* the intermittent `.fsx` project-options error appearing. Its absence in one run is not evidence the flake is fixed.
 - **`add-terraform-support` tasks 0.3-0.5, 1.3, 2.3, 3.2-3.5, 4.2** — ticked 2026-09-21 on headless runs against the appimage plus direct CLI invocation: server attach, formatter availability, format-on-save at 499 ms, file ownership, absolute-path resolution, both `indents.scm` queries present, clean degradation with `PATH=/usr/bin:/bin`. No live session yet; none of the `TF.1`-`TF.9` boxes are ticked.
 - **`add-makefile-installer` tasks 9.1-9.4 and 9.6** — ticked 2026-11-25 on runs in throwaway `ubuntu:24.04` containers: fresh `make install lua lazygit` with a no-op re-run, partial-group activation, a failed pin bump leaving the previous version in force, a fake shadowing `tree-sitter`, `doctor`'s activation report, and shim latency. No real host has run the mise route yet. That is task 9.5 and TEST_PLAN `MI.3` and `MI.9`, on machines that still carry `/opt` Neovim, nvm `node` and `~/.local/bin` copies, which a container cannot reproduce.
+- **`add-makefile-installer`, every task and TEST_PLAN box still open on 2026-12-14** — 1.1, 3.4, 3.6, 3.6a, 5.1-5.5, 8.2 and 9.5, and the open MI.1-MI.9 boxes. Ticked by decision, with no live check: the change had merged in PR #209 on 2026-11-30. Unchecked in particular: `make haskell` and `make docker`/`make lisp` were never run, `<leader>aa` after the avante move, lua_ls and fsautocomplete attaching after `make lua`/`make dotnet`, `make test-fresh` end to end, and the migration of OX and this laptop (MI.3, MI.9). Defects are logged as they are found.
+- **`Hotfix · makefile-wslu-csharprepl` WC.1-WC.7** — ticked 2026-12-14 by decision. No fresh Ubuntu 26.04 distribution was spun up, so `make wsl` skipping `wslu`, the pinned dotnet tools installing on SDK 10/11, and Roslyn, netcoredbg and fsautocomplete on `net11.0` projects are unobserved.
 
 ---
 

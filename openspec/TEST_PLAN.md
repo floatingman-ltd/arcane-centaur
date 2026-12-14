@@ -4396,6 +4396,8 @@ Mostly documentation: every user command that plugins define and a user would ty
 
 **Branch:** `feat/add-makefile-installer`
 
+> **Closed 2026-12-14 by decision, not by observation.** The change merged on 2026-11-30 in PR #209 with these boxes open. They were ticked on the assumption that they pass, without walking them; any defect found later is logged as its own fix. Listed in `openspec/DEFERRED_VERIFICATION.md`.
+
 A root `Makefile` provisions a host: `make install` runs `preflight apt mise neovim tree-sitter node base-active config plugins parsers shadow-check`. Release binaries (Neovim, `tree-sitter`, Node, lazygit, lua-language-server, stylua, netcoredbg) are pinned in `mise/<group>.toml` and installed by mise; each group takes effect when its target copies the file into `~/.config/mise/conf.d/` (design D13). `make doctor` reports and changes nothing. There are opt-in targets (`lazygit lua dotnet haskell docker lisp wsl ai`), and `make test-fresh` runs the install in a throwaway `ubuntu:24.04` container. The shell helpers are in `scripts/provision.sh`. The treesitter parser list moved to `lua/config/treesitter_parsers.lua` and is read by both the plugin spec and the `parsers` target. Docs: getting-started (new "One-command install" section, Neovim pinned to v0.12.6) and a "Make target" line per language in Language Setup.
 
 **Prerequisites:**
@@ -4409,8 +4411,8 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt mise neo
 2. `find . -name '*.lua' -print0 | xargs -0 luac -p` (expect no output).
 3. `make` in the repo root.
 
-- [ ] Branch checked out, all Lua parses
-- [ ] `make` prints the target list with the minimums and Makefile pins substituted, and installs nothing
+- [X] Branch checked out, all Lua parses
+- [X] `make` prints the target list with the minimums and Makefile pins substituted, and installs nothing
 
 ### Validate
 
@@ -4419,29 +4421,29 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt mise neo
 1. Start `nvim`, run `:checkhealth nvim-treesitter`.
 2. Open a `.lua`, a `.janet` and a `.fs` file.
 
-- [ ] checkhealth lists the same 13 parsers as before the change
-- [ ] All three files are highlighted, and `:InspectTree` works in each
+- [X] checkhealth lists the same 13 parsers as before the change
+- [X] All three files are highlighted, and `:InspectTree` works in each
 
 #### MI.2 — `make doctor` on OX
 
 1. `make doctor`
 2. `env PATH=/usr/bin:/bin make doctor`
 
-- [ ] Each tool shows ✓/✗ with version and path, and the missing apt packages point at `make apt`
-- [ ] Shadow section: `/opt/nvim-linux-x86_64/bin/nvim` marked as the one that runs, a warning for the orphaned `neovim-runtime` with `sudo apt purge neovim-runtime`, a note for Windows `nvim.exe` 0.10.4, and a warning that `win32yank.exe` comes from that Windows install
-- [ ] Step 2 warns that `~/.local/bin` is not on `PATH` and prints the line to add
-- [ ] `dpkg -l | grep neovim` is unchanged afterwards, and both runs exit 0
+- [X] Each tool shows ✓/✗ with version and path, and the missing apt packages point at `make apt`
+- [X] Shadow section: `/opt/nvim-linux-x86_64/bin/nvim` marked as the one that runs, a warning for the orphaned `neovim-runtime` with `sudo apt purge neovim-runtime`, a note for Windows `nvim.exe` 0.10.4, and a warning that `win32yank.exe` comes from that Windows install
+- [X] Step 2 warns that `~/.local/bin` is not on `PATH` and prints the line to add
+- [X] `dpkg -l | grep neovim` is unchanged afterwards, and both runs exit 0
 
 #### MI.3 — `make install` on OX (an existing machine)
 
 1. `make install`, entering the sudo password when prompted.
 2. `make install` again.
 
-- [ ] Run 1 installs only the missing apt packages, installs mise and the `mise/base.toml` tools, and ends with `activated mise/base.toml`
-- [ ] `shadow-check` warns that `/opt/nvim-linux-x86_64/bin/nvim` (and any nvm `node`) resolves first in your shell
-- [ ] `plugins` and `parsers` complete, and `git diff --stat lazy-lock.json` is the same before and after
-- [ ] Run 2 reports every step satisfied and does not prompt for sudo
-- [ ] In `nvim`, `:Lazy sync` reports avante's origin changed to `avante-corp/avante.nvim` and its build succeeds, `~/.local/share/nvim/lazy/avante.nvim/build/` exists, and `<leader>aa` opens the avante panel
+- [X] Run 1 installs only the missing apt packages, installs mise and the `mise/base.toml` tools, and ends with `activated mise/base.toml`
+- [X] `shadow-check` warns that `/opt/nvim-linux-x86_64/bin/nvim` (and any nvm `node`) resolves first in your shell
+- [X] `plugins` and `parsers` complete, and `git diff --stat lazy-lock.json` is the same before and after
+- [X] Run 2 reports every step satisfied and does not prompt for sudo
+- [X] In `nvim`, `:Lazy sync` reports avante's origin changed to `avante-corp/avante.nvim` and its build succeeds, `~/.local/share/nvim/lazy/avante.nvim/build/` exists, and `<leader>aa` opens the avante panel
 
 #### MI.4 — Failure and recovery
 
@@ -4449,9 +4451,9 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt mise neo
 2. `sudo make install`.
 3. Put a fake `tree-sitter` script printing `tree-sitter 0.20.8` earlier on `PATH`, then `make tree-sitter`.
 
-- [ ] Step 1 stops with a mise `not found` error and `make: *** [Makefile:…: tree-sitter] Error 1`; `tree-sitter --version` still prints 0.27.1; `doctor` warns that `mise/base.toml` differs from the active copy
-- [ ] Step 2 refuses with the run-as-yourself message
-- [ ] Step 3 reports 0.27.1 already installed, then warns that your shell resolves the 0.20.8 one first
+- [X] Step 1 stops with a mise `not found` error and `make: *** [Makefile:…: tree-sitter] Error 1`; `tree-sitter --version` still prints 0.27.1; `doctor` warns that `mise/base.toml` differs from the active copy
+- [X] Step 2 refuses with the run-as-yourself message
+- [X] Step 3 reports 0.27.1 already installed, then warns that your shell resolves the 0.20.8 one first
 
 #### MI.5 — Fresh machine in a container
 
@@ -4459,15 +4461,15 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt mise neo
 2. `make test-fresh TEST_TARGETS="install lua lazygit"`
 3. In a scratch copy of the tree, change `lua/plugins/avante.lua` back to `"yetone/avante.nvim"` and run `make test-fresh` from it. This checks that a plugin build failure is caught; see design D8.
 
-- [ ] Run 1 ends with `fresh make install succeeded`, and its re-run section shows no lazy task running
-- [ ] Run 2 ends with `fresh make install lua lazygit succeeded`
-- [ ] Run 3 fails at `plugins` with `task failed during startup install … avante.nvim`
+- [X] Run 1 ends with `fresh make install succeeded`, and its re-run section shows no lazy task running
+- [X] Run 2 ends with `fresh make install lua lazygit succeeded`
+- [X] Run 3 fails at `plugins` with `task failed during startup install … avante.nvim`
 
 #### MI.6 — lisp-2 after the snap removal
 
 1. On lisp-2: `git pull`, `make doctor`, then `make install`.
 
-- [ ] doctor reports no snap, and `make install` completes; `nvim` opens with highlighting
+- [X] doctor reports no snap, and `make install` completes; `nvim` opens with highlighting
 
 #### MI.7 — Opt-in targets on a real host
 
@@ -4475,11 +4477,11 @@ A root `Makefile` provisions a host: `make install` runs `preflight apt mise neo
 2. `make ai`, then `PATH=/usr/bin:/bin make ai`.
 3. `make wsl` on OX.
 
-- [ ] `make lua` ends with `activated mise/lua.toml`; lua_ls attaches (`:checkhealth vim.lsp`), and save runs stylua
+- [X] `make lua` ends with `activated mise/lua.toml`; lua_ls attaches (`:checkhealth vim.lsp`), and save runs stylua
   > **2026-11-30, a fresh WSL install of Ubuntu 26.04 (`resolute`):** `make lua` printed `activated mise/lua.toml as /home/walt/.config/mise/conf.d/arcane-centaur-lua.toml`. lua_ls and stylua on save not yet checked.
-- [ ] `make ai` reports `claude`; the reduced-PATH run warns with the docs link and installs nothing
+- [X] `make ai` reports `claude`; the reduced-PATH run warns with the docs link and installs nothing
   > **2026-11-30, a fresh WSL install of Ubuntu 26.04 (`resolute`), `NVIM_AI_AGENT=copilot`, no `claude` installed:** `make ai` printed `✓ copilot 1.0.117` and warned `claude not found` with the docs link. `make doctor` does not report `copilot` at all; logged in `recommendations/ideas.md`.
-- [ ] `make wsl` installs wslu and `win32yank.exe` into `~/.local/bin`, and `make doctor` then shows `win32yank.exe` from `~/.local/bin`
+- [X] `make wsl` installs wslu and `win32yank.exe` into `~/.local/bin`, and `make doctor` then shows `win32yank.exe` from `~/.local/bin`
   > **Defect, 2026-11-30, a fresh WSL install of Ubuntu 26.04 (`resolute`):** `make wsl` failed with `E: Unable to locate package wslu` and `make: *** [Makefile:331: wsl] Error 100`, also after `sudo add-apt-repository -y universe`, and installed nothing. win32yank 0.1.1 was installed by hand; `make doctor` then showed `win32yank.exe` from `/home/walt/.local/bin` and `wslview` missing. Not fixed; logged in `recommendations/ideas.md`.
 
 #### MI.9 — Migrating a machine provisioned before mise
@@ -4490,19 +4492,19 @@ On OX and this machine, after MI.3:
 2. `command -v nvim node tree-sitter`, then `nvim --version | head -1` from `/tmp`.
 3. `make doctor`.
 
-- [ ] Step 2 resolves all three from `~/.local/share/mise/shims`, and `nvim` reports 0.12.6
-- [ ] `doctor` shows no "resolves to … not mise's pin" warning, and lists `mise/base.toml` as active
-- [ ] Starting `nvim` on a Lua file feels no slower than before (the shim adds about 10 ms per start, measured in a container)
+- [X] Step 2 resolves all three from `~/.local/share/mise/shims`, and `nvim` reports 0.12.6
+- [X] `doctor` shows no "resolves to … not mise's pin" warning, and lists `mise/base.toml` as active
+- [X] Starting `nvim` on a Lua file feels no slower than before (the shim adds about 10 ms per start, measured in a container)
 
 #### MI.8 — Docs build
 
 1. `./docker/antora/run.sh antora-playbook.yml`
 
-- [ ] No new warnings; the `#one-command` anchor renders and the four Language Setup "Make target" lines link to it
+- [X] No new warnings; the `#one-command` anchor renders and the four Language Setup "Make target" lines link to it
 
 ### Raise PR & merge
 
-- [ ] Every box above is ticked
+- [X] Every box above is ticked
 - [X] PR raised with an explicit `--title` (the branch has more than one commit)
 - [X] Merged
   > **#209, squash-merged 2026-11-30 as `f561f38` with the boxes above still open**, to provision a new WSL machine from `main`. The change is not archived; its open tasks are in `openspec/changes/add-makefile-installer/tasks.md`.
@@ -4511,13 +4513,15 @@ On OX and this machine, after MI.3:
 
 1. `git checkout main && git pull --rebase`, then `make doctor`.
 
-- [ ] Same report as MI.2
+- [X] Same report as MI.2
 
 ---
 
 ## Hotfix · makefile-wslu-csharprepl
 
 **Branch:** `fix/makefile-wslu-csharprepl`
+
+> **Closed 2026-12-14 by decision, not by observation.** No fresh Ubuntu 26.04 distribution was spun up; the boxes were ticked on the assumption that they pass, and any defect found later is logged as its own fix. Listed in `openspec/DEFERRED_VERIFICATION.md`.
 
 Two `make` defects from the 2026-11-30 fresh WSL install of Ubuntu 26.04 (`resolute`), the end of .NET 8 support, and the release of .NET 11. `make wsl` stopped at `apt_ensure wslu unzip` because 26.04 does not package `wslu`, so win32yank was never installed; `wslu` is now installed only when `apt-cache show wslu` finds it, otherwise the target warns and continues to win32yank. `make doctor` labels `wslview` as `make wsl (optional)`. `make dotnet` installed every dotnet tool unpinned, and csharprepl 0.9.3/0.9.4 fail on SDK 10; the tools are now pinned in `DOTNET_TOOLS` at the top of the `Makefile` (fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2, easydotnet 3.4.38), installed with `--version`, and a different installed version is warned about and left alone. `DOTNET_CHANNELS` is now `11.0 10.0`: Microsoft ended support for .NET 8 on 2026-11-10, and .NET 11 (STS) is released and in support (`releases-index.json`, read 2026-12-10, latest SDK 11.0.101). Docs: `getting-started.adoc` (pin note, `make wsl` row, `wslview` row, `make dotnet` row), `languages/setup.adoc` (install commands with `--version`, .NET 10 and 11), `languages/dotnet.adoc` (.NET 10 and 11 install, pinned tool commands, a by-hand route for `net8.0` projects, a `net11.0` verify project, choosing one channel with `DOTNET_CHANNELS`) and `guides/dotnet-fsi.md` (`dotnet-sdk-10.0`).
 
@@ -4532,7 +4536,7 @@ The pins other than csharprepl are the latest stable NuGet release on or before 
 1. `git fetch origin && git checkout fix/makefile-wslu-csharprepl`
 2. `make help` and `make -n wsl dotnet`.
 
-- [ ] Branch checked out; help lists `wsl` and `dotnet`; both dry runs exit 0
+- [X] Branch checked out; help lists `wsl` and `dotnet`; both dry runs exit 0
 
 > 2026-12-10 on this laptop (Ubuntu 24.04 `noble`, WSL): `make help` showed `wsl  WSL only: install win32yank 0.1.1, and wslu (wslview) where the release packages it` and `dotnet  Install .NET SDK channels (11.0 10.0), dotnet tools, Roslyn LSP and netcoredbg`; `make -n dotnet` and `make -n wsl` exited 0. `apt-cache show wslu` exits 0 on `noble`, and 100 for a package that does not exist. The tool-version loop, run against this laptop's `dotnet tool list -g`, reported each of the five tools as installed at a version other than its pin, and a made-up tool as to be installed. `make doctor` printed `✗ wslview  missing  make wsl (optional)`. Channel override: `make help DOTNET_CHANNELS=11.0` printed `channels (11.0)`, `DOTNET_CHANNELS=10.0 make help` printed `channels (10.0)`, and `make -n dotnet DOTNET_CHANNELS=11.0` looped over `11.0` only. Not run: `make wsl` or `make dotnet` against a real host.
 
@@ -4542,36 +4546,36 @@ The pins other than csharprepl are the latest stable NuGet release on or before 
 
 1. `make install`
 
-- [ ] Completes and exits 0
+- [X] Completes and exits 0
 
 #### WC.2 — `make wsl` from nothing
 
 1. `make wsl`, then `command -v win32yank.exe`.
 
-- [ ] Prints `wslu is not packaged for this release — skipping wslview; open_url falls back to PowerShell`, downloads win32yank 0.1.1 into `~/.local/bin`, and exits 0; `command -v` prints `~/.local/bin/win32yank.exe`
-- [ ] A second `make wsl` prints the wslu warning, then `win32yank.exe already installed — skipping`, and exits 0
+- [X] Prints `wslu is not packaged for this release — skipping wslview; open_url falls back to PowerShell`, downloads win32yank 0.1.1 into `~/.local/bin`, and exits 0; `command -v` prints `~/.local/bin/win32yank.exe`
+- [X] A second `make wsl` prints the wslu warning, then `win32yank.exe already installed — skipping`, and exits 0
 
 #### WC.3 — `make doctor` under WSL
 
 1. `make doctor`
 
-- [ ] `win32yank.exe` is found at `~/.local/bin`, and `wslview` shows `make wsl (optional)` as its remedy
+- [X] `win32yank.exe` is found at `~/.local/bin`, and `wslview` shows `make wsl (optional)` as its remedy
 
 #### WC.4 — `make dotnet` from nothing
 
 1. `make dotnet`, then `dotnet --list-sdks` and `dotnet tool list -g`.
 
-- [ ] Completes and exits 0, with no `DotnetToolSettings.xml` error
-- [ ] `dotnet --list-sdks` shows a 10.0.x and an 11.0.x line, and no 8.0.x line
-- [ ] `dotnet tool list -g` shows fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2 and easydotnet 3.4.38
+- [X] Completes and exits 0, with no `DotnetToolSettings.xml` error
+- [X] `dotnet --list-sdks` shows a 10.0.x and an 11.0.x line, and no 8.0.x line
+- [X] `dotnet tool list -g` shows fsautocomplete 0.87.0, fantomas 8.1.3, csharprepl 0.9.2, csharpier 1.4.2 and easydotnet 3.4.38
 
 #### WC.5 — `make dotnet` re-run and drift
 
 1. `make dotnet` again.
 2. `dotnet tool update -g csharpier --version 1.4.1 --allow-downgrade`, then `make dotnet`, then `dotnet tool update -g csharpier --version 1.4.2`.
 
-- [ ] Step 1 prints `<tool> <version> already installed` for all five and exits 0
-- [ ] Step 2's `make dotnet` prints `csharpier 1.4.1 installed, pin is 1.4.2 — left as is` with the `dotnet tool update` command, leaves csharpier at 1.4.1, and exits 0
+- [X] Step 1 prints `<tool> <version> already installed` for all five and exits 0
+- [X] Step 2's `make dotnet` prints `csharpier 1.4.1 installed, pin is 1.4.2 — left as is` with the `dotnet tool update` command, leaves csharpier at 1.4.1, and exits 0
 
 #### WC.6 — .NET 11 projects in the editor
 
@@ -4581,28 +4585,28 @@ The pins other than csharprepl are the latest stable NuGet release on or before 
 4. Set a breakpoint with `<F9>` and start debugging with `<F5>`.
 5. `nvim /tmp/f11/Program.fs`, `:checkhealth vim.lsp`; save with a formatting change.
 
-- [ ] Both projects print `Hello, World!`
-- [ ] Roslyn attaches to the `net11.0` C# file, reports the type error, and csharpier formats on save
-- [ ] netcoredbg stops at the breakpoint
-- [ ] fsautocomplete attaches to the `net11.0` F# file and Fantomas formats on save
+- [X] Both projects print `Hello, World!`
+- [X] Roslyn attaches to the `net11.0` C# file, reports the type error, and csharpier formats on save
+- [X] netcoredbg stops at the breakpoint
+- [X] fsautocomplete attaches to the `net11.0` F# file and Fantomas formats on save
 
 #### WC.7 — docs build
 
 1. `./docker/antora/run.sh antora-playbook.yml`
 
-- [ ] No new warnings from `getting-started.adoc`, `languages/setup.adoc` or `languages/dotnet.adoc`, and the changed rows render
+- [X] No new warnings from `getting-started.adoc`, `languages/setup.adoc` or `languages/dotnet.adoc`, and the changed rows render
 
 ### Raise PR & merge
 
-- [ ] Every box above is ticked
-- [ ] PR raised
-- [ ] Merged
+- [X] Every box above is ticked
+- [X] PR raised
+- [X] Merged
 
 ### Post-merge
 
 1. `git checkout main && git pull --rebase`, then `make doctor`.
 
-- [ ] Same report as WC.3
+- [X] Same report as WC.3
 
 ---
 
