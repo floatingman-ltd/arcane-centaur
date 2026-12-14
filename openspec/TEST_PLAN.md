@@ -4742,3 +4742,171 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 
 - [X] Same YAML lines as in Prepare
 - [X] Both YAML pages and the YAML section of Language Setup render correctly on the published site, with headings, tables and code blocks intact and the nav entries under Languages → YAML
+
+## Change · add-pin-update
+
+**Branch:** `feat/add-pin-update`
+
+Two new targets. `make outdated` reports every pin in `mise/*.toml` against `mise latest` (newest release in the pin's version line, and newest overall) and every plugin in `lazy-lock.json` with a pending update, changing nothing. `make update` rewrites the version on each in-line pin line in the repo's `mise/<group>.toml` (never the `conf.d` copies), lists crossing bumps with `make update TOOL=<name>`, lists the docs lines that state each old version, names the install target per changed group, and updates plugins with a headless `Lazy! update`. A version line is the major version, or `0.minor` for `0.x`. `ONLY=mise|plugins` limits the run. Code: `Makefile`, `scripts/provision.sh` (`pin_line`, `pin_set`, `docs_lines`, `pins_check`, `mise_pins_all`, `lock_commits`), new `scripts/lazy-outdated.lua`. Docs: `getting-started.adoc` (`#updating-pins`, and the pin note).
+
+**Prerequisites:**
+- `make install` done on this machine; network access to the mise registry and the plugins' remotes.
+- At least one `mise/<group>.toml` not active here (`ls ~/.config/mise/conf.d/`).
+- `mise/` and `lazy-lock.json` unmodified (`git status --short mise/ lazy-lock.json` prints nothing). Every step that bumps a pin is undone with `git checkout mise/`.
+
+### Prepare
+
+1. `git fetch origin && git checkout feat/add-pin-update`
+2. Define a throwaway plugin directory, so plugin updates never touch this machine's plugins:
+   `export T=/tmp/pinupd; sb() { XDG_DATA_HOME=$T/data XDG_STATE_HOME=$T/state XDG_CACHE_HOME=$T/cache MISE_DATA_DIR=$HOME/.local/share/mise "$@"; }`
+3. `rm -rf $T && mkdir -p $T && sb make plugins`, then record the plugin HEADs:
+   `for d in $T/data/nvim/lazy/*/; do echo "$(basename $d) $(git -C $d rev-parse --short HEAD)"; done > $T/heads.before`
+4. `make help`
+
+- [X] Branch checked out; the throwaway directory is populated and `sb make plugins` exits 0; `make help` lists `outdated` and `update`
+
+> 2026-12-14: `sb make plugins` exit 0, 48 plugin directories (`lazy-lock.json` has 49 entries, one disabled by `cond`); `make help` lists `outdated` and `update`.
+
+### Validate
+
+#### PU.1 — A mise pin is behind; a group not installed here
+
+1. `make outdated`
+
+- [X] Each pin shows pinned, in-line and newest versions, with neovim's row showing 0.12.6, the newest 0.12.x and the newest overall
+- [X] Pins from groups with no copy in `~/.config/mise/conf.d/` are listed too
+- [X] Exits 0
+
+> 2026-12-14, run from the shell on this laptop. neovim 0.12.6 / 0.12.7 / 0.13.0, tree-sitter 0.27.1 / 0.27.2 / 0.27.2, node 24.22.3 / 24.24.0 / 26.15.0, lazygit 0.65.1 / 0.65.1 / 0.68.0, lua-language-server 3.18.2 / 3.19.4 / 3.19.4, stylua 2.6.0 / 2.7.0 / 2.7.0; netcoredbg, yamlfmt and yaml-language-server current. `lazygit` and `lua` have no copy in conf.d here and were reported. Exit 0.
+
+#### PU.2 — A plugin has a pending update
+
+1. `sb make outdated` (the throwaway directory is at the lockfile commits, so any plugin with newer upstream commits shows)
+
+- [X] Each plugin with newer commits is shown with its locked and newest short commit, or the report says every plugin is at its newest commit
+
+> `nvim-lspconfig 6b6f65d be6090f`, then `apply with: make update ONLY=plugins`.
+
+#### PU.3 — Nothing changes
+
+1. `md5sum ~/.config/mise/conf.d/* > /tmp/confd.md5; git status --short > /tmp/gs.before`; record this machine's plugin HEADs and `git status --porcelain` per plugin as in Prepare 3.
+2. `make outdated`
+3. Compare all three.
+
+- [X] `git status` unchanged, conf.d checksums unchanged, every plugin's checked-out commit and working tree unchanged
+
+> conf.d `md5sum -c` clean, `git status --short` identical, and all of this machine's plugin HEADs and per-plugin `git status --porcelain` counts identical.
+
+#### PU.4 — A bump changes one line; it takes effect only through its target
+
+1. `make update ONLY=mise`
+2. `git diff mise/`, `grep neovim ~/.config/mise/conf.d/arcane-centaur-base.toml`, `nvim --version | head -1`
+3. `git checkout mise/`
+
+- [X] `git diff` shows one changed line per bump, comments and other pins unchanged
+- [X] The conf.d copy and `nvim --version` still show the old neovim
+- [X] The report names `make install` for `mise/base.toml` and `make <group>` for every other changed group
+
+> Five lines changed across `mise/base.toml` (3) and `mise/lua.toml` (2), nothing else. conf.d still `neovim = "0.12.6"`, `nvim --version` `NVIM v0.12.6`. Named `mise/base.toml: make install` and `mise/lua.toml: make lua`.
+
+#### PU.5 — In-line and crossing bumps
+
+Same run as PU.4.
+
+- [X] neovim is set to the newest 0.12.x, and its bump to 0.13 or later is listed with `make update TOOL=neovim`
+- [X] node is set to the newest 24.x (a minor release of a 1.x-or-later tool stays in line), and its bump to a later major is listed with `make update TOOL=node`
+
+> neovim → 0.12.7, held `neovim 0.12.7 -> 0.13.0: make update TOOL=neovim`; node → 24.24.0, held `node 24.24.0 -> 26.15.0: make update TOOL=node`; lazygit held `0.65.1 -> 0.68.0`.
+
+#### PU.6 — A crossing bump named explicitly
+
+1. `make update TOOL=neovim; git diff mise/; git checkout mise/`
+2. `make update TOOL=bogus`
+
+- [X] Step 1 changes only the neovim line, to the newest release overall, and does not update plugins
+- [X] Step 2 fails and lists every pin name
+
+> Step 1: only `-neovim = "0.12.6"` / `+neovim = "0.13.0"`, `lazy-lock.json` untouched. Step 2: `no pin named 'bogus' — pins: neovim tree-sitter node github:Samsung/netcoredbg lazygit lua-language-server stylua yamlfmt npm:yaml-language-server`, make exit 2.
+
+#### PU.7 — A version that is not major.minor.patch
+
+1. Edit `mise/dotnet.toml` to pin netcoredbg at `3.1.3-1062`.
+2. `make outdated`, then `make update ONLY=mise`, then `git diff mise/dotnet.toml`, then `git checkout mise/`
+
+- [X] `make outdated` shows netcoredbg behind with `make update TOOL=github:Samsung/netcoredbg`
+- [X] `make update` lists it as held back and leaves `3.1.3-1062` in the file
+
+> `behind, not major.minor.patch (make update TOOL=github:Samsung/netcoredbg)`; update listed `github:Samsung/netcoredbg 3.1.3-1062 -> 3.2.0-1092: make update TOOL=github:Samsung/netcoredbg` and the file still read `3.1.3-1062`.
+
+#### PU.8 — A bumped version is stated in the docs
+
+1. `find docs -type f -exec md5sum {} + > /tmp/docs.md5`, then `make update ONLY=mise`, then `md5sum -c --quiet /tmp/docs.md5`, then `git checkout mise/`
+
+- [X] For the neovim bump the report lists each `getting-started.adoc` line containing `0.12.6` as `file:line`
+- [X] `md5sum -c` reports no changed file under `docs/`
+
+> Listed `getting-started.adoc:206`, `:232` (the manual-install URLs) and `:808` (the example 401 message). `md5sum -c` clean.
+>
+> Defect found and fixed: the first walk also listed lines 154-155 of the new `#updating-pins` section, whose example quoted the pins themselves (Node.js 24.22.3, Neovim 0.12.6) and would have gone stale on every bump. Reworded to `any Node.js 24.x.y` / `any Neovim 0.12.x`. The step originally checked `git status docs/`, which cannot tell this branch's own uncommitted docs edit from one made by `make update`; it now compares checksums.
+
+#### PU.9 — Mise pins only
+
+Same run as PU.4.
+
+- [X] `lazy-lock.json` is unchanged
+
+> `git status --short lazy-lock.json` empty after `ONLY=mise`.
+
+#### PU.10 — Plugins are updated, then reverted
+
+1. `sb make update ONLY=plugins`
+2. `git diff lazy-lock.json`; record HEADs as in Prepare 3 into `$T/heads.after` and diff against `$T/heads.before`
+3. `git checkout lazy-lock.json && sb make plugins`; record HEADs again and diff against `$T/heads.before`
+
+- [X] Step 1 prints the `--stat`, each plugin that changed commit, and `git checkout lazy-lock.json && make plugins`; each named plugin's new commit is in `lazy-lock.json` and is its HEAD
+- [X] After step 3 every plugin is back at its `heads.before` commit
+
+> Printed `lazy-lock.json | 2 +-`, `nvim-lspconfig 6b6f65d -> be6090f` and the revert command; the lockfile and the plugin's HEAD both moved to be6090fa, no other HEAD moved. After step 3 all 48 HEADs matched `heads.before`.
+
+#### PU.11 — A build step fails
+
+1. `git -C $T/data/nvim/lazy/bracey.vim reset -q --hard HEAD~1`, and make an `npm` that fails: `mkdir -p $T/fakebin && printf '#!/bin/sh\nexit 1\n' > $T/fakebin/npm && chmod +x $T/fakebin/npm`
+2. `sb make update ONLY=plugins PATH="$T/fakebin:$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"`
+3. `git checkout lazy-lock.json && sb make plugins`
+
+- [X] Step 2 exits non-zero, prints the lazy log, and names bracey.vim; if `lazy-lock.json` changed it prints the revert command
+- [X] Step 3 restores every plugin to `heads.before`
+
+> make exit 2; the log showed `process failed: /usr/bin/zsh -c npm install --prefix server --no-package-lock`, then `! lazy-lock.json was rewritten before the failure; to go back: ...` (nvim-lspconfig had already moved) and `✗ plugin update failed: task failed (see :Lazy for the log): bracey.vim`. Step 3 restored all 48 HEADs.
+>
+> Defect found and fixed during implementation: the failure path first said nothing about `lazy-lock.json` already being rewritten; it now warns with the revert command when the lockfile differs from the copy taken before the update.
+
+#### PU.12 — Argument errors
+
+1. `make update ONLY=both`; `make update ONLY=plugins TOOL=node`
+
+- [X] Each fails with a message naming the problem and changes nothing
+
+> `ONLY must be mise or plugins, not 'both'` and `TOOL= names a mise pin; it cannot be combined with ONLY=plugins`, each make exit 2; `mise/` and `lazy-lock.json` unchanged.
+
+#### PU.13 — Docs
+
+1. `./docker/antora/run.sh antora-playbook.yml`; open `build/site/arcane-centaur/getting-started.html#updating-pins`.
+
+- [X] No new warnings from `getting-started.adoc`; the section gives the order `make outdated`, `make update`, review the diff and the listed docs lines, run the install target, commit; it covers `TOOL=` and why, `ONLY=`, and the plugin revert; the link from the pin note resolves
+
+> Build exit 0 with the same five `skipping reference to missing attribute` warnings as `main` (`code-intelligence.adoc`, `navigation.adoc`, `dotnet.adoc`), none from `getting-started.adoc`. The built HTML has `id="updating-pins"`, the pin note's link to it, and the five-step ordered list; text checked from the HTML, not viewed in a browser. The published site is checked in Post-merge.
+
+### Raise PR & merge
+
+- [ ] Every box above is ticked
+- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
+- [ ] Merged
+
+### Post-merge
+
+1. `git checkout main && git pull --rebase`, then `make outdated`.
+2. Once the docs workflow has deployed, open `getting-started.html#updating-pins` on the published site.
+
+- [ ] Same report as PU.1
+- [ ] The section renders on the published site
