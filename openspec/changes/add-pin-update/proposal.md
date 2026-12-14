@@ -5,7 +5,7 @@
 ## What Changes
 
 - **`make outdated`**: reports every pin in `mise/*.toml` against the newest release in its own line and the newest release overall, and every plugin in `lazy-lock.json` with a pending update. It changes nothing, like `make doctor`.
-- **`make update`**: rewrites the repo pin files, never the `conf.d` copies, and leaves the diff for review. By default it applies only bumps that stay within a pin's major.minor line. A bump that crosses a line, such as neovim 0.12 → 0.13 or node 24 → 26, is listed with the command that applies it, and is applied only when named explicitly with `TOOL=`.
+- **`make update`**: rewrites the repo pin files, never the `conf.d` copies, and leaves the diff for review. By default it applies only bumps that stay within a pin's version line: its major version, or `0.minor` for a `0.x` version. A bump that crosses a line, such as neovim 0.12 → 0.13 or node 24 → 26, is listed with the command that applies it, and is applied only when named explicitly with `TOOL=`.
 - **`make update` for plugins**: runs a headless lazy update, so `lazy-lock.json` and the installed plugins move together, and reports the lockfile diff.
 - **Docs pins**: after a bump, `make update` lists every docs line that still states the old version, so the same commit can correct them.
 - Installing a bumped pin still goes through the normal targets (`make install`, `make <group>`), so a pin takes effect only when its target succeeds.

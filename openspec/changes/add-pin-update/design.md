@@ -35,7 +35,7 @@ Nothing reports when a pin is behind. Each fact below was measured on 2026-12-14
 
 ### D2 - Versions come from `mise latest`, read against the repo files
 
-For each `tool = "version"` line in each `mise/<group>.toml`, the targets run `mise latest <tool>@<line>` for the newest release in the pin's line and `mise latest <tool>` for the newest overall. The pin's line is its `major.minor`; for a `0.x` version, `0.minor` is the line, because in 0.x releases a minor bump is where breaking changes go. neovim 0.12 → 0.13 is the case this protects against: plugins that call private Neovim APIs have broken this config on version changes before.
+For each `tool = "version"` line in each `mise/<group>.toml`, the targets run `mise latest <tool>@<line>` for the newest release in the pin's line and `mise latest <tool>` for the newest overall. The pin's line is its major version, as in semver's caret range; for a `0.x` version, `0.minor` is the line, because in 0.x releases a minor bump is where breaking changes go. node 24.22.3 is therefore in line `24` (newest 24.24.0), and stylua 2.6 → 2.7 stays in line. A first draft used `major.minor` for every version; measured, that hid node 24.24.0 from the report altogether and held back every minor release of a 1.x-or-later tool, so it was dropped on 2026-12-14. neovim 0.12 → 0.13 is the case this protects against: plugins that call private Neovim APIs have broken this config on version changes before.
 
 *Alternative considered:* `mise outdated --bump --json`. Rejected because it reads the `conf.d` copies (so it reports the machine, not the repo), and a group never installed on the machine is missing from its output.
 
@@ -73,7 +73,7 @@ For each pin it bumps, `make update` searches `docs/modules/ROOT/pages/` for the
 
 ## Risks / Trade-offs
 
-- [`mise latest` for `github:` tools calls the GitHub API, which rate-limits unauthenticated calls and fails with HTTP 401 on a stale token] → the error is shown against that tool and the other tools are still reported; getting-started already documents the 401 cause.
+- [`mise latest` for `github:` tools reads the `mise-versions.jdx.dev` proxy, with no token. Only when the proxy fails does mise fall back to the GitHub API, and there a stale token fails with HTTP 401 (measured 2026-12-14)] → the error is shown against that tool and the other tools are still reported; getting-started already documents the 401 cause.
 - [A newer release in the registry may lack an asset for this platform] → `update` changes only the repo file; the group target fails on install, and D13 leaves the previous copy active.
 - [`Lazy! update` moves installed plugins before review] → the revert command is printed, and the lockfile diff is the review point.
 - [A version string in a docs line matches by coincidence] → D6 lists lines and does not edit them.

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: make outdated reports pins that are behind without changing anything
-`make outdated` SHALL report every pin in `mise/*.toml` that is behind, and every plugin in `lazy-lock.json` with a pending update, and SHALL change no file and install nothing. For each mise pin it SHALL show the pinned version, the newest release in the pin's line, and the newest release overall. The line is the pin's `major.minor`, which for a `0.x` version is `0.minor`. Versions SHALL be read against the repository's pin files, not the copies in `~/.config/mise/conf.d/`, so a group never installed on the machine is still reported. It SHALL exit 0 whatever it finds.
+`make outdated` SHALL report every pin in `mise/*.toml` that is behind, and every plugin in `lazy-lock.json` with a pending update, and SHALL change no file and install nothing. For each mise pin it SHALL show the pinned version, the newest release in the pin's line, and the newest release overall. The line is the pin's major version, or `0.minor` for a `0.x` version. Versions SHALL be read against the repository's pin files, not the copies in `~/.config/mise/conf.d/`, so a group never installed on the machine is still reported. It SHALL exit 0 whatever it finds.
 
 #### Scenario: A mise pin is behind
 - **WHEN** `mise/base.toml` pins `neovim = "0.12.6"` and the newest releases are 0.12.7 in the 0.12 line and 0.13.0 overall
@@ -17,7 +17,7 @@
 
 #### Scenario: Nothing changes
 - **WHEN** `make outdated` has run
-- **THEN** `git status` shows no change, and no file in `~/.config/mise/conf.d/` or in the lazy plugin directory has changed
+- **THEN** `git status` shows no change, no file in `~/.config/mise/conf.d/` has changed, and every plugin's checked-out commit and working tree are unchanged
 
 ### Requirement: make update bumps the repository pin files, not the active copies
 `make update` SHALL write bumped versions only to `mise/<group>.toml` in the repository, changing only the version on each bumped pin's line, and SHALL NOT write to `~/.config/mise/conf.d/`. It SHALL NOT install the bumped versions. Afterwards it SHALL name, for each changed group, the target that installs it: `make install` for `base` and `make <group>` for every other group.
@@ -39,6 +39,11 @@
 - **WHEN** neovim is pinned at 0.12.6, the newest 0.12 release is 0.12.7, and the newest release overall is 0.13.0
 - **THEN** `make update` sets the pin to 0.12.7
 - **AND** lists the bump to 0.13.0 with `make update TOOL=neovim`
+
+#### Scenario: A minor release of a 1.x-or-later tool stays in line
+- **WHEN** node is pinned at 24.22.3, the newest 24 release is 24.24.0, and the newest release overall is 26.15.0
+- **THEN** `make update` sets the pin to 24.24.0
+- **AND** lists the bump to 26.15.0 with `make update TOOL=node`
 
 #### Scenario: A crossing bump named explicitly
 - **WHEN** `make update TOOL=neovim` runs
