@@ -4633,13 +4633,13 @@ YAML gets the `yaml` treesitter parser for highlighting, with indenting left to 
 ### Raise PR & merge
 
 - [X] Every box above is ticked
-- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
-- [ ] Merged
+- [X] PR raised with an explicit `--title` (the branch has more than one commit)
+- [X] Merged
 
 ### Post-merge
 
 1. `git checkout main && git pull --rebase`, then `make doctor`.
 2. Once the docs workflow has deployed, open `languages/yaml.html`, `languages/yaml-cheatsheet.html` and the YAML section of `languages/setup.html` on the published site.
 
-- [ ] Same YAML lines as in Prepare
+- [X] Same YAML lines as in Prepare
 - [ ] Both YAML pages and the YAML section of Language Setup render correctly on the published site, with headings, tables and code blocks intact and the nav entries under Languages → YAML
