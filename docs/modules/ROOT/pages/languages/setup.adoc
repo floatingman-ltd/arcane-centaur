@@ -19,6 +19,7 @@ Base tools that *every* language needs — Neovim, git, curl, a C compiler, the 
 | xref:#lisp[Lisp family] | Common Lisp, Clojure, Scheme, Fennel
 | xref:#janet[Janet] | janet, janet-lsp
 | xref:#markdown[Markdown] | marksman
+| xref:#yaml[YAML] | yaml-language-server, yamlfmt
 | xref:#parsers[Treesitter parsers] | The C-compiler requirement
 |===
 
@@ -101,6 +102,13 @@ it is not a gap you need to fill.
 |—
 |—
 |`markdown`
+
+|xref:#yaml[YAML]
+|`yaml-language-server`
+|—
+|`yamlfmt`
+|—
+|`yaml`
 |===
 
 [NOTE]
@@ -279,6 +287,22 @@ Guide: xref:editor/code-intelligence.adoc[Code Intelligence]
 
 `marksman` supplies no folding ranges and no formatting. Markdown folds come from treesitter with an indent fallback, and no LSP-backed markdown formatter is configured — installing the server deliberately changes neither.
 
+[[yaml]]
+== YAML
+
+Guide: xref:languages/yaml.adoc#prerequisites[YAML Prerequisites]
+
+*Make target:* `make yaml` installs both tools below through mise, at the versions pinned in `mise/yaml.toml` (yaml-language-server 2.0.0, yamlfmt 0.21.0). `yaml-language-server` comes from npm through mise's `npm:` backend and runs on the Node pinned in `mise/base.toml`, so run `make install` first; `make yaml` stops with a message if that Node is not active. See xref:getting-started.adoc#one-command[One-command install].
+
+[cols="1,1,2",options="header"]
+|===
+|Dependency |Purpose |Install
+|*yaml-language-server* |LSP: diagnostics, schema validation, completion, hover |`make yaml`
+|*yamlfmt* |Formatter |`make yaml`, or a https://github.com/google/yamlfmt/releases[GitHub release] binary
+|===
+
+`yamlfmt` runs with three options that keep its output to layout changes only; see xref:languages/yaml.adoc#formatting[YAML Formatting] for what each prevents.
+
 [[parsers]]
 == Treesitter parsers
 
@@ -294,7 +318,7 @@ verify.
 
 The config installs these parsers automatically on first launch: `commonlisp`, `clojure`,
 `scheme`, `fennel`, `janet_simple`, `lua`, `fsharp`, `c_sharp`, `haskell`, `vim`, `http`,
-`markdown`, and `markdown_inline`. Check the result with:
+`markdown`, `markdown_inline`, and `yaml`. Check the result with:
 
 [source,vim]
 ----

@@ -4512,3 +4512,134 @@ On OX and this machine, after MI.3:
 1. `git checkout main && git pull --rebase`, then `make doctor`.
 
 - [ ] Same report as MI.2
+
+## Change · add-yaml-support
+
+**Branch:** `feat/add-yaml-support`
+
+YAML gets the `yaml` treesitter parser for highlighting, with indenting left to the runtime `GetYAMLIndent(v:lnum)` (design D6), `yamlls` (`yaml-language-server`) with its own formatter switched off, and `yamlfmt` on save through conform. `yamlfmt` runs with three `-formatter` options (`retain_line_breaks_single`, `drop_merge_tag`, `scan_folded_as_literal`) and `cwd` set to the buffer's directory, so a project `.yamlfmt` applies. Both tools are pinned in `mise/yaml.toml` and installed by `make yaml`. Docs: `languages/yaml.adoc`, `languages/yaml-cheatsheet.adoc`, nav entries, a YAML row and section in Language Setup, a `make yaml` row in Getting Started, a `yamlls` row in Code Intelligence.
+
+**Prerequisites:**
+- mise installed and its shims on `PATH`; `make install` run, so the Node pin from `mise/base.toml` is active.
+- Network access, for the SchemaStore catalogue in YA.4.
+- A scratch directory with a fixture set. The headless pass used `/tmp/yamlprobe`; recreate it with the files named in each step.
+
+> Headless first pass 2026-12-10, on this WSL machine with Neovim 0.12.6 from the mise shim. Every Validate step below had a scripted equivalent that passed; the evidence is in `openspec/changes/add-yaml-support/tasks.md` groups 1 to 5. None of the boxes are ticked, because the scripted pass is not a substitute for walking them in a live session.
+
+### Prepare
+
+1. `git fetch origin && git checkout feat/add-yaml-support`
+2. `find . -name '*.lua' -print0 | xargs -0 luac -p` (expect no output).
+3. `make yaml`, then `make doctor`.
+4. Start `nvim` once and wait for the parser installs to finish, or run `make parsers`.
+
+- [X] Branch checked out, all Lua parses
+- [X] `make yaml` ends with both tools verified through `~/.local/share/mise/shims`, and `make doctor` lists `yaml-language-server 2.0.0`, `yamlfmt 0.21.0` and `mise/yaml.toml  active`
+- [X] `:checkhealth nvim-treesitter` lists `yaml` as installed
+
+### Validate
+
+#### YA.1 — Treesitter
+
+1. Open a `.yaml` file with nested mappings and a sequence.
+2. `:lua =vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil` and `:set indentexpr?`
+3. On a line `items:` press `o`, type `- a`, press Enter. On a bare `key:` (no value yet) press `o`. On `defaults: &defaults` press `o`.
+4. Repeat step 3 with `:set indentexpr=v:lua.require'nvim-treesitter'.indentexpr()` for comparison, then reopen the file.
+5. `:TSUninstall yaml`, quit, and open the file again. Then `:TSInstall yaml`, wait for it to finish, quit, and open the file again.
+
+- [X] Keys, values, strings and comments are highlighted in distinct colours
+- [X] Step 2 prints `true`, and `indentexpr=GetYAMLIndent(v:lnum)`
+- [X] Step 3: `- a` and the line after it start at column 2; the line after `key:` starts at 2; the line after `defaults: &defaults` starts at 0, the accepted gap (design D6)
+- [X] Step 4: treesitter gives 0 after `key:` and 2 after `defaults: &defaults`, the reverse of step 3
+- [X] Step 5: with the parser uninstalled the file opens with no error and regex highlighting; after reinstalling, step 2 prints `true` again
+
+> **Defect found 2026-12-11, live pass on a second machine:** opening a YAML file on the first launch after checkout failed with `Error in BufReadPost Autocommands for "*"` and `Parser could not be created ... language "yaml"`. nvim-treesitter installs parsers in the background, and the `FileType` hook in `lua/plugins/treesitter.lua` called `vim.treesitter.start()` before the `yaml` parser existed. `make parsers` cleared it. This affects every filetype in `HIGHLIGHT_FILETYPES`, not only YAML. **Fix:** the hook resolves the buffer's language and returns early unless `vim.treesitter.language.add(lang)` succeeds, which returns `nil` without throwing when the parser is missing (checked on 0.12.6). Step 5 covers it.
+
+> **Test plan defect found 2026-12-11, same pass:** step 4 said `:set indentexpr=GetYAMLIndent()`. The runtime function takes the line number (`indent/yaml.vim` sets `GetYAMLIndent(v:lnum)`), so the argument-less form fails on every line and indents to column 0, which reads as broken indenting. Measured: `o`, `- a`, Enter on `items:` gave `- a` at column 0 with `GetYAMLIndent()` and `  - a` with `GetYAMLIndent(v:lnum)`. Step 4 and the checkbox now name `GetYAMLIndent(v:lnum)`.
+
+> **Defect found 2026-12-11, step 3 (design D6):** treesitter indenting is worse than `GetYAMLIndent(v:lnum)` after a bare mapping key. `o` on `key:` (no value yet) puts the cursor at column 0 under treesitter and at 2 under `GetYAMLIndent(v:lnum)`, confirmed live on the second machine and measured headless. `o`, `- a`, Enter after `items:` gives 2 / 2 under both. Cause: nvim-treesitter's `queries/yaml/indents.scm` begins an indent only for `(block_mapping_pair value: (block_node))`, and a key with no value yet has no `value`. A scratch `;; extends` query adding `((block_mapping_pair !value) @indent.begin (#set! indent.immediate 1))` fixed `key:` but dropped `o` after `items:` and after `defaults: &defaults` to column 0, so it was not adopted. **Remedy, chosen 2026-12-11:** YAML keeps the runtime `GetYAMLIndent(v:lnum)` through `KEEP_RUNTIME_INDENT` in `lua/plugins/treesitter.lua`, with the `treesitter-editing` spec and design D6 updated. Measured headless afterwards: `GetYAMLIndent(v:lnum)` gives 0 on `o` after `defaults: &defaults`, where treesitter gave 2. That gap is accepted and recorded in D6, the spec and the YAML guide. Steps 2 to 4 were rewritten for the new default.
+
+#### YA.2 — Language server attaches
+
+1. Open a `.yaml` file inside a git repository. `:lua =vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({bufnr=0}))`
+2. Press `K` on a key, `<leader>ca`, and `gd` on an alias `*name` that has an anchor `&name` in the same file.
+3. Break the file: indent one key of a mapping one space more than its siblings.
+
+- [X] Step 1 lists `yamlls`
+- [X] `gd` jumps from the alias to its anchor; `K` and `<leader>ca` respond without error
+- [X] Step 3 produces a diagnostic on that line, visible with `<leader>e` and `]d`
+
+#### YA.3 — One server per buffer for `yaml.ansible`
+
+1. In a file named `site.yml`, add as the last line `# vim: set filetype=yaml.ansible :` and reopen it (`:e!`).
+2. `:set filetype?` and list the clients as in YA.2 step 1.
+
+- [X] `filetype=yaml.ansible`, and no `yamlls` client is attached
+
+#### YA.4 — Schemas
+
+1. Create `.github/workflows/ci.yml` in a scratch git repository, with a job containing a misspelled key `stepz:`. Open it.
+2. Create `modeline.yaml` whose first line is `# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json`, followed by `on: push` and `bogus_key: 1`. Open it.
+3. Press `K` on `runs-on` in the workflow file.
+
+- [X] Step 1 reports `Property stepz is not allowed.` with no modeline
+- [X] Step 2 reports `Property bogus_key is not allowed.`
+- [X] Step 3 shows the schema's description of `runs-on`
+
+#### YA.5 — Format on save
+
+1. Save a copy of a YAML file containing: two documents separated by `---`, a comment, a `|` block, a `>` block, an anchor with a `<<: *anchor` merge key, single and double quoted strings, and one blank line between top-level keys. Indent it untidily (mixed 2 and 4 spaces, extra spaces after colons).
+2. Open it and `:w`. Compare with `git diff --no-index` against the original.
+3. Compare the parsed data: `python3 -c 'import yaml,sys; print(list(yaml.safe_load_all(open(sys.argv[1]))))' <file>` on both.
+4. Make another edit and press `<leader>f` instead of saving.
+
+- [X] The diff contains indentation and spacing changes only. The comment, the single blank lines and the `>` block's line breaks are all kept, and `<<:` has no `!!merge` tag
+- [X] Step 3 prints identical data for both files
+- [X] `<leader>f` formats the same way
+- [X] `:ConformInfo` lists `yamlfmt` as ready
+
+#### YA.6 — Project `.yamlfmt` from outside the project
+
+1. Make a directory `proj/` with `.yamlfmt` containing `formatter:`, `  type: basic`, `  indent: 4`, and `proj/p.yaml` containing a nested mapping and two blank lines between two keys.
+2. Start `nvim` in the directory *above* `proj/`, open `proj/p.yaml` and `:w`.
+
+- [X] Nested keys are indented 4 spaces, and the two blank lines become one
+
+#### YA.7 — Missing tools
+
+1. `env PATH=/usr/bin:/bin "$(mise which nvim)" /tmp/missing.yaml`, where the file has untidy spacing.
+2. `:w`, then `:messages`.
+
+- [X] The file opens and saves, unformatted
+- [X] `:messages` shows only Neovim's "Spawning language server ... failed" line; no conform error and no Lua traceback
+
+#### YA.9 — `make yaml` before `make install`
+
+1. `make test-fresh TEST_TARGETS="apt mise node yaml"`
+
+- [X] `make yaml` stops with `the Node pinned in mise/base.toml is not active - run make install first`, before installing anything
+
+> Measured 2026-12-10 in a fresh `ubuntu:24.04` container by hand (not through `test-fresh`): `make apt mise node`, then `make yaml`, gave that message and `make: *** [Makefile:254: yaml] Error 1`. After `make neovim tree-sitter base-active`, `make yaml` reported `yaml-language-server 2.0.0` through the shim. Note that `test-fresh` itself currently fails afterwards in its `make install` re-run, on the `haskell-tools.nvim` lockfile line (see task 2.5).
+
+#### YA.8 — Docs build
+
+1. `./docker/antora/run.sh antora-playbook.yml`
+2. Open `build/site/arcane-centaur/languages/yaml.html` and `yaml-cheatsheet.html`, and the YAML row and section in `setup.html`.
+
+- [X] No new warnings; both pages render, appear in the nav under Languages → YAML, and every link in the YAML section of Language Setup resolves
+
+> **Ticked on the local build, 2026-12-14; published review deferred to Post-merge.** The build gave five `skipping reference to missing attribute` warnings, for `name` (`editor/code-intelligence.adoc:221-222`), `pat` (`editor/navigation.adoc:298`) and `feed` (`${FEED}` in the Roslyn script in `languages/dotnet.adoc`). The same text is on `main`, so none is new. `yaml.html` and `yaml-cheatsheet.html` were built, and the nav lists Languages → YAML → Guide and Cheatsheet. The YAML section of `setup.html` has three links within the site, `yaml.html#prerequisites`, `yaml.html#formatting` and `../getting-started.html#one-command`, and each page and anchor exists; the yamlfmt releases link was not fetched. The pages were not inspected by eye. The site deploys only on a push to `main` (`.github/workflows/docs.yml`), so that review moves to the published site after merge, and any defect found there is logged as a docs fix.
+
+### Raise PR & merge
+
+- [X] Every box above is ticked
+- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
+- [ ] Merged
+
+### Post-merge
+
+1. `git checkout main && git pull --rebase`, then `make doctor`.
+2. Once the docs workflow has deployed, open `languages/yaml.html`, `languages/yaml-cheatsheet.html` and the YAML section of `languages/setup.html` on the published site.
+
+- [ ] Same YAML lines as in Prepare
+- [ ] Both YAML pages and the YAML section of Language Setup render correctly on the published site, with headings, tables and code blocks intact and the nav entries under Languages → YAML

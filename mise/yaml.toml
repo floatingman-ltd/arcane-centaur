@@ -1,0 +1,7 @@
+# YAML language server and formatter (`make yaml`). See mise/base.toml for how
+# pins are applied. yaml-language-server is not in the mise registry; the npm
+# backend installs it with the Node pinned in mise/base.toml.
+
+[tools]
+yamlfmt = "0.21.0"
+"npm:yaml-language-server" = "2.0.0"
