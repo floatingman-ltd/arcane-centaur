@@ -2,5 +2,5 @@
 # pins are applied.
 
 [tools]
-lua-language-server = "3.18.2"
-stylua = "2.6.0"
+lua-language-server = "3.19.4"
+stylua = "2.7.0"

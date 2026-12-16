@@ -206,7 +206,7 @@ The system package manager (`apt`, `dnf`, etc.) and Snap often lag behind. Use o
 
 [source,sh]
 ----
-curl -LO https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz
+curl -LO https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-x86_64.tar.gz
 mkdir -p ~/.local/bin
 tar -xzf nvim-linux-x86_64.tar.gz -C ~/.local
 
@@ -232,7 +232,7 @@ AppImage exits with a `libfuse.so.2` error.
 ----
 sudo apt install -y libfuse2t64   # Ubuntu 24.04; the package is libfuse2 on 22.04
 
-curl -LO https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.appimage
+curl -LO https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-linux-x86_64.appimage
 chmod u+x nvim-linux-x86_64.appimage
 
 # Optional: install system-wide so `nvim` works from anywhere
@@ -332,7 +332,7 @@ Install the release binary instead:
 
 [source,sh]
 ----
-v=0.27.1
+v=0.27.2
 curl -sLO https://github.com/tree-sitter/tree-sitter/releases/download/v$v/tree-sitter-linux-x64.gz
 gunzip tree-sitter-linux-x64.gz
 install -m 755 tree-sitter-linux-x64 ~/.local/bin/tree-sitter
@@ -680,7 +680,7 @@ Required by `bracey.vim`'s build step (`npm install`, live HTML preview), which 
 launch and fails without it. `markdown-preview.nvim` downloads a prebuilt binary and does not need
 Node.
 
-`make install` installs Node.js 24.22.3 through mise (pinned in `mise/base.toml`), and no nvm is
+`make install` installs Node.js 24.24.0 through mise (pinned in `mise/base.toml`), and no nvm is
 needed. On a machine that already uses nvm, both can stay: put the mise shims line after nvm's
 lines in your rc file so the pinned `node` resolves first, and `make doctor` warns if it does not.
 
