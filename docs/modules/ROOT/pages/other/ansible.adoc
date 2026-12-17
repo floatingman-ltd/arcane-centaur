@@ -1,6 +1,6 @@
 == Ansible Guide
 
-How to use Ansible to hold a machine's configuration as code, for someone who has not used it. Ansible is one way to provision a host for this config: a role can run this repository's `make install`, and the Makefile stays the record of the editor's versions.
+How to use Ansible to hold a machine's configuration as code, for someone who has not used it. Ansible is one way to provision a host for this config: a role can run this repository's `make install`, and the Makefile stays the record of the editor's versions. The host can be a per-language development box in a container - see xref:other/incus.adoc[Incus].
 
 *Written 2026-12-17 from general knowledge, not from reading the documentation that day.* Where a detail is uncertain, it says so. Check it against `ansible-doc` and the https://docs.ansible.com/[Ansible documentation] the first time it is used, then correct this page.
 

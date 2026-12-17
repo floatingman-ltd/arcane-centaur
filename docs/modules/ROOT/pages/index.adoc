@@ -20,6 +20,7 @@ make install
 |===
 | xref:getting-started.adoc[Getting Started] | `make install`, the manual steps it replaces, Docker, and keeping pins up to date
 | xref:other/ansible.adoc[Ansible] | Provisioning a host as code, with a role that runs `make install`
+| xref:other/incus.adoc[Incus] | One development box per language, each with its own toolchain and this config
 | xref:other/architecture.adoc[Architecture] | How the config is structured and how to extend it
 | xref:other/contributing.adoc[Contributing to Docs] | How to author and maintain documentation
 |===
