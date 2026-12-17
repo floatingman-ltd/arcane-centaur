@@ -1,0 +1,140 @@
+== Ansible Guide
+
+How to use Ansible to hold a machine's configuration as code, for someone who has not used it. Ansible is one way to provision a host for this config: a role can run this repository's `make install`, and the Makefile stays the record of the editor's versions. The host can be a per-language development box in a container - see xref:other/incus.adoc[Incus].
+
+*Written 2026-12-17 from general knowledge, not from reading the documentation that day.* Where a detail is uncertain, it says so. Check it against `ansible-doc` and the https://docs.ansible.com/[Ansible documentation] the first time it is used, then correct this page.
+
+*Quick navigation*
+
+[cols="1,3"]
+|===
+| xref:#what-it-is[What it is] | Described state, no agent, no server
+| xref:#the-parts[The parts] | Inventory, playbook, play, task, module, role
+| xref:#every-day[Every day] | The commands, in the order they are run
+| xref:#writing-a-role[Writing a role] | Modules over commands, idempotence
+| xref:#things-that-bite[Things that bite] | Lookups, `~`, `--check`, YAML quoting
+| xref:#new-machine[Setting up a new machine] | The checklist, in order
+|===
+
+'''''
+
+[[what-it-is]]
+== What it is
+
+Ansible applies a described state to a machine. A *playbook* lists what should be true, for example "this package is installed", "this file holds these bytes" or "this repository is checked out at this commit". Ansible checks each item and changes only what differs.
+
+It has no agent and no server. It runs on one machine, the *control machine*, and works on the target over SSH, or directly when the target is the same machine (`ansible_connection: local`). Over SSH it copies a module to the target, runs it and reads the result, so the target needs only SSH and Python. It is a Red Hat (IBM) project, but the command-line tool needs no account and calls no vendor service.
+
+*A task run twice should change nothing the second time.* That is the test of a correct role, called _idempotence_. A run reports `changed=0` when the machine already matches the description.
+
+[[the-parts]]
+== The parts
+
+[cols="1,3,2"]
+|===
+| Part | What it is | Where
+
+| *Inventory* | The list of hosts, their groups and per-host variables | `inventory.yml`
+| *Playbook* | A file of one or more plays | `<host>.yml`
+| *Play* | Which hosts, as whom (`become`), and which roles or tasks to run | A top-level `- hosts:` entry in a playbook
+| *Task* | One call to one module with its arguments | Each `- name:` under a role's `tasks/main.yml`
+| *Module* | The code that does the work: `apt`, `copy`, `file`, `git`, `command`, `blockinfile`, `known_hosts` and so on. `ansible.builtin.*` ship with Ansible itself | `ansible-doc ansible.builtin.apt`
+| *Role* | A reusable folder of tasks, defaults and files, applied to any host | `roles/<name>/`
+| *Defaults* | A role's variables at the lowest priority, so the inventory or play can override them | `roles/<name>/defaults/main.yml`
+| *Facts* | What Ansible reads about a host at the start of a play: OS, architecture, `ansible_env.HOME` and so on | `ansible <host> -m ansible.builtin.setup`
+| *Lookup* | A plugin that reads a value _on the control machine_ at run time: a file, an environment variable, a password manager item | `lookup('env', 'HOME')`, `lookup('ansible.builtin.file', ...)`
+| *`become`* | Run the task as root through `sudo`. `-K` makes Ansible ask for the sudo password once at the start | Every play that installs packages
+|===
+
+An `ansible.cfg` in the directory the commands run from sets the defaults for that directory: the inventory, the roles path and the Python interpreter on the target.
+
+[source,ini]
+----
+[defaults]
+inventory = inventory.yml
+roles_path = roles
+interpreter_python = /usr/bin/python3
+callback_result_format = yaml
+retry_files_enabled = false
+----
+
+[[every-day]]
+== Every day
+
+Run from the directory that holds `ansible.cfg`, so it is picked up.
+
+[source,sh]
+----
+ansible-playbook site.yml --syntax-check         # parse only, touches nothing
+ansible-playbook site.yml --list-tasks           # what would run, in order
+ansible-playbook site.yml -K --check --diff      # dry run: what would change, with file diffs
+ansible-playbook site.yml -K --diff              # the real run
+ansible-playbook site.yml -K --diff              # again - expect changed=0
+----
+
+* *`--check --diff` comes first, every time.* `--check` asks every module "what would you change?" without changing it. `--diff` prints the before and after of every file it would write.
+* *`-K`* (`--ask-become-pass`) prompts for the sudo password before the run starts. Without it, a `become` task fails waiting for a password.
+* *`--limit <host>`* narrows a run to one host or group.
+* *`--start-at-task "<name>"`* resumes a failed run at a named task, not from the top. It skips any `register`ed results that later tasks need, so it is only safe for tasks that stand alone.
+* *`-v`, `-vv`, `-vvv`* show more each time: the module's return values, then the SSH and connection detail.
+
+The summary line at the end, the *play recap*, shows `ok`, `changed`, `unreachable`, `failed`, `skipped` and so on, per host. It is the line to keep from a run.
+
+Smaller tools:
+
+[source,sh]
+----
+ansible-inventory --graph                      # the inventory as a tree of groups and hosts
+ansible-inventory --host <host>                # every variable one host ends up with
+ansible <host> -m ansible.builtin.ping         # can Ansible reach it over SSH and run Python
+ansible-doc ansible.builtin.blockinfile        # a module's arguments and examples, offline
+ansible-doc -l | less                          # every module installed
+----
+
+=== Where to get it
+
+Ubuntu and Debian carry two packages: `ansible-core` (the engine and `ansible.builtin`) and `ansible` (the engine plus the community collections, such as `community.general`). The distribution's `ansible` package brings the collections without fetching anything from Galaxy or pip. On Ubuntu 24.04, read 2026-12-17 with `apt-cache policy`, the candidates in `universe` were `ansible 9.2.0+dfsg-0ubuntu5` and `ansible-core 2.16.3-0ubuntu2`.
+
+Ansible is installed on the host, not run from a container. That is a deliberate exception: this config runs the tools it operates in containers (see xref:getting-started.adoc#docker-containers[Docker Containers]), but a playbook run from a container with `ansible_connection: local` configures the container, not the host.
+
+[[writing-a-role]]
+== Writing a role
+
+The skeleton is two files: `roles/<name>/tasks/main.yml` and `roles/<name>/defaults/main.yml`. Add `files/` for anything copied as-is. Then:
+
+* *Prefer a module to `command` or `shell`.* A module knows whether it changed something; a command always reports `changed`. Where a command is unavoidable, it carries one of these:
+** `changed_when:` matched against its output;
+** `creates:` naming a file it makes;
+** `changed_when: false` if it only reads.
+* *A read-only command gets `check_mode: false`* so it still runs under `--check` and the tasks after it have something to work with.
+* *Write a file whole with `copy` and `content:`*, so the file in the repository is the file on the host. Use `blockinfile` only for a file other things also write, such as `~/.bashrc`; it manages one marked block and leaves the rest alone.
+* *Pin what is fetched*: a git commit, not a branch; a package from the distribution's archive, not "latest" from a vendor script.
+* *A role that runs a tool's own installer does not restate that tool's pins.* A role that clones this repository and runs `make install` leaves the versions to `mise/*.toml` and the Makefile.
+* *Name every task* in plain words. The name is what the run prints and what `--start-at-task` matches.
+* *Re-run and expect `changed=0`.* A task that changes on every run is a bug in the role, not in the machine.
+
+[[things-that-bite]]
+== Things that bite
+
+* *Lookups run on the control machine, not the target.* `lookup('env', 'HOME')` and `lookup('file', ...)` read the machine running `ansible-playbook`. That is right for reading the operator's public key to install on a target. It is wrong for a path on the target; use the facts for that, for example `ansible_env.HOME`.
+* *`~` is not expanded everywhere.* A module argument usually expands it on the target; a lookup or an inventory variable may not. Use `lookup('env', 'HOME')` in the inventory.
+* *`--check` cannot see past a change it did not make.* If task 3 installs a package and task 4 configures it, the check run fails or skips task 4, because the package is not there. Expected on a first check; the real run then shows whether it was only that. A play that connects to a host an earlier play creates cannot be checked until that host exists.
+* *A role's defaults are not visible to another role.* A variable from one role's defaults is undefined in a play that applies only another role. Each role defines what it uses.
+* *`become: true` changes the home directory.* A task run as root writes to `/root` unless a path is given. A task that must land in the user's home sets `become: false`.
+* *YAML quoting.* A value starting with `{{` must be quoted. `yes`, `no`, `on` and `off` unquoted may be read as booleans. File modes go in quotes, `"0644"`; unquoted, a mode can be read as a decimal number.
+* *The first SSH connection to a new host* stops on an unknown host key. Write the key into `known_hosts` from a trusted path first, for example by reading it from the host's console, so the check stays on, not turned off.
+* *A run over SSH makes several round trips per task*, which is slow over a high-latency link. SSH `ControlPersist` and Ansible's `pipelining = true` cut them.
+
+[[new-machine]]
+== Setting up a new machine
+
+In order; each step needs the one before. Keep each step's output.
+
+. *The package.* `apt-cache policy ansible`, then `sudo apt-get install -y ansible`, then `ansible --version`. It prints the core version and the Python it uses; record both.
+. *The repository* holding the playbooks, cloned where the playbook will run. A machine that is only a target needs no clone, only SSH and `python3`.
+. *The inventory entry.* Add the host to `inventory.yml`, with `ansible_connection: local` if it configures itself, or `ansible_host` and `ansible_user` if it is reached over SSH. Check it with `ansible-inventory --host <name>`.
+. *A playbook for it*, `<name>.yml`, with a header comment naming the machine. Start with roles that already exist.
+. *Prove it parses.* `ansible-playbook <name>.yml --syntax-check`, then `--list-tasks`.
+. *The check run*, `-K --check --diff`. Read every diff before going on.
+. *The real run*, `-K --diff`.
+. *The second real run.* Every task should report `ok` or `skipped`, with `changed=0` in the recap. Anything else is fixed in the role before the machine is called configured.
