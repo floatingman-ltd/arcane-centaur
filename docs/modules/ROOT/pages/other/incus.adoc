@@ -1,0 +1,218 @@
+== Incus Guide
+
+How to use Incus to hold one development box per language, each with its own toolchain and this Neovim config, for someone who has not used it. A box is built by hand or, better, by an Ansible role - see xref:other/ansible.adoc[Ansible].
+
+*Written 2026-12-16 from general knowledge, not from a reading of the documentation on that date.* The install, a container, its network and a btrfs pool were run under WSL on 2026-12-16 - xref:#wsl[Under WSL]. Where a detail is uncertain it says so; check it against `incus --help` and the https://linuxcontainers.org/incus/docs/main/[Incus documentation] the first time it is used, and correct this page.
+
+*Quick navigation*
+
+[cols="1,3"]
+|===
+| xref:#what-it-is[What it is] | System containers and VMs, against Docker
+| xref:#the-parts[The parts] | Instance, image, pool, network, profile, device, snapshot
+| xref:#every-day[Every day] | The commands
+| xref:#sharing[Sharing a host directory] | `~/src` on the host, writable inside
+| xref:#services[Reaching a service] | A dev server in a container
+| xref:#things-that-bite[Things that bite] | Groups, Docker, nesting, snapshots
+| xref:#new-machine[Setting up a new machine] | The checklist, in order
+| xref:#images[Images and bandwidth] | What downloads, and when
+| xref:#wsl[Under WSL] | Measured on Ubuntu 24.04 in WSL 2
+|===
+
+'''''
+
+[[what-it-is]]
+== What it is
+
+Incus runs *system containers* (LXC underneath) and *virtual machines* (QEMU underneath) behind one command, `incus`. It is a community fork of LXD, made in 2023 when Canonical took LXD in-house, maintained under the Linux Containers project. No account, no vendor cloud; it reaches the internet only to download images.
+
+[cols="1,2,2,2",options="header"]
+|===
+| | Docker container | Incus system container | Incus VM
+
+| Runs | One process | A whole distribution: systemd, sshd, cron, many services | A whole distribution with its own kernel
+| Lifetime | Thrown away and rebuilt from an image | Long-lived; `apt install` into it like a machine | Long-lived
+| Kernel | The host's | The host's | Its own
+| Start, idle memory | Instant, near zero | About a second, near zero | Tens of seconds, its full allocation
+|===
+
+*A language box is a system container*: it behaves like a small Ubuntu machine with its own address, holds its toolchain and its Neovim, and keeps its state between sessions. VMs are for a different kernel or a stronger wall, and a laptop's memory does not hold one per language.
+
+[[the-parts]]
+== The parts
+
+[cols="1,3,2",options="header"]
+|===
+| Part | What it is | Seen with
+
+| *Instance* | A container or a VM | `incus list`
+| *Image* | The starting filesystem an instance is made from. `images:` is the public server at `images.linuxcontainers.org`; a downloaded image is cached locally | `incus image list`, `incus image list images: ubuntu/24.04`
+| *Storage pool* | Where instances live. `dir` is plain directories - simple, but a snapshot is a full copy. `btrfs` or `zfs` make snapshots and copies near-instant | `incus storage list`
+| *Network* | `incusbr0`, a bridge Incus manages, with DHCP, DNS and NAT out through the host | `incus network list`
+| *Profile* | A named set of settings and devices applied to many instances. `default` gives the root disk and the network card | `incus profile list`, `incus profile show default`
+| *Device* | Something attached to one instance: a disk, a network card, a GPU, a forwarded port | `incus config device list <name>`
+| *Snapshot* | The instance's state at a moment, restorable | `incus snapshot list <name>`
+|===
+
+[[every-day]]
+== Every day
+
+[source,sh]
+----
+incus list                                    # every instance, state, address
+incus start dotnet
+incus shell dotnet                            # root shell inside; built-in alias for: incus exec dotnet -- bash
+incus exec dotnet -- su -l <user>             # your login inside, with its own environment
+incus stop dotnet
+----
+
+*Making one:*
+
+[source,sh]
+----
+incus launch images:ubuntu/24.04 dotnet       # download (once), create, start
+incus launch images:ubuntu/24.04 test --vm    # the same as a VM
+----
+
+*Before anything risky* - a toolchain upgrade, a config experiment:
+
+[source,sh]
+----
+incus snapshot create dotnet before-sdk-9
+incus snapshot restore dotnet before-sdk-9    # undo; the container must be stopped or is stopped for it
+incus snapshot delete dotnet before-sdk-9
+----
+
+*Files in and out* - one-off copies; a shared working directory is a xref:#sharing[disk device] instead:
+
+[source,sh]
+----
+incus file push ./notes.txt dotnet/home/<user>/
+incus file pull dotnet/etc/os-release .
+----
+
+*Settings and limits:*
+
+[source,sh]
+----
+incus config show dotnet                      # everything set on it
+incus config set dotnet limits.memory=4GiB limits.cpu=2
+incus config set lisp security.nesting=true   # lets Docker run inside it
+incus restart lisp                            # nesting takes effect on restart
+----
+
+*Copying, keeping, throwing away:*
+
+[source,sh]
+----
+incus copy dotnet dotnet-try                  # a full copy to experiment on
+incus export dotnet dotnet.tar.gz             # one file, restorable with incus import
+incus delete dotnet-try --force               # stops and deletes; no undo
+----
+
+*`incus delete` has no confirmation and no recycle bin.* A container's state lives nowhere else unless it was exported or is rebuilt by its Ansible role. The intended recovery is the role: the role is the record, the container is disposable.
+
+[[sharing]]
+=== Sharing a host directory
+
+Keep the code on the host, in `~/src`, so it survives a container being deleted and a Neovim on the host can reach it too. Attach it to the container as a disk device:
+
+[source,sh]
+----
+incus config device add dotnet src disk source=$HOME/src path=/home/<user>/src shift=true
+----
+
+*The ownership problem it solves.* Containers are unprivileged: user 1000 inside is a high, unused UID on the host (from `/etc/subuid`), so a host file owned by you shows inside as owned by `nobody` and cannot be written. `shift=true` makes the kernel translate ownership on that one mount, so the matching user inside reads and writes it as their own. It needs idmapped mount support in the kernel and the filesystem - kernel 5.12 or later and ext4 qualify. The older alternative maps one UID straight through:
+
+[source,sh]
+----
+# only if shift=true does not work; host-side grants first:
+#   /etc/subuid and /etc/subgid each gain a line  root:1000:1
+incus config set dotnet raw.idmap "both 1000 1000"
+incus restart dotnet
+----
+
+[[services]]
+=== Reaching a service in a container
+
+A dev server in a container listens on the container's own address on `incusbr0`, shown by `incus list`. From the host itself that address works directly. To put it on a host port instead:
+
+[source,sh]
+----
+incus config device add dotnet web proxy listen=tcp:127.0.0.1:5000 connect=tcp:127.0.0.1:5000
+----
+
+`listen` is on the host, `connect` is inside the container. Binding to `127.0.0.1` keeps it off whatever network the laptop is on.
+
+[[things-that-bite]]
+== Things that bite
+
+* *`incus-admin` group membership is root-equivalent.* A member can start a privileged container with the host's `/` mounted and write anywhere - the same property that makes the `docker` group root-equivalent. The `incus` group instead gives a restricted, per-user project without that power. The alternative to either is `sudo incus ...`. Decide which before installing, not during.
+* *Docker beside Incus.* Rootful Docker sets the host's `FORWARD` policy to drop, and Incus containers then have no network. Rootless Docker does not touch host iptables. Docker Desktop under WSL does not cause it - xref:#wsl[Under WSL].
+* *A new container has no address for a few seconds.* `incus launch` returns before the container's network is up, and `systemctl is-system-running --wait` run straight after it fails with `Failed to connect to bus` instead of waiting, because D-Bus inside is not up either. A check run at once shows no address and resolves nothing. Wait, or re-run the check.
+* *Nested Docker* needs `security.nesting=true` and a restart. Some images may also want `security.syscalls.intercept.mknod=true` and `security.syscalls.intercept.setxattr=true` - unverified; add them only if a nested `docker run` fails on `mknod` or `setxattr`.
+* *A snapshot is not a backup.* It lives in the same storage pool, on the same disk. The backup of a language box is its Ansible role plus the code in `~/src`, backed up with the rest of the host.
+* *Rebooting the host* stops containers; they come back only if they were running at shutdown or have `boot.autostart=true`.
+
+[[new-machine]]
+== Setting up a new machine
+
+In order; each step needs the one before. Keep each step's output.
+
+. *The package, and where it comes from.* Ubuntu 24.04 carries `incus` in `universe`, the 6.0 LTS series - `6.0.0-1ubuntu0.3` was the candidate on 24.04.4, read 2026-12-16. The upstream Zabbly repository carries newer releases. `apt-cache policy incus`, then `sudo apt-get install -y incus` and `incus --version`.
+. *The group.* Per xref:#things-that-bite[Things that bite], decided before this step. `sudo usermod -aG incus-admin <user>` or `incus`, then log out and in; `id` must show it.
+. *Initialise.* `incus admin init` asks for a storage pool, a bridge and whether to listen on the network. Answers for a laptop:
+** storage backend: *`btrfs`* on a loop file, for instant snapshots - or `dir` if a loop file is unwanted
+** new network bridge: *yes*, `incusbr0`, IPv4 auto, IPv6 none
+** available over the network: *no* - nothing outside the laptop manages its containers
++
+`incus admin init --dump` afterwards prints the result as YAML; that YAML, fed back through `incus admin init --preseed`, is what an Ansible role applies, so the answers are recorded once and not retyped.
+. *Stop automatic image refreshes* on a metered or slow link - xref:#images[Images and bandwidth].
++
+[source,sh]
+----
+incus config set images.auto_update_interval=0
+incus config get images.auto_update_interval
+----
+. *Prove the network* with nothing else installed:
++
+[source,sh]
+----
+incus launch images:ubuntu/24.04 probe
+incus exec probe -- getent hosts archive.ubuntu.com
+incus delete probe --force
+----
++
+An address printed means DNS and NAT work. Run straight after the launch, the lookup can print nothing while the container is still taking its address; re-run it before calling it a failure. Run it again after installing Docker on the host.
+. *The first language box*: launch, nesting if it needs Docker, the `src` disk device, the toolchain, this Neovim config with `make install`, and your user inside. `nvim` then `:checkhealth` inside it, and the language server attaching to a file in `~/src`.
+
+[[images]]
+== Images and bandwidth
+
+* *Images are downloads.* An `ubuntu/24.04` container image is a few hundred MB, and every container then runs its own `apt` - a toolchain like the .NET SDK is hundreds more. On a metered link, build boxes where bandwidth is cheap, then update them in place rather than rebuilding.
+* *Images refresh themselves by default.* Incus re-checks cached images on a timer (believed to be every few hours) and downloads new versions. `images.auto_update_interval=0` turns that off; a fresh image is then fetched deliberately with `incus image refresh`. Unused cached images also expire after some days (`images.remote_cache_expiry`, default believed to be 10), so a box launched after a long gap may download its image again.
+* *A built box needs no network.* Containers run on the laptop; once built, a box works offline.
+
+[[wsl]]
+== Under WSL
+
+Run 2026-12-16 in Ubuntu 24.04.4 under WSL 2 on Windows, with Docker Desktop installed.
+
+* *It works.* Ubuntu's package, `incus admin init --minimal`, and `sudo incus` throughout with no group change. `--minimal` made a `dir` pool `default` at `/var/lib/incus/storage-pools/default` and `incusbr0` with a `/24` and an IPv6 ULA. A Debian 12 container took an address, resolved `deb.debian.org` and ran `apt-get update`.
+* *Docker Desktop does not get in the way.* Its engine runs in its own `docker-desktop` distro; the `docker` command in Ubuntu is Desktop's, linked from `/mnt/wsl/docker-desktop/cli-tools/`. Its firewall rules are not in Ubuntu's network namespace, and Ubuntu had neither `iptables` nor `nftables` installed. Desktop does load `br_netfilter` into the shared kernel - `bridge-nf-call-iptables` reads `1` in Ubuntu - and the container's traffic still went through.
+* *Containers only.* WSL has no `/dev/kvm`, so `--vm` does not work unless nested virtualisation is turned on in `.wslconfig`.
+* *Containers stop with WSL.* When WSL shuts down, so do they; `boot.autostart=true` brings them back when it starts.
+* *Reachable from WSL, not from Windows.* `incusbr0` sits behind WSL's own NAT; Windows reaches it only if WSL runs in mirrored mode - not tested.
+* *btrfs works.* It needs `btrfs-progs` and `sudo modprobe btrfs` - the module ships with the WSL kernel but is not loaded. `incus storage create btr btrfs size=20GiB` made a sparse loop file at `/var/lib/incus/disks/btr.img`. Against `dir`, measured with a Debian 12 container:
++
+[cols="1,2,2",options="header"]
+|===
+| | `btrfs` | `dir`
+
+| Launch | 2.533 s first, 1.225 s second | 2.098 s
+| Snapshot | 0.087 s | 2.759 s
+| Copy | 0.144 s | 7.766 s
+| Disk | 514.55 MiB for the image, three containers and two snapshots | 1.8G for two containers and two snapshots
+|===
++
+A copy takes its snapshots with it. To make btrfs the default, `incus profile device set default root pool=btr`, then delete the `dir` pool. `/etc/modules-load.d/btrfs.conf` holding `btrfs` loads the module at boot - *not yet proven across a WSL restart*; until it is, a restart may leave the pool unmounted, fixed by `sudo modprobe btrfs` and restarting `incus`.
