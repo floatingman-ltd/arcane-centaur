@@ -50,6 +50,7 @@
 .Project Tooling
 * xref:tooling/jira.adoc[Jira Integration]
 * xref:tooling/confluence.adoc[Confluence Publishing]
+* xref:tooling/ansible.adoc[Ansible]
 
 .Other
 * xref:other/architecture.adoc[Architecture]
