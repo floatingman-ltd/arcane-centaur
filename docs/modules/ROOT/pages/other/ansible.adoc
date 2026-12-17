@@ -95,6 +95,8 @@ ansible-doc -l | less                          # every module installed
 
 Ubuntu and Debian carry two packages: `ansible-core` (the engine and `ansible.builtin`) and `ansible` (the engine plus the community collections, such as `community.general`). The distribution's `ansible` package brings the collections without fetching anything from Galaxy or pip. On Ubuntu 24.04, read 2026-12-17 with `apt-cache policy`, the candidates in `universe` were `ansible 9.2.0+dfsg-0ubuntu5` and `ansible-core 2.16.3-0ubuntu2`.
 
+Ansible is installed on the host, not run from a container. That is a deliberate exception: this config runs the tools it operates in containers (see xref:getting-started.adoc#docker-containers[Docker Containers]), but a playbook run from a container with `ansible_connection: local` configures the container, not the host.
+
 [[writing-a-role]]
 == Writing a role
 
