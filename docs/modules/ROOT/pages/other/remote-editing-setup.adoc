@@ -15,6 +15,7 @@ The examples use `devbox` as the remote host's alias.
 | xref:#ssh[SSH on your machine] | Connection reuse and keep-alives
 | xref:#ports[Preview ports] | Forwarding the browser previews
 | xref:#mosh[mosh] | Installing, UDP, and what it cannot carry
+| xref:#new-host[Setting up a new remote host] | The checklist, in order
 | xref:#detection[What the config detects] | How each stack looks from inside Neovim
 |===
 
@@ -54,6 +55,8 @@ set -as terminal-features ",xterm-256color:RGB"
 set -sg escape-time 10
 set -g  focus-events on
 set -g  set-clipboard on
+set -g  history-limit 50000
+set -g  mouse on
 ----
 
 Reload a running server with `tmux source ~/.tmux.conf`. `focus-events` needs clients to detach and reattach before it takes effect, per `tmux(1)`.
@@ -76,6 +79,12 @@ Reload a running server with `tmux source ~/.tmux.conf`. `focus-events` needs cl
 
 |`set-clipboard on`
 |The default, `external`, makes tmux ignore the OSC 52 sequence Neovim sends when you yank, so the yank never reaches your machine's clipboard. See xref:editor/clipboard.adoc#osc52[Clipboard: SSH / TTY / Console].
+
+|`history-limit 50000`
+|mosh keeps no scrollback, so under mosh tmux's scrollback (`Ctrl-b [`) is the only one. The default is 2000 lines.
+
+|`mouse on`
+|Wheel scrolling into tmux's scrollback. A matter of taste.
 |===
 
 Leave `update-environment` at its default. It contains `SSH_CONNECTION`, which is how the config recognises a tmux session you attached to over SSH after it was created — see xref:#detection[What the config detects].
@@ -209,7 +218,24 @@ Three things to know before relying on it:
 * **No forwarding.** `mosh(1)`: "mosh does not support X forwarding or the non-interactive uses of SSH, including port forwarding or sshfs." Agent forwarding is also absent. Use `ssh -N devbox` for the preview ports.
 * **UTF-8.** mosh needs a UTF-8 locale on both ends and tries to arrange one. If it refuses to start with a locale error, set `LANG` to a `.UTF-8` locale on the remote host.
 
+A frozen mosh shows a `mosh: Last contact ...` bar and carries on when packets return. `Ctrl-^` then `.` kills the client if it will not come back. The `mosh-server` it leaves on the remote host exits on its own after a while; `pkill -u $USER mosh-server` there clears them at once, and the tmux session is untouched.
+
 None of the mosh behaviour on this page has been run against a real mosh installation from this config; it comes from `mosh(1)` and the sources cited in the primer.
+
+'''''
+
+[[new-host]]
+== Setting up a new remote host
+
+In order; each step needs the one before. `devbox` is the host's alias in `~/.ssh/config` on your machine, with its `HostName`, `User` and `IdentityFile`.
+
+. *The host key, before the first login.* At the host's console, `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` prints its fingerprint. The first `ssh devbox` prints one too; answer `yes` only if they match.
+. *Key login, proven.* Put your public key in the host's `~/.ssh/authorized_keys` (`ssh-copy-id`, or by hand at the console). Then `ssh -o PasswordAuthentication=no devbox hostname` must print the hostname with no password prompt.
+. *mosh and tmux.* `sudo apt-get install -y mosh tmux`, then `mosh --version` and `tmux -V`.
+. *A UTF-8 locale.* `locale | grep -E '^LANG='` must end in `UTF-8`. If not, `sudo dpkg-reconfigure locales`, pick a `.UTF-8` locale, and log out and in.
+. *The firewall lets mosh in.* `sudo ufw status` first. If `ufw` is active, allow the UDP range from the network you connect from, for example `sudo ufw allow from 192.168.1.0/24 to any port 60000:61000 proto udp`. Behind a tunnel that masquerades, the source is the tunnel endpoint's LAN address, not your machine's.
+. *`~/.tmux.conf`* - the file in xref:#tmux[tmux on the remote host].
+. *Proven.* `mosh devbox -- tmux new-session -A -s main`, then `nvim` and `:checkhealth`: no `escape-time` error and no true-colour warning. Detach with `Ctrl-b d`, reconnect, and the session is where it was.
 
 '''''
 
