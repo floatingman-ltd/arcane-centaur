@@ -1,0 +1,71 @@
+== Ansible Cheatsheet (ansiblels {plus} yamlfmt)
+
+→ Back to xref:editor/keybindings.adoc[main cheatsheet] · xref:languages/ansible.adoc[Full guide] · xref:editor/keybindings.adoc#reading-tables[Reading these tables]
+
+NOTE: Ansible has *no* `<localleader>` maps. Nothing here runs a playbook.
+
+== Which files
+
+[cols=",",options="header",]
+|===
+|Filetype `yaml.ansible` |Stays `yaml`
+|`roles/*/{tasks,handlers,defaults,vars,meta}/**.yml` |`roles/*/files/`, `roles/*/templates/`
+|`playbooks/**.yml` |Any name containing `playbook` elsewhere (`antora-playbook.yml`)
+|`group_vars/**.yml`, `host_vars/**.yml` |`tasks/` outside a role
+|`*.yml` in the same directory as an `ansible.cfg` |`*.yml` in a subdirectory of that project
+|===
+
+Override per file with a last-line modeline: `# vim: ft=yaml.ansible` or `# vim: ft=yaml`.
+
+== LSP
+
+Registered as `ansiblels` in `lua/config/lsp.lua`, attaching to `yaml.ansible` buffers only; `yamlls` stays off them. These are the shared keymaps, identical in every LSP-backed language here.
+
+[cols=",,",options="header",]
+|===
+|Keys |Mode |Action
+|`K` |Normal |Module documentation, on a module name
+|`<C-n>` |Insert |Completion: module names, and a module's options not yet set
+|`gd` |Normal |Go to definition
+|`<leader>ca` |Normal |Code action
+|===
+
+First answers take about 3 s after opening a file (6 s the first time): Ansible and `ansible-lint` run in containers from the pinned image.
+
+== Diagnostics
+
+[cols=",,",options="header",]
+|===
+|Keys |Mode |Action
+|`<leader>e` |Normal |Show the lint rule and message for this line
+|`]d` |Normal |Next diagnostic
+|`[d` |Normal |Previous diagnostic
+|`<leader>xx` |Normal |Project diagnostics in the trouble panel
+|`<leader>xX` |Normal |Buffer diagnostics only
+|===
+
+Diagnostics come from `ansible-lint` 26.11.1 in the container. Lint sees the project from the nearest `ansible.cfg` or `.ansible-lint`, or only the file's directory without one.
+
+== Formatting
+
+[cols=",,",options="header",]
+|===
+|Keys |Mode |Action
+|`<leader>f` |Normal |Format buffer
+|===
+
+`yamlfmt` on every write, as for plain YAML: layout only.
+
+== Install and check
+
+[cols=",",options="header",]
+|===
+|Command |Does
+|`make ansible` |Install `ansible-language-server` 26.6.0 and pull the image (once, 2.06 GB)
+|`make doctor` |Shows the server version, `Ansible image present`, `mise/ansible.toml active`
+|`docker ps --filter name=als_` |The server's containers, while a file is open
+|===
+
+'''''
+
+_LSP keymaps come from the shared `on_attach` in `lua/config/lsp.lua`. Detection rules are in `lua/config/ansible.lua`; the server pin in `mise/ansible.toml`; the image pin in `docker/ansible/image`._

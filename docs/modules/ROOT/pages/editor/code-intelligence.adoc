@@ -34,6 +34,7 @@ These keymaps are active in any buffer where an LSP server has attached
 |`haskell-language-server` |Haskell |`ghcup install hls` (managed by haskell-tools.nvim)
 |`lua_ls` |Lua |See xref:languages/lua.adoc[Lua guide]
 |`yamlls` |YAML |`make yaml`; see xref:languages/yaml.adoc[YAML guide]
+|`ansiblels` |Ansible (`yaml.ansible`) |`make ansible`, needs Docker; see xref:languages/ansible.adoc[Ansible guide]
 |===
 
 _Keymaps defined in `lua/config/lsp.lua`._

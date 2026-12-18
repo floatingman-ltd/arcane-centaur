@@ -71,17 +71,22 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 
 ## 7. Documentation
 
-- [ ] 7.1 Write `docs/modules/ROOT/pages/languages/ansible.adoc` following the language guide template: Prerequisites (`make ansible`, Docker, pinned versions), what is detected as Ansible and how to override it, the language server and its container, formatting, and what is not covered (running playbooks, Jinja)
-- [ ] 7.2 Write `docs/modules/ROOT/pages/languages/ansible-cheatsheet.adoc`
-- [ ] 7.3 Add both pages to `docs/modules/ROOT/nav.adoc`, Guide then Cheatsheet
-- [ ] 7.4 Add the Ansible row and section to `docs/modules/ROOT/pages/languages/setup.adoc`
-- [ ] 7.5 Update `languages/yaml.adoc` and its cheatsheet, which say `yaml.ansible` is reserved for an Ansible server, to link the Ansible guide; link it from `other/ansible.adoc` too
-- [ ] 7.6 Update `recommendations/ideas.md` entry 8 to point at this change, and record the remaining pieces (lint fix and `ansible-doc` keymaps, Jinja) there
-- [ ] 7.7 Build the site with `./docker/antora/run.sh antora-playbook.yml` and check the new pages render and the xrefs resolve
+- [x] 7.1 Write `docs/modules/ROOT/pages/languages/ansible.adoc` following the language guide template: Prerequisites (`make ansible`, Docker, pinned versions), what is detected as Ansible and how to override it, the language server and its container, formatting, and what is not covered (running playbooks, Jinja)
+  > Written from the measurements in groups 1 to 6. Two claims were checked against the config before committing and corrected: completion is triggered by `<C-n>` here (`lua/plugins/blink.lua`), not `<C-Space>`; and there is no `:LspLog` command, so the page names the log file through `vim.lsp.log.get_filename()`. The image's tool versions were read from the image: `ansible [core 2.22.0]`, `ansible-lint 26.11.1`.
+- [x] 7.2 Write `docs/modules/ROOT/pages/languages/ansible-cheatsheet.adoc`
+- [x] 7.3 Add both pages to `docs/modules/ROOT/nav.adoc`, Guide then Cheatsheet
+- [x] 7.4 Add the Ansible row and section to `docs/modules/ROOT/pages/languages/setup.adoc`
+  > Row in the matrix (server; the image as the runtime; `yamlfmt`; no debugger; `yaml` parser), a quick-navigation entry, and an `[[ansible]]` section. Also a row in the LSP server table in `editor/code-intelligence.adoc`. The in-editor `<leader>?` cheatsheet (`lua/config/cheatsheet.lua`) has no YAML section, so Ansible gets none either.
+- [x] 7.5 Update `languages/yaml.adoc` and its cheatsheet, which say `yaml.ansible` is reserved for an Ansible server, to link the Ansible guide; link it from `other/ansible.adoc` too
+- [x] 7.6 Update `recommendations/ideas.md` entry 8 to point at this change, and record the remaining pieces (lint fix and `ansible-doc` keymaps, Jinja) there
+  > Entry 8 gains a dated note naming the branch, what the change measured beyond the experiment, and the remaining pieces 6 and 7; the summary line at the top of the file points at the change.
+- [x] 7.7 Build the site with `./docker/antora/run.sh antora-playbook.yml` and check the new pages render and the xrefs resolve
+  > Built 2026-12-18: no unresolved xrefs in any changed page; the only warnings are the five that predate this change (missing attributes `name`, `pat`, `feed` in `code-intelligence`, `navigation` and `dotnet`). The guide, cheatsheet, setup page, YAML guide, provisioning guide and LSP table all link the new pages.
 
 ## 8. Manual validation
 
-- [ ] 8.1 Add `## Change · add-ansible-support` to `openspec/TEST_PLAN.md` with Prepare / Validate / Raise PR & merge / Post-merge subsections, one Validate step per spec scenario
+- [x] 8.1 Add `## Change · add-ansible-support` to `openspec/TEST_PLAN.md` with Prepare / Validate / Raise PR & merge / Post-merge subsections, one Validate step per spec scenario
+  > Added 2026-12-18: Prepare, Validate AN.1 to AN.10 (one per spec scenario, plus the docs build), Raise PR & merge, Post-merge. No box is ticked; the headless pass is recorded as a note, not as ticks.
 - [ ] 8.2 Walk every Validate step in a live Neovim session, ticking each only once confirmed, and logging any defect and its fix inline
 - [ ] 8.3 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
 

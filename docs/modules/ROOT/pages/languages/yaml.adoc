@@ -43,7 +43,7 @@ nvim docker-compose.yml
 
 `yamlls` (yaml-language-server) is configured in `lua/config/lsp.lua` and attaches to the `yaml` filetype and nvim-lspconfig's three YAML variants (`yaml.docker-compose`, `yaml.gitlab`, `yaml.helm-values`). It reports syntax errors and schema violations, and offers completion and hover from the schema when one applies.
 
-It does *not* attach to `yaml.ansible`. That filetype is reserved for the Ansible language server, so an Ansible buffer never runs two servers.
+It does *not* attach to `yaml.ansible`. Files detected as Ansible get the Ansible language server instead, so an Ansible buffer never runs two servers; see xref:languages/ansible.adoc[Working with Ansible] for which files those are.
 
 The server's own formatter is switched off. Formatting comes from `yamlfmt` alone, so `vim.lsp.buf.format()` cannot apply a second style.
 

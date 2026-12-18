@@ -20,6 +20,7 @@ Base tools that *every* language needs — Neovim, git, curl, a C compiler, the 
 | xref:#janet[Janet] | janet, janet-lsp
 | xref:#markdown[Markdown] | marksman
 | xref:#yaml[YAML] | yaml-language-server, yamlfmt
+| xref:#ansible[Ansible] | ansible-language-server, the dev-tools image, yamlfmt
 | xref:#parsers[Treesitter parsers] | The C-compiler requirement
 |===
 
@@ -106,6 +107,13 @@ it is not a gap you need to fill.
 |xref:#yaml[YAML]
 |`yaml-language-server`
 |—
+|`yamlfmt`
+|—
+|`yaml`
+
+|xref:#ansible[Ansible]
+|`ansible-language-server`
+|`community-ansible-dev-tools` image (Ansible, `ansible-lint`)
 |`yamlfmt`
 |—
 |`yaml`
@@ -302,6 +310,24 @@ Guide: xref:languages/yaml.adoc#prerequisites[YAML Prerequisites]
 |===
 
 `yamlfmt` runs with three options that keep its output to layout changes only; see xref:languages/yaml.adoc#formatting[YAML Formatting] for what each prevents.
+
+[[ansible]]
+== Ansible
+
+Guide: xref:languages/ansible.adoc#prerequisites[Ansible Prerequisites]
+
+*Make target:* `make ansible` installs `ansible-language-server` through mise, at the version pinned in `mise/ansible.toml` (26.6.0), and pulls the image pinned in `docker/ansible/image` (`ghcr.io/ansible/community-ansible-dev-tools:v26.11.1`) if it is not already present. Like `yaml-language-server`, the server runs on the Node pinned in `mise/base.toml`, so run `make install` first. `make ansible` also needs Docker running, and stops with a message naming `make docker` if it is not. Formatting uses `yamlfmt` from `make yaml`.
+
+[cols="1,1,2",options="header"]
+|===
+|Dependency |Purpose |Install
+|*ansible-language-server* |LSP: completion, hover, diagnostics |`make ansible`
+|*community-ansible-dev-tools* image |`ansible-core` 2.22.0 and `ansible-lint` 26.11.1, run by the server in containers; never installed on the host |`make ansible` (2.06 GB, pulled once; the editor never pulls it)
+|*Docker* |Runs the image |xref:getting-started.adoc#docker[Getting Started: Docker]
+|*yamlfmt* |Formatter, shared with YAML |`make yaml`
+|===
+
+Ansible buffers have the filetype `yaml.ansible`, set by path; see xref:languages/ansible.adoc#detection[What counts as Ansible].
 
 [[parsers]]
 == Treesitter parsers

@@ -6,7 +6,7 @@ NOTE: YAML has *no* `<localleader>` maps. There is no REPL to drive.
 
 == LSP
 
-Registered as `yamlls` in `lua/config/lsp.lua`, attaching automatically to `.yaml` and `.yml` buffers (not to `yaml.ansible`). These are the shared keymaps, identical in every LSP-backed language here.
+Registered as `yamlls` in `lua/config/lsp.lua`, attaching automatically to `.yaml` and `.yml` buffers (not to `yaml.ansible`; see the xref:languages/ansible-cheatsheet.adoc[Ansible cheatsheet]). These are the shared keymaps, identical in every LSP-backed language here.
 
 [cols=",,",options="header",]
 |===

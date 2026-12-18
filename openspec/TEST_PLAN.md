@@ -4910,3 +4910,130 @@ Same run as PU.4.
 
 - [ ] Same report as PU.1
 - [ ] The section renders on the published site
+
+## Change · add-ansible-support
+
+**Branch:** `feat/add-ansible-support`
+
+Ansible YAML gets the filetype `yaml.ansible`, set by path in `lua/config/ansible.lua` (role `tasks`/`handlers`/`defaults`/`vars`/`meta`, `playbooks/`, `group_vars/`, `host_vars/`, and any YAML beside an `ansible.cfg`). Treesitter highlights it with the `yaml` parser and keeps the runtime indent; conform formats it with `yamlfmt`. `ansiblels` attaches to it and runs Ansible and `ansible-lint` in the image pinned in `docker/ansible/image` (`ghcr.io/ansible/community-ansible-dev-tools:v26.11.1`), never pulling it (`pull.policy = "never"` plus `containerOptions = "--pull=never"`). The server is pinned in `mise/ansible.toml`; `make ansible` installs it and pulls the image. Docs: `languages/ansible.adoc`, `languages/ansible-cheatsheet.adoc`, nav entries, an Ansible row and section in Language Setup, a row in Code Intelligence, links from the YAML pages and `other/ansible.adoc`.
+
+**Prerequisites:**
+- `make install` run, so the Node pin from `mise/base.toml` is active; `make yaml` run, for `yamlfmt`.
+- Docker running (`docker info` answers).
+- A scratch project. The headless pass used `/tmp/ans-probe` and `/tmp/ans-ft`; recreate with:
+  ```sh
+  mkdir -p /tmp/ansv/proj/roles/web/{tasks,defaults,handlers,files} /tmp/ansv/proj/{playbooks,group_vars,docs} /tmp/ansv/proj/inventory/host_vars/devbox /tmp/ansv/ci/tasks
+  printf '[defaults]\nroles_path = roles\n' > /tmp/ansv/proj/ansible.cfg
+  printf -- '- name: Copy a file\n  ansible.builtin.copy:\n    src: a\n    dest: /tmp/b\n' > /tmp/ansv/proj/roles/web/tasks/main.yml
+  ```
+
+> Headless first pass 2026-12-18, on this WSL machine with Neovim 0.12.6 from the mise shim. Every Validate step below had a scripted equivalent that passed; the evidence is in `openspec/changes/add-ansible-support/tasks.md` groups 1 to 7. None of the boxes are ticked, because the scripted pass is not a substitute for walking them in a live session.
+
+### Prepare
+
+1. `git fetch origin && git checkout feat/add-ansible-support`
+2. `find . -name '*.lua' -print0 | xargs -0 luac -p` (expect no output).
+3. `make ansible`, then `make ansible` again, then `make doctor`.
+
+- [ ] Branch checked out, all Lua parses
+- [ ] The first `make ansible` ends with `ansible-language-server 26.6.0` verified through `~/.local/share/mise/shims` and the image present; the second installs and downloads nothing
+- [ ] `make doctor` lists `ansible-language-server 26.6.0`, `Ansible image present ghcr.io/ansible/community-ansible-dev-tools:v26.11.1` and `mise/ansible.toml  active`
+
+### Validate
+
+#### AN.1 — Detection by path
+
+1. Open each of these under `/tmp/ansv/proj` and run `:set filetype?`: `roles/web/tasks/main.yml`, `roles/web/defaults/main.yml`, `roles/web/handlers/main.yaml`, `group_vars/all.yml`, `inventory/host_vars/devbox/main.yml`, `playbooks/site.yml`.
+2. Open `/tmp/ansv/proj/site.yml` (beside `ansible.cfg`) and `/tmp/ansv/proj/docs/notes.yml`.
+3. Open `/tmp/ansv/proj/roles/web/files/x.yml`, `/tmp/ansv/ci/tasks/build.yml`, and this repository's `antora-playbook.yml`.
+
+- [ ] Every file in step 1 is `yaml.ansible`
+- [ ] Step 2: `site.yml` is `yaml.ansible`, `docs/notes.yml` is `yaml`
+- [ ] Every file in step 3 is `yaml`
+
+#### AN.2 — Modeline override
+
+1. Add `# vim: ft=yaml` as the last line of `roles/web/tasks/main.yml`, `:w`, `:e!`, `:set filetype?`. Remove the line again.
+
+- [ ] `filetype=yaml`
+
+#### AN.3 — Treesitter
+
+1. Open `roles/web/tasks/main.yml`. `:lua =vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil` and `:set indentexpr?`
+2. On the line `  ansible.builtin.copy:` press `o`.
+
+- [ ] Keys, values, strings and comments are highlighted as in a plain YAML file
+- [ ] Step 1 prints `true`, and `indentexpr=GetYAMLIndent(v:lnum)`
+- [ ] Step 2 puts the cursor at column 4
+
+#### AN.4 — Language server attaches
+
+1. Open `roles/web/tasks/main.yml` and wait a few seconds. `:lua =vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients({bufnr=0}))`
+2. While it is open, in a terminal: `docker ps --filter name=als_ --format '{{.Names}} {{.Mounts}}'` (run it a few times; the containers are short-lived).
+3. Open a plain `.yaml` file outside the project and list its clients the same way.
+
+- [ ] Step 1 lists `ansiblels` and not `yamlls`
+- [ ] `gd`, `K`, `gr`, `<leader>ca`, `[d`, `]d` are mapped in the buffer (`:nmap <buffer>`)
+- [ ] Step 2 shows `als_` containers mounting `/tmp/ansv/proj`
+- [ ] Step 3 lists `yamlls` and not `ansiblels`
+
+#### AN.5 — Hover, completion, lint
+
+1. In `roles/web/tasks/main.yml`, press `K` on `ansible.builtin.copy`.
+2. Add a new line under `dest: /tmp/b` indented to the same column, and press `<C-n>` in insert mode.
+3. Look at the `- name:` line's diagnostic with `<leader>e`.
+
+- [ ] Step 1 shows the `copy` module's documentation
+- [ ] Step 2 offers `mode` and `owner`, and not `src` or `dest`
+- [ ] Step 3 shows `risky-file-permissions`
+- [ ] Time to the first hover after opening the file, in a fresh session, is a few seconds (headless: 3.3 s warm, 6.0 s cold); record it
+
+#### AN.6 — No host Ansible
+
+1. `command -v ansible ansible-lint`
+
+- [ ] Neither is found, and AN.5 still passed
+
+#### AN.7 — Format on save
+
+1. Quit Neovim. Indent the options under `ansible.builtin.copy:` to 8 spaces in a copy of the task file, then start Neovim directly on that file and `:w`.
+
+- [ ] The options are reindented to 4 spaces
+- [ ] `:ConformInfo` lists `yamlfmt` as ready
+
+#### AN.8 — Missing server, missing image
+
+1. Move `~/.config/mise/conf.d/arcane-centaur-ansible.toml` aside, open the task file, `:w`, `:messages`. Move it back.
+2. Edit `docker/ansible/image` to `ghcr.io/ansible/community-ansible-dev-tools:v26.11.0` (not pulled), open the task file, wait 20 s, `:w`. Then `docker image ls ghcr.io/ansible/community-ansible-dev-tools`. Restore the file with `git checkout docker/ansible/image`.
+
+- [ ] Step 1: the file opens and saves; the only message is Neovim's `Client ansiblels quit with exit code 1`
+- [ ] Step 2: the file opens and saves, the server shows `Ansible-lint is not available...`, and no `v26.11.0` image appears
+
+#### AN.9 — Without Docker
+
+1. `make test-fresh TEST_TARGETS="install ansible"`
+
+- [ ] `make install` completes, then `make ansible` stops with `docker not found - Ansible runs in a container; run make docker for what to install` before installing anything
+
+> Measured 2026-12-18 (task 2.6): exactly this, `test-fresh` exit 2.
+
+#### AN.10 — Docs build
+
+1. `./docker/antora/run.sh antora-playbook.yml`
+2. Open `build/site/arcane-centaur/languages/ansible.html`, `ansible-cheatsheet.html`, and the Ansible row and section in `setup.html`.
+
+- [ ] No new warnings; both pages render, appear in the nav under Languages → Ansible, and every link in the Ansible section of Language Setup resolves
+
+### Raise PR & merge
+
+- [ ] Every box above is ticked
+- [ ] PR raised with an explicit `--title` (the branch has more than one commit)
+- [ ] Merged
+
+### Post-merge
+
+1. `git checkout main && git pull --rebase`, then `make doctor`.
+2. Once the docs workflow has deployed, open `languages/ansible.html`, `languages/ansible-cheatsheet.html` and the Ansible section of `languages/setup.html` on the published site.
+
+- [ ] Same Ansible lines as in Prepare
+- [ ] Both Ansible pages and the Ansible section of Language Setup render correctly on the published site
