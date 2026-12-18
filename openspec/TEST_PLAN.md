@@ -5026,6 +5026,8 @@ Ansible YAML gets the filetype `yaml.ansible`, set by path in `lua/config/ansibl
 
 ### Raise PR & merge
 
+> **Raised 2026-12-18 without the live walk, by decision:** the Validate boxes above stay unticked, and defects are opened as they are found in use. The headless pass recorded in `openspec/changes/add-ansible-support/tasks.md` is the only validation done.
+
 - [ ] Every box above is ticked
 - [ ] PR raised with an explicit `--title` (the branch has more than one commit)
 - [ ] Merged
