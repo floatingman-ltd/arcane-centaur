@@ -37,7 +37,7 @@ Left for later changes: an `ansible-lint --fix` keymap, an `ansible-doc` keymap,
 |---|---|
 | `lua/config/` | New filetype rules for `yaml.ansible`; `ansiblels` in `lsp.lua` |
 | `lua/plugins/treesitter.lua` | `yaml.ansible` in `HIGHLIGHT_FILETYPES` and `KEEP_RUNTIME_INDENT` |
-| `lua/plugins/conform.lua` | `yaml.ansible` in the `ft` lazy-load list, if measurement shows it is needed |
+| `lua/plugins/conform.lua` | `yaml.ansible` in the `ft` lazy-load list |
 | `mise/ansible.toml`, image pin file | New |
 | `Makefile` | `make ansible`; `make doctor` reports the server and the image |
 | Docs | Ansible guide and cheatsheet, nav, setup matrix, YAML guide, provisioning guide |

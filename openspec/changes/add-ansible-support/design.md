@@ -7,7 +7,7 @@ Measured on 2026-12-17 against this config as it stands (Neovim 0.12.6, a role t
 - **No detection.** A file at `roles/web/tasks/main.yml` opens as `yaml`.
 - **Treesitter does not start for `yaml.ansible`.** With the filetype set at detection, the `FileType` autocmd fires once, with the match `yaml.ansible`; the treesitter hook's `yaml` pattern does not match it, and `vim.treesitter.highlighter.active[buf]` is nil. `vim.treesitter.language.get_lang("yaml.ansible")` already returns `yaml`, so no `language.register` call is needed.
 - **The runtime YAML ftplugin, syntax and indent do apply**, because Neovim splits a dotted filetype for those: `shiftwidth` 2, `expandtab`, `commentstring` `# %s`, `indentexpr` `GetYAMLIndent(v:lnum)`.
-- **conform resolves `yaml.ansible` to the `yaml` entry**: `list_formatters_to_run` returned `yamlfmt`. Measured with conform already loaded; whether lazy.nvim's `ft = { "yaml" }` loads conform for a `yaml.ansible` buffer is not measured (task 1.2).
+- **conform resolves `yaml.ansible` to the `yaml` entry**: `list_formatters_to_run` returned `yamlfmt`, measured with conform already loaded. lazy.nvim does not load it for such a buffer on its own (D6).
 - **`nvim-lspconfig`'s `ansiblels`** defaults: `cmd = { "ansible-language-server", "--stdio" }`, filetypes `{ "yaml.ansible" }`, root markers `ansible.cfg` and `.ansible-lint`, `python.interpreterPath = "python"`, `executionEnvironment.enabled = false`, lint on with path `ansible-lint`.
 - **The image.** `ghcr.io/ansible/community-ansible-dev-tools:latest` pulled here is digest `sha256:27fa7152...`, created 2026-11-25, 2.06 GB. The registry's `v26.11.1` tag has the same digest, so the 2026-12-11 experiment ran against `v26.11.1`. The repository also publishes daily date tags (`20261217`) and commit tags.
 - **The server** is not installed on this host. `npm view @ansible/ansible-language-server version` prints `26.6.0`, the version the experiment used; mise's npm backend lists it.
@@ -67,17 +67,19 @@ settings = {
       containerEngine = "docker",
       image = <the pin, D4>,
       pull = { policy = "never" },
+      containerOptions = "--pull=never",
       volumeMounts = {},
     },
-    python = { interpreterPath = "" },
   },
 }
 ```
 
-- **`volumeMounts = {}`** works around a bug measured in server 26.6.0: its own default for this setting arrives as `{ default = [], description = ... }`, and enabling the execution environment then fails with `e is not iterable`. Neovim encodes an empty Lua table as `[]`. Drop it when a server release fixes the default.
-- **`pull.policy = "never"`.** The editor never downloads 2 GB on a buffer open; `make ansible` pulls the image (D5). **Unverified:** the setting's name and that `never` is accepted in 26.6.0. Task 1.3 checks it against the server's settings schema.
-- **`python.interpreterPath = ""`.** The default `python` names a host interpreter the execution environment does not use; the experiment ran with it empty. Whether empty is needed, or harmless, is measured in task 1.3.
-- **The mount.** The server mounts the workspace root at the same path inside and out (`-v <root>:<root> --workdir <root> --user=<uid>`), measured 2026-12-11. That is the identity mount `add-terraform-support` D4 needed a wrapper for. **Unmeasured:** what it mounts when no root marker is found and the client runs with no root. Task 1.4 measures it; if nothing useful is mounted, add `.git` as a fallback root marker.
+- **`volumeMounts = {}`** works around a bug in server 26.6.0: its settings code collapses a `{ default, description }` entry into its default only when the default is not an object, and this setting's default is `[]`, so it arrives as the whole entry. Enabling the execution environment then fails with `e is not iterable`. Neovim encodes an empty Lua table as `[]`. Drop it when a server release fixes the default.
+- **Never pull from the editor.** `pull.policy = "never"` stops the server's own `docker pull`. **Measured 2026-12-18 (task 1.3): that alone is not enough.** Every Ansible command runs as `docker run`, and Docker pulls a missing image on `run` by default, so opening a file with an absent tag downloaded it in the background. `containerOptions = "--pull=never"` is passed to every `docker run` the server makes and stops that. With both, an absent image gives no hover, completion or lint, and nothing downloads. `make ansible` pulls the image (D5).
+- **`python.interpreterPath` is left at `nvim-lspconfig`'s `python`.** With the execution environment on, the server's command runner ignores it and runs `python3` inside the container (measured from the 26.6.0 source, task 1.3).
+- **The mount.** The server mounts the workspace root at the same path inside and out (`-v <root>:<root>`, working directory `<root>`, `--user=<uid>`), measured 2026-12-11 and again 2026-12-18. That is the identity mount `add-terraform-support` D4 needed a wrapper for. **Measured 2026-12-18 with no root marker:** the client runs with no root, and the server mounts the file's own directory instead; hover, completion and lint all work. No `.git` fallback root is added. The cost is that lint sees only that directory, so rules that look across a whole role need an `ansible.cfg` or `.ansible-lint` at the project root.
+- **Start-up cost** (task 1.5, headless, from opening the file): cold, lint at 4.5 s and hover at 6.0 s; warm, hover at 3.3 s and lint at 4.0 s.
+- **Known log noise.** Every start logs `Invalid ansible.executionEnvironment.containerOptions: contains disallowed shell metacharacters`. The server checks its own internal command strings with the same function and reports a failure under that name; it is not caused by the setting above, and hover, completion and lint still answer.
 
 *Alternative rejected - wrapper scripts on `PATH` (option B in `ideas.md`).* Not needed once the experiment showed the execution environment working, and it would make `ansible-doc` lookups and collections this config's problem.
 
@@ -106,14 +108,14 @@ The pin is one line in `docker/ansible/image`. `lua/config/lsp.lua` reads it at 
 
 ### D6 - Formatting reuses the `yaml` entry
 
-conform already resolves `yaml.ansible` to `yamlfmt` (measured). If lazy.nvim's `ft` list does not load conform for a `yaml.ansible` buffer (task 1.2), add `yaml.ansible` to that list. `formatters_by_ft` gets no new entry.
+conform already resolves `yaml.ansible` to `yamlfmt` (measured). lazy.nvim's `ft = { "yaml" }` does **not** load conform for a buffer whose filetype is `yaml.ansible` (measured 2026-12-18, task 1.2), so `yaml.ansible` is added to conform's `ft` list. `formatters_by_ft` gets no new entry.
 
 ## Risks / Trade-offs
 
 - **[Risk] A YAML file is detected as Ansible when it is not.** → It loses `yamlls` and its schema checks. The rules are narrow (D1), and a modeline overrides them. The `ansible.cfg` rule is the broadest: any YAML file beside an `ansible.cfg` counts, including a CI file kept at that root.
 - **[Risk] The server's execution-environment settings change between releases.** → The server is pinned. The `volumeMounts` workaround is commented with the version that needs it.
-- **[Risk] Docker is not running.** → The server starts and logs that the execution environment failed; editing is not blocked, and plain YAML is unaffected. Measured in task 1.5.
-- **[Trade-off] 2.06 GB of disk** for the image, and the server starts a long-lived container and copies module and plugin trees out of it on start-up. The start-up cost is measured in task 1.5.
+- **[Risk] Docker is not running.** → Measured (task 1.5): the client starts and stays attached, with no hover, completion or lint; editing and saving are not blocked, and plain YAML is unaffected.
+- **[Trade-off] 2.06 GB of disk** for the image, and the server starts a long-lived container and copies module and plugin trees out of it on start-up. Measured (task 1.5): the first hover arrives 6.0 s after opening a file cold and 3.3 s warm.
 - **[Trade-off] Lint coverage is `ansible-lint`'s.** The experiment found a misspelt `destination:` on `copy` unflagged by lint itself. Hover and completion still list the real options.
 
 ## Migration Plan
@@ -122,4 +124,4 @@ None for existing files except those the new rules detect as Ansible, which move
 
 ## Open Questions
 
-None blocking. Task group 1 measures the four unverified points above (D3 pull policy and interpreter path, D3 no-root mount, D6 lazy-loading, D5 start-up cost and no-Docker behaviour) before anything is built on them.
+None. Task group 1 measured the points this design left open on 2026-12-17; the results are in D3 and D6.
