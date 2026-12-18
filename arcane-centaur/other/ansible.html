@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Untitled :: Arcane Centaur Docs</title>
+    <link rel="canonical" href="https://floatingman-ltd.github.io/arcane-centaur/arcane-centaur/other/ansible.html">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="../../_/css/site.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://floatingman-ltd.github.io/arcane-centaur">Arcane Centaur Docs</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#">Home</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Products</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Product A</a>
+            <a class="navbar-item" href="#">Product B</a>
+            <a class="navbar-item" href="#">Product C</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Services</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Service A</a>
+            <a class="navbar-item" href="#">Service B</a>
+            <a class="navbar-item" href="#">Service C</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="#">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="arcane-centaur" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Arcane Centaur</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../getting-started.html">Getting Started</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Languages</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../languages/setup.html">Language Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">.NET</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lisp Family</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp.html">Lisp / Clojure / Scheme / Fennel</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp-cheatsheet.html">Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet.html">Janet Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet-cheatsheet.html">Janet Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Haskell</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lua</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">YAML</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/yaml.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/yaml-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Ansible</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/ansible.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/ansible-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Editor Core</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/editing.html">Editing Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/navigation.html">Navigation Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/code-intelligence.html">Code Intelligence Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Git</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/vim-fugitive.html">vim-fugitive</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/gitsigns.html">gitsigns</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/diffview.html">diffview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/lazygit.html">LazyGit</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/clipboard.html">Clipboard</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI &amp; Automation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools.html">AI Tools Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools-cheatsheet.html">AI Tools Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/agent-driven-workflow.html">Agent-Driven Workflow</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Content Creation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown.html">Markdown Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown-cheatsheet.html">Markdown Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc.html">AsciiDoc Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc-cheatsheet.html">AsciiDoc Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/diagrams.html">Diagrams &amp; PlantUML</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/presentations.html">Presentations (MARP)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest.html">REST / HTTP Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest-cheatsheet.html">REST Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Project Tooling</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/jira.html">Jira Integration</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/confluence.html">Confluence Publishing</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Other</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="architecture.html">Architecture</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="extensions.html">Extensions</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="remote-sessions-intro.html">Remote Sessions: an Introduction</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="terminals-ssh-tmux-mosh.html">Terminals, SSH, tmux and mosh</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="remote-editing-setup.html">Remote Editing Setup</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <a class="nav-link" href="ansible.html">Ansible</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="incus.html">Incus</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="contributing.html">Contributing to Docs</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="jira-project-map.html">Jira Project Map</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Arcane Centaur</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Arcane Centaur</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Arcane Centaur</a></li>
+    <li>Other</li>
+    <li><a href="ansible.html">Ansible</a></li>
+  </ul>
+</nav>
+<div class="edit-this-page"><a href="file:///antora/docs/modules/ROOT/pages/other/ansible.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<div class="sect1">
+<h2 id="_ansible_guide"><a class="anchor" href="#_ansible_guide"></a>Ansible Guide</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>How to use Ansible to hold a machine&#8217;s configuration as code, for someone who has not used it. Ansible is one way to provision a host for this config: a role can run this repository&#8217;s <code>make install</code>, and the Makefile stays the record of the editor&#8217;s versions. The host can be a per-language development box in a container - see <a href="incus.html" class="xref page">Incus</a>. For editing playbooks and roles in this config, with completion, module documentation and lint, see <a href="../languages/ansible.html" class="xref page">Working with Ansible</a>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Written 2026-12-17 from general knowledge, not from reading the documentation that day.</strong> Where a detail is uncertain, it says so. Check it against <code>ansible-doc</code> and the <a href="https://docs.ansible.com/">Ansible documentation</a> the first time it is used, then correct this page.</p>
+</div>
+<div class="paragraph">
+<p><strong>Quick navigation</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#what-it-is">What it is</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Described state, no agent, no server</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#the-parts">The parts</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inventory, playbook, play, task, module, role</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#every-day">Every day</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The commands, in the order they are run</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#writing-a-role">Writing a role</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Modules over commands, idempotence</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#things-that-bite">Things that bite</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lookups, <code>~</code>, <code>--check</code>, YAML quoting</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#new-machine">Setting up a new machine</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The checklist, in order</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-it-is"><a class="anchor" href="#what-it-is"></a>What it is</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ansible applies a described state to a machine. A <strong>playbook</strong> lists what should be true, for example "this package is installed", "this file holds these bytes" or "this repository is checked out at this commit". Ansible checks each item and changes only what differs.</p>
+</div>
+<div class="paragraph">
+<p>It has no agent and no server. It runs on one machine, the <strong>control machine</strong>, and works on the target over SSH, or directly when the target is the same machine (<code>ansible_connection: local</code>). Over SSH it copies a module to the target, runs it and reads the result, so the target needs only SSH and Python. It is a Red Hat (IBM) project, but the command-line tool needs no account and calls no vendor service.</p>
+</div>
+<div class="paragraph">
+<p><strong>A task run twice should change nothing the second time.</strong> That is the test of a correct role, called <em>idempotence</em>. A run reports <code>changed=0</code> when the machine already matches the description.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-parts"><a class="anchor" href="#the-parts"></a>The parts</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Part</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Inventory</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The list of hosts, their groups and per-host variables</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inventory.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Playbook</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A file of one or more plays</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;host&gt;.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Play</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which hosts, as whom (<code>become</code>), and which roles or tasks to run</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A top-level <code>- hosts:</code> entry in a playbook</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Task</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One call to one module with its arguments</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each <code>- name:</code> under a role&#8217;s <code>tasks/main.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Module</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The code that does the work: <code>apt</code>, <code>copy</code>, <code>file</code>, <code>git</code>, <code>command</code>, <code>blockinfile</code>, <code>known_hosts</code> and so on. <code>ansible.builtin.*</code> ship with Ansible itself</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ansible-doc ansible.builtin.apt</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Role</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A reusable folder of tasks, defaults and files, applied to any host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>roles/&lt;name&gt;/</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Defaults</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A role&#8217;s variables at the lowest priority, so the inventory or play can override them</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>roles/&lt;name&gt;/defaults/main.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Facts</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What Ansible reads about a host at the start of a play: OS, architecture, <code>ansible_env.HOME</code> and so on</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ansible &lt;host&gt; -m ansible.builtin.setup</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Lookup</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A plugin that reads a value <em>on the control machine</em> at run time: a file, an environment variable, a password manager item</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lookup('env', 'HOME')</code>, <code>lookup('ansible.builtin.file', &#8230;&#8203;)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>become</code></strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Run the task as root through <code>sudo</code>. <code>-K</code> makes Ansible ask for the sudo password once at the start</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every play that installs packages</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>An <code>ansible.cfg</code> in the directory the commands run from sets the defaults for that directory: the inventory, the roles path and the Python interpreter on the target.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-ini hljs" data-lang="ini">[defaults]
+inventory = inventory.yml
+roles_path = roles
+interpreter_python = /usr/bin/python3
+callback_result_format = yaml
+retry_files_enabled = false</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="every-day"><a class="anchor" href="#every-day"></a>Every day</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Run from the directory that holds <code>ansible.cfg</code>, so it is picked up.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">ansible-playbook site.yml --syntax-check         # parse only, touches nothing
+ansible-playbook site.yml --list-tasks           # what would run, in order
+ansible-playbook site.yml -K --check --diff      # dry run: what would change, with file diffs
+ansible-playbook site.yml -K --diff              # the real run
+ansible-playbook site.yml -K --diff              # again - expect changed=0</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><code>--check --diff</code> comes first, every time.</strong> <code>--check</code> asks every module "what would you change?" without changing it. <code>--diff</code> prints the before and after of every file it would write.</p>
+</li>
+<li>
+<p><strong><code>-K</code></strong> (<code>--ask-become-pass</code>) prompts for the sudo password before the run starts. Without it, a <code>become</code> task fails waiting for a password.</p>
+</li>
+<li>
+<p><strong><code>--limit &lt;host&gt;</code></strong> narrows a run to one host or group.</p>
+</li>
+<li>
+<p><strong><code>--start-at-task "&lt;name&gt;"</code></strong> resumes a failed run at a named task, not from the top. It skips any `register`ed results that later tasks need, so it is only safe for tasks that stand alone.</p>
+</li>
+<li>
+<p><strong><code>-v</code>, <code>-vv</code>, <code>-vvv</code></strong> show more each time: the module&#8217;s return values, then the SSH and connection detail.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The summary line at the end, the <strong>play recap</strong>, shows <code>ok</code>, <code>changed</code>, <code>unreachable</code>, <code>failed</code>, <code>skipped</code> and so on, per host. It is the line to keep from a run.</p>
+</div>
+<div class="paragraph">
+<p>Smaller tools:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">ansible-inventory --graph                      # the inventory as a tree of groups and hosts
+ansible-inventory --host &lt;host&gt;                # every variable one host ends up with
+ansible &lt;host&gt; -m ansible.builtin.ping         # can Ansible reach it over SSH and run Python
+ansible-doc ansible.builtin.blockinfile        # a module's arguments and examples, offline
+ansible-doc -l | less                          # every module installed</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_where_to_get_it"><a class="anchor" href="#_where_to_get_it"></a>Where to get it</h3>
+<div class="paragraph">
+<p>Ubuntu and Debian carry two packages: <code>ansible-core</code> (the engine and <code>ansible.builtin</code>) and <code>ansible</code> (the engine plus the community collections, such as <code>community.general</code>). The distribution&#8217;s <code>ansible</code> package brings the collections without fetching anything from Galaxy or pip. On Ubuntu 24.04, read 2026-12-17 with <code>apt-cache policy</code>, the candidates in <code>universe</code> were <code>ansible 9.2.0+dfsg-0ubuntu5</code> and <code>ansible-core 2.16.3-0ubuntu2</code>.</p>
+</div>
+<div class="paragraph">
+<p>Ansible is installed on the host, not run from a container. That is a deliberate exception: this config runs the tools it operates in containers (see <a href="../getting-started.html#docker-containers" class="xref page">Docker Containers</a>), but a playbook run from a container with <code>ansible_connection: local</code> configures the container, not the host.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="writing-a-role"><a class="anchor" href="#writing-a-role"></a>Writing a role</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The skeleton is two files: <code>roles/&lt;name&gt;/tasks/main.yml</code> and <code>roles/&lt;name&gt;/defaults/main.yml</code>. Add <code>files/</code> for anything copied as-is. Then:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Prefer a module to <code>command</code> or <code>shell</code>.</strong> A module knows whether it changed something; a command always reports <code>changed</code>. Where a command is unavoidable, it carries one of these:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>changed_when:</code> matched against its output;</p>
+</li>
+<li>
+<p><code>creates:</code> naming a file it makes;</p>
+</li>
+<li>
+<p><code>changed_when: false</code> if it only reads.</p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>A read-only command gets <code>check_mode: false</code></strong> so it still runs under <code>--check</code> and the tasks after it have something to work with.</p>
+</li>
+<li>
+<p><strong>Write a file whole with <code>copy</code> and <code>content:</code></strong>, so the file in the repository is the file on the host. Use <code>blockinfile</code> only for a file other things also write, such as <code>~/.bashrc</code>; it manages one marked block and leaves the rest alone.</p>
+</li>
+<li>
+<p><strong>Pin what is fetched</strong>: a git commit, not a branch; a package from the distribution&#8217;s archive, not "latest" from a vendor script.</p>
+</li>
+<li>
+<p><strong>A role that runs a tool&#8217;s own installer does not restate that tool&#8217;s pins.</strong> A role that clones this repository and runs <code>make install</code> leaves the versions to <code>mise/*.toml</code> and the Makefile.</p>
+</li>
+<li>
+<p><strong>Name every task</strong> in plain words. The name is what the run prints and what <code>--start-at-task</code> matches.</p>
+</li>
+<li>
+<p><strong>Re-run and expect <code>changed=0</code>.</strong> A task that changes on every run is a bug in the role, not in the machine.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="things-that-bite"><a class="anchor" href="#things-that-bite"></a>Things that bite</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Lookups run on the control machine, not the target.</strong> <code>lookup('env', 'HOME')</code> and <code>lookup('file', &#8230;&#8203;)</code> read the machine running <code>ansible-playbook</code>. That is right for reading the operator&#8217;s public key to install on a target. It is wrong for a path on the target; use the facts for that, for example <code>ansible_env.HOME</code>.</p>
+</li>
+<li>
+<p><strong><code>~</code> is not expanded everywhere.</strong> A module argument usually expands it on the target; a lookup or an inventory variable may not. Use <code>lookup('env', 'HOME')</code> in the inventory.</p>
+</li>
+<li>
+<p><strong><code>--check</code> cannot see past a change it did not make.</strong> If task 3 installs a package and task 4 configures it, the check run fails or skips task 4, because the package is not there. Expected on a first check; the real run then shows whether it was only that. A play that connects to a host an earlier play creates cannot be checked until that host exists.</p>
+</li>
+<li>
+<p><strong>A role&#8217;s defaults are not visible to another role.</strong> A variable from one role&#8217;s defaults is undefined in a play that applies only another role. Each role defines what it uses.</p>
+</li>
+<li>
+<p><strong><code>become: true</code> changes the home directory.</strong> A task run as root writes to <code>/root</code> unless a path is given. A task that must land in the user&#8217;s home sets <code>become: false</code>.</p>
+</li>
+<li>
+<p><strong>YAML quoting.</strong> A value starting with <code>{{</code> must be quoted. <code>yes</code>, <code>no</code>, <code>on</code> and <code>off</code> unquoted may be read as booleans. File modes go in quotes, <code>"0644"</code>; unquoted, a mode can be read as a decimal number.</p>
+</li>
+<li>
+<p><strong>The first SSH connection to a new host</strong> stops on an unknown host key. Write the key into <code>known_hosts</code> from a trusted path first, for example by reading it from the host&#8217;s console, so the check stays on, not turned off.</p>
+</li>
+<li>
+<p><strong>A run over SSH makes several round trips per task</strong>, which is slow over a high-latency link. SSH <code>ControlPersist</code> and Ansible&#8217;s <code>pipelining = true</code> cut them.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="new-machine"><a class="anchor" href="#new-machine"></a>Setting up a new machine</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In order; each step needs the one before. Keep each step&#8217;s output.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>The package.</strong> <code>apt-cache policy ansible</code>, then <code>sudo apt-get install -y ansible</code>, then <code>ansible --version</code>. It prints the core version and the Python it uses; record both.</p>
+</li>
+<li>
+<p><strong>The repository</strong> holding the playbooks, cloned where the playbook will run. A machine that is only a target needs no clone, only SSH and <code>python3</code>.</p>
+</li>
+<li>
+<p><strong>The inventory entry.</strong> Add the host to <code>inventory.yml</code>, with <code>ansible_connection: local</code> if it configures itself, or <code>ansible_host</code> and <code>ansible_user</code> if it is reached over SSH. Check it with <code>ansible-inventory --host &lt;name&gt;</code>.</p>
+</li>
+<li>
+<p><strong>A playbook for it</strong>, <code>&lt;name&gt;.yml</code>, with a header comment naming the machine. Start with roles that already exist.</p>
+</li>
+<li>
+<p><strong>Prove it parses.</strong> <code>ansible-playbook &lt;name&gt;.yml --syntax-check</code>, then <code>--list-tasks</code>.</p>
+</li>
+<li>
+<p><strong>The check run</strong>, <code>-K --check --diff</code>. Read every diff before going on.</p>
+</li>
+<li>
+<p><strong>The real run</strong>, <code>-K --diff</code>.</p>
+</li>
+<li>
+<p><strong>The second real run.</strong> Every task should report <code>ok</code> or <code>skipped</code>, with <code>changed=0</code> in the recap. Anything else is fixed in the role before the machine is called configured.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>

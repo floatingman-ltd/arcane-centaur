@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Untitled :: Arcane Centaur Docs</title>
+    <link rel="canonical" href="https://floatingman-ltd.github.io/arcane-centaur/arcane-centaur/languages/ansible.html">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="../../_/css/site.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://floatingman-ltd.github.io/arcane-centaur">Arcane Centaur Docs</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#">Home</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Products</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Product A</a>
+            <a class="navbar-item" href="#">Product B</a>
+            <a class="navbar-item" href="#">Product C</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Services</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Service A</a>
+            <a class="navbar-item" href="#">Service B</a>
+            <a class="navbar-item" href="#">Service C</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="#">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="arcane-centaur" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Arcane Centaur</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../getting-started.html">Getting Started</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Languages</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="setup.html">Language Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">.NET</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="dotnet.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="dotnet-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lisp Family</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lisp.html">Lisp / Clojure / Scheme / Fennel</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lisp-cheatsheet.html">Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="janet.html">Janet Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="janet-cheatsheet.html">Janet Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Haskell</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="haskell.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="haskell-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lua</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lua.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lua-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">YAML</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="yaml.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="yaml-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Ansible</span>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="ansible.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="ansible-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Editor Core</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/editing.html">Editing Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/navigation.html">Navigation Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/code-intelligence.html">Code Intelligence Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Git</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/vim-fugitive.html">vim-fugitive</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/gitsigns.html">gitsigns</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/diffview.html">diffview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/lazygit.html">LazyGit</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/clipboard.html">Clipboard</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI &amp; Automation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools.html">AI Tools Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools-cheatsheet.html">AI Tools Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/agent-driven-workflow.html">Agent-Driven Workflow</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Content Creation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown.html">Markdown Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown-cheatsheet.html">Markdown Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc.html">AsciiDoc Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc-cheatsheet.html">AsciiDoc Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/diagrams.html">Diagrams &amp; PlantUML</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/presentations.html">Presentations (MARP)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest.html">REST / HTTP Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest-cheatsheet.html">REST Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Project Tooling</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/jira.html">Jira Integration</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/confluence.html">Confluence Publishing</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Other</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/architecture.html">Architecture</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/extensions.html">Extensions</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/remote-sessions-intro.html">Remote Sessions: an Introduction</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/terminals-ssh-tmux-mosh.html">Terminals, SSH, tmux and mosh</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/remote-editing-setup.html">Remote Editing Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/ansible.html">Ansible</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/incus.html">Incus</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/contributing.html">Contributing to Docs</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../other/jira-project-map.html">Jira Project Map</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Arcane Centaur</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Arcane Centaur</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Arcane Centaur</a></li>
+    <li>Languages</li>
+    <li>Ansible</li>
+    <li><a href="ansible.html">Guide</a></li>
+  </ul>
+</nav>
+<div class="edit-this-page"><a href="file:///antora/docs/modules/ROOT/pages/languages/ansible.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<div class="sect1">
+<h2 id="_working_with_ansible"><a class="anchor" href="#_working_with_ansible"></a>Working with Ansible</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This configuration supports <strong>writing</strong> Ansible playbooks and roles: module and option completion, module documentation on hover, syntax checks and <code>ansible-lint</code> diagnostics, plus the YAML highlighting and format-on-save every YAML file gets. Ansible and <code>ansible-lint</code> run inside a pinned container image, so the machine needs Docker but no Ansible and no Python for them. Nothing here runs a playbook or connects to a host; for that, see <a href="../other/ansible.html" class="xref page">the Ansible provisioning guide</a>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Quick navigation</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#quick-start">Quick Start</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Open a task file and start editing</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#detection">What counts as Ansible</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which files get <code>yaml.ansible</code>, and how to override it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#lsp">LSP</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The language server and its container</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#formatting">Formatting</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yamlfmt on save, as for plain YAML</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#troubleshooting">Troubleshooting</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Slow first hover, no diagnostics, misleading messages</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#not-covered">Not covered</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Running playbooks, Jinja, lint fixes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#prerequisites">Prerequisites</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Docker and <code>make ansible</code></p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="quick-start"><a class="anchor" href="#quick-start"></a>Quick Start</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Open a file Ansible reads</strong>, such as a role&#8217;s task file:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">nvim roles/web/tasks/main.yml</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>Wait a few seconds for the first answer.</strong> The server starts containers on open; measured, the first hover arrived 3.3 s after opening a file and lint about 4 s, or 6.0 s and 4.5 s when no server container had run before.</p>
+</li>
+<li>
+<p><strong>Use the LSP keymaps</strong> (the full list is in the <a href="../editor/code-intelligence.html" class="xref page">Code Intelligence cheatsheet</a>):</p>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Keys</th>
+<th class="tableblock halign-left valign-top">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>K</code> on a module name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The module&#8217;s documentation</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;C-n&gt;</code> on a new option line, in insert mode</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The module&#8217;s options, leaving out the ones already set</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>&lt;leader&gt;e</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Show the diagnostic on this line (lint rule and message)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>]d</code> / <code>[d</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Next / previous diagnostic</p></td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Format on save.</strong> <code>yamlfmt</code> runs when you write the file, the same as for plain YAML. Manual format: <code>&lt;leader&gt;f</code>.</p>
+</li>
+</ol>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="detection"><a class="anchor" href="#detection"></a>What counts as Ansible</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Neovim has no Ansible detection of its own, so <code>lua/config/ansible.lua</code> sets the filetype <code>yaml.ansible</code> on a <code>.yml</code> or <code>.yaml</code> file when any of these holds:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Where the file is</th>
+<th class="tableblock halign-left valign-top">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In a role&#8217;s <code>tasks</code>, <code>handlers</code>, <code>defaults</code>, <code>vars</code> or <code>meta</code> directory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>roles/web/tasks/main.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Under a <code>playbooks</code> directory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>playbooks/site.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Under <code>group_vars</code> or <code>host_vars</code>, at any depth</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>inventory/host_vars/devbox/main.yml</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In a directory that also holds an <code>ansible.cfg</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>site.yml</code>, <code>inventory.yml</code> at a project root</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Everything else stays <code>yaml</code>, and gets <code>yamlls</code> and its schema checks instead. Two cases are left out on purpose:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>A file name containing <code>playbook</code>.</strong> <code>antora-playbook.yml</code>, which builds this documentation site, is not Ansible.</p>
+</li>
+<li>
+<p><strong>A <code>tasks</code> directory outside a role,</strong> such as <code>ci/tasks/build.yml</code>. The name is too common.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The <code>ansible.cfg</code> rule checks only the file&#8217;s own directory. A YAML file one level below the project root, <code>docs/notes.yml</code> say, stays <code>yaml</code>.</p>
+</div>
+<div class="paragraph">
+<p><strong>To override detection for one file,</strong> add a modeline as the last line:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># vim: ft=yaml.ansible</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or <code>ft=yaml</code> to turn it off. Check what a buffer got with <code>:set filetype?</code>.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="lsp"><a class="anchor" href="#lsp"></a>LSP</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ansiblels</code> (<code>ansible-language-server</code>) is configured in <code>lua/config/lsp.lua</code> and attaches to <code>yaml.ansible</code> buffers only. <code>yamlls</code> does not attach to them, so an Ansible buffer has one language server.</p>
+</div>
+<div class="paragraph">
+<p><strong>Ansible runs in a container.</strong> The server&#8217;s execution-environment setting is on and points at the image pinned in <code>docker/ansible/image</code> (<code>ghcr.io/ansible/community-ansible-dev-tools:v26.11.1</code>). Each Ansible command the server needs, <code>ansible-config</code>, <code>ansible-lint</code> and so on, runs in a short-lived container named <code>als_&lt;id&gt;</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It mounts the project at the <strong>same path</strong> inside and out, and runs as your user, so paths in diagnostics are your paths and nothing it writes is owned by root.</p>
+</li>
+<li>
+<p>The project is the nearest directory above the file holding an <code>ansible.cfg</code> or <code>.ansible-lint</code>. With neither, only the file&#8217;s own directory is mounted. Lint then sees that directory alone, so add an <code>ansible.cfg</code> at the project root for rules that look across a whole role.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A longer-running container named after the image holds the module documentation the server copies out for hover and completion. All of them stop when Neovim exits.</p>
+</div>
+<div class="paragraph">
+<p><strong>The editor never downloads the image.</strong> It is 2.06 GB, so <code>make ansible</code> pulls it, and both the server&#8217;s own pull and Docker&#8217;s automatic pull on <code>docker run</code> are switched off. A missing image means no hover, completion or lint, not a surprise download.</p>
+</div>
+<div class="paragraph">
+<p>Verify the server is attached with:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-vim hljs" data-lang="vim">:lua =vim.lsp.get_clients({bufnr=0})</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>and watch its containers with <code>docker ps --filter name=als_</code> while a file is open.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="formatting"><a class="anchor" href="#formatting"></a>Formatting</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ansible files are formatted exactly as plain YAML: <code>yamlfmt</code> through conform.nvim on every save, changing layout only. The options, and a project&#8217;s own <code>.yamlfmt</code>, are described in <a href="yaml.html#formatting" class="xref page">YAML Formatting</a>.</p>
+</div>
+<div class="paragraph">
+<p>Indentation and highlighting are also YAML&#8217;s: treesitter highlights with the <code>yaml</code> parser, and indenting is Neovim&#8217;s runtime <code>GetYAMLIndent(v:lnum)</code>.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="troubleshooting"><a class="anchor" href="#troubleshooting"></a>Troubleshooting</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Symptom</th>
+<th class="tableblock halign-left valign-top">Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No hover or diagnostics for several seconds after opening</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Normal: the server starts its containers first. About 3 s, 6 s the first time.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Ansible-lint is not available. Kindly check the path or disable validation using ansible-lint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pinned image is not on this machine. Run <code>make ansible</code>. The message is the server&#8217;s; <code>ansible-lint</code> is never installed on the host.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Client ansiblels quit with exit code 1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ansible-language-server</code> is not installed, or its pin is not active. Run <code>make ansible</code>, then <code>make doctor</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nothing at all, and no message</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Docker is not running. <code>docker info</code> should answer.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Invalid ansible.executionEnvironment.containerOptions: contains disallowed shell metacharacters</code> in the LSP log (<code>:lua =vim.lsp.log.get_filename()</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Logged on every start by server 26.6.0, whatever the setting holds: the server checks its own command strings with the same function and reports under that name. Hover, completion and lint still work.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A file is plain YAML when it should be Ansible, or the reverse</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See <a href="#detection">What counts as Ansible</a>; override with a modeline.</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="not-covered"><a class="anchor" href="#not-covered"></a>Not covered</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Running anything:</strong> no <code>ansible-playbook</code>, <code>--check</code>, <code>ansible-console</code> or vault editing from the editor, and no inventory or SSH secrets in a container. Run playbooks from a terminal, as in <a href="../other/ansible.html" class="xref page">the provisioning guide</a>.</p>
+</li>
+<li>
+<p><strong>Jinja:</strong> <code>{{ var }}</code> inside a YAML string highlights as a plain string, and <code>*.j2</code> templates get no Jinja highlighting.</p>
+</li>
+<li>
+<p><strong>Lint fixes:</strong> there is no keymap for <code>ansible-lint --fix</code> yet, and none for <code>ansible-doc</code>; hover covers module documentation.</p>
+</li>
+<li>
+<p><strong>Every typo:</strong> lint coverage is <code>ansible-lint&#8217;s own. A misspelt option on `ansible.builtin.copy</code>, <code>destination:</code> for <code>dest:</code>, is not flagged; completion still lists the real names.</p>
+</li>
+</ul>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="prerequisites"><a class="anchor" href="#prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ansible-specific tools only. Base requirements are in <a href="../getting-started.html" class="xref page">Getting Started</a>; the cross-language view is in <a href="setup.html#ansible" class="xref page">Language Setup</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 34%;">
+<col style="width: 33%;">
+<col style="width: 33%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+<th class="tableblock halign-left valign-top">Install hint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Docker</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Runs Ansible and <code>ansible-lint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../getting-started.html#docker" class="xref page">Getting Started: Docker</a>; <code>make docker</code> checks it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ansible-language-server</code> 26.6.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">LSP: completion, hover, diagnostics</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make ansible</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ghcr.io/ansible/community-ansible-dev-tools:v26.11.1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ansible-core</code> 2.22.0, <code>ansible-lint</code> 26.11.1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make ansible</code> (2.06 GB, pulled once)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>yamlfmt</code> 0.21.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Format-on-save</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make yaml</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>All are missing-tolerant: without them an Ansible file opens and saves normally, as described under <a href="#troubleshooting">Troubleshooting</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="_setup"><a class="anchor" href="#_setup"></a>Setup</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">make install   # once per machine: the base toolchain, including the Node the server runs on
+make yaml      # yamlfmt, shared with plain YAML
+make ansible   # the server, and the image if it is not already pulled
+make doctor    # ansible-language-server 26.6.0, "Ansible image present", mise/ansible.toml active</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>make ansible</code> stops before installing anything if the Node pinned in <code>mise/base.toml</code> is not active (run <code>make install</code> first) or if Docker is missing or not running (it names <code>make docker</code>). Re-running it downloads nothing.</p>
+</div>
+<div class="paragraph">
+<p>The server is pinned in <code>mise/ansible.toml</code> and comes from npm through mise&#8217;s <code>npm:</code> backend. The image is pinned by version tag in <code>docker/ansible/image</code>, which <code>lua/config/lsp.lua</code> and the <code>Makefile</code> both read, so a bump is one edit there followed by <code>make ansible</code>. <code>make outdated</code> and <code>make update</code> do not cover the image tag.</p>
+</div>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>

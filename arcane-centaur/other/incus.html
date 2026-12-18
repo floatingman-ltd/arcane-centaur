@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Untitled :: Arcane Centaur Docs</title>
+    <link rel="canonical" href="https://floatingman-ltd.github.io/arcane-centaur/arcane-centaur/other/incus.html">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="../../_/css/site.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://floatingman-ltd.github.io/arcane-centaur">Arcane Centaur Docs</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#">Home</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Products</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Product A</a>
+            <a class="navbar-item" href="#">Product B</a>
+            <a class="navbar-item" href="#">Product C</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Services</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Service A</a>
+            <a class="navbar-item" href="#">Service B</a>
+            <a class="navbar-item" href="#">Service C</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="#">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="arcane-centaur" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Arcane Centaur</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../getting-started.html">Getting Started</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Languages</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../languages/setup.html">Language Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">.NET</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lisp Family</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp.html">Lisp / Clojure / Scheme / Fennel</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp-cheatsheet.html">Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet.html">Janet Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet-cheatsheet.html">Janet Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Haskell</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lua</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">YAML</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/yaml.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/yaml-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Ansible</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/ansible.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/ansible-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Editor Core</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/editing.html">Editing Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/navigation.html">Navigation Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/code-intelligence.html">Code Intelligence Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Git</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/vim-fugitive.html">vim-fugitive</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/gitsigns.html">gitsigns</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/diffview.html">diffview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/lazygit.html">LazyGit</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/clipboard.html">Clipboard</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI &amp; Automation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools.html">AI Tools Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools-cheatsheet.html">AI Tools Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/agent-driven-workflow.html">Agent-Driven Workflow</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Content Creation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown.html">Markdown Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown-cheatsheet.html">Markdown Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc.html">AsciiDoc Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc-cheatsheet.html">AsciiDoc Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/diagrams.html">Diagrams &amp; PlantUML</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/presentations.html">Presentations (MARP)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest.html">REST / HTTP Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest-cheatsheet.html">REST Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Project Tooling</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/jira.html">Jira Integration</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/confluence.html">Confluence Publishing</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Other</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="architecture.html">Architecture</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="extensions.html">Extensions</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="remote-sessions-intro.html">Remote Sessions: an Introduction</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="terminals-ssh-tmux-mosh.html">Terminals, SSH, tmux and mosh</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="remote-editing-setup.html">Remote Editing Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="ansible.html">Ansible</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <a class="nav-link" href="incus.html">Incus</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="contributing.html">Contributing to Docs</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="jira-project-map.html">Jira Project Map</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Arcane Centaur</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Arcane Centaur</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Arcane Centaur</a></li>
+    <li>Other</li>
+    <li><a href="incus.html">Incus</a></li>
+  </ul>
+</nav>
+<div class="edit-this-page"><a href="file:///antora/docs/modules/ROOT/pages/other/incus.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<div class="sect1">
+<h2 id="_incus_guide"><a class="anchor" href="#_incus_guide"></a>Incus Guide</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>How to use Incus to hold one development box per language, each with its own toolchain and this Neovim config, for someone who has not used it. A box is built by hand or, better, by an Ansible role - see <a href="ansible.html" class="xref page">Ansible</a>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Written 2026-12-16 from general knowledge, not from a reading of the documentation on that date.</strong> The install, a container, its network and a btrfs pool were run under WSL on 2026-12-16 - <a href="#wsl">Under WSL</a>. Where a detail is uncertain it says so; check it against <code>incus --help</code> and the <a href="https://linuxcontainers.org/incus/docs/main/">Incus documentation</a> the first time it is used, and correct this page.</p>
+</div>
+<div class="paragraph">
+<p><strong>Quick navigation</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#what-it-is">What it is</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">System containers and VMs, against Docker</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#the-parts">The parts</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Instance, image, pool, network, profile, device, snapshot</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#every-day">Every day</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The commands</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#sharing">Sharing a host directory</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>~/src</code> on the host, writable inside</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#services">Reaching a service</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A dev server in a container</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#things-that-bite">Things that bite</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Groups, Docker, nesting, snapshots</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#new-machine">Setting up a new machine</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The checklist, in order</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#images">Images and bandwidth</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What downloads, and when</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#wsl">Under WSL</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Measured on Ubuntu 24.04 in WSL 2</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-it-is"><a class="anchor" href="#what-it-is"></a>What it is</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Incus runs <strong>system containers</strong> (LXC underneath) and <strong>virtual machines</strong> (QEMU underneath) behind one command, <code>incus</code>. It is a community fork of LXD, made in 2023 when Canonical took LXD in-house, maintained under the Linux Containers project. No account, no vendor cloud; it reaches the internet only to download images.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 28.5715%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Docker container</th>
+<th class="tableblock halign-left valign-top">Incus system container</th>
+<th class="tableblock halign-left valign-top">Incus VM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Runs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One process</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A whole distribution: systemd, sshd, cron, many services</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A whole distribution with its own kernel</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lifetime</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thrown away and rebuilt from an image</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Long-lived; <code>apt install</code> into it like a machine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Long-lived</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kernel</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The host&#8217;s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The host&#8217;s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Its own</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Start, idle memory</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Instant, near zero</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">About a second, near zero</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tens of seconds, its full allocation</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>A language box is a system container</strong>: it behaves like a small Ubuntu machine with its own address, holds its toolchain and its Neovim, and keeps its state between sessions. VMs are for a different kernel or a stronger wall, and a laptop&#8217;s memory does not hold one per language.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-parts"><a class="anchor" href="#the-parts"></a>The parts</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 50%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Part</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Seen with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Instance</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A container or a VM</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus list</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Image</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The starting filesystem an instance is made from. <code>images:</code> is the public server at <code>images.linuxcontainers.org</code>; a downloaded image is cached locally</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus image list</code>, <code>incus image list images: ubuntu/24.04</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Storage pool</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where instances live. <code>dir</code> is plain directories - simple, but a snapshot is a full copy. <code>btrfs</code> or <code>zfs</code> make snapshots and copies near-instant</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus storage list</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Network</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incusbr0</code>, a bridge Incus manages, with DHCP, DNS and NAT out through the host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus network list</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Profile</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A named set of settings and devices applied to many instances. <code>default</code> gives the root disk and the network card</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus profile list</code>, <code>incus profile show default</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Device</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Something attached to one instance: a disk, a network card, a GPU, a forwarded port</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus config device list &lt;name&gt;</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Snapshot</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The instance&#8217;s state at a moment, restorable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>incus snapshot list &lt;name&gt;</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="every-day"><a class="anchor" href="#every-day"></a>Every day</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus list                                    # every instance, state, address
+incus start dotnet
+incus shell dotnet                            # root shell inside; built-in alias for: incus exec dotnet -- bash
+incus exec dotnet -- su -l &lt;user&gt;             # your login inside, with its own environment
+incus stop dotnet</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Making one:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus launch images:ubuntu/24.04 dotnet       # download (once), create, start
+incus launch images:ubuntu/24.04 test --vm    # the same as a VM</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Before anything risky</strong> - a toolchain upgrade, a config experiment:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus snapshot create dotnet before-sdk-9
+incus snapshot restore dotnet before-sdk-9    # undo; the container must be stopped or is stopped for it
+incus snapshot delete dotnet before-sdk-9</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Files in and out</strong> - one-off copies; a shared working directory is a <a href="#sharing">disk device</a> instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus file push ./notes.txt dotnet/home/&lt;user&gt;/
+incus file pull dotnet/etc/os-release .</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Settings and limits:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus config show dotnet                      # everything set on it
+incus config set dotnet limits.memory=4GiB limits.cpu=2
+incus config set lisp security.nesting=true   # lets Docker run inside it
+incus restart lisp                            # nesting takes effect on restart</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>Copying, keeping, throwing away:</strong></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus copy dotnet dotnet-try                  # a full copy to experiment on
+incus export dotnet dotnet.tar.gz             # one file, restorable with incus import
+incus delete dotnet-try --force               # stops and deletes; no undo</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong><code>incus delete</code> has no confirmation and no recycle bin.</strong> A container&#8217;s state lives nowhere else unless it was exported or is rebuilt by its Ansible role. The intended recovery is the role: the role is the record, the container is disposable.</p>
+</div>
+<div class="sect2">
+<h3 id="sharing"><a class="anchor" href="#sharing"></a>Sharing a host directory</h3>
+<div class="paragraph">
+<p>Keep the code on the host, in <code>~/src</code>, so it survives a container being deleted and a Neovim on the host can reach it too. Attach it to the container as a disk device:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus config device add dotnet src disk source=$HOME/src path=/home/&lt;user&gt;/src shift=true</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><strong>The ownership problem it solves.</strong> Containers are unprivileged: user 1000 inside is a high, unused UID on the host (from <code>/etc/subuid</code>), so a host file owned by you shows inside as owned by <code>nobody</code> and cannot be written. <code>shift=true</code> makes the kernel translate ownership on that one mount, so the matching user inside reads and writes it as their own. It needs idmapped mount support in the kernel and the filesystem - kernel 5.12 or later and ext4 qualify. The older alternative maps one UID straight through:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh"># only if shift=true does not work; host-side grants first:
+#   /etc/subuid and /etc/subgid each gain a line  root:1000:1
+incus config set dotnet raw.idmap "both 1000 1000"
+incus restart dotnet</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="services"><a class="anchor" href="#services"></a>Reaching a service in a container</h3>
+<div class="paragraph">
+<p>A dev server in a container listens on the container&#8217;s own address on <code>incusbr0</code>, shown by <code>incus list</code>. From the host itself that address works directly. To put it on a host port instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus config device add dotnet web proxy listen=tcp:127.0.0.1:5000 connect=tcp:127.0.0.1:5000</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>listen</code> is on the host, <code>connect</code> is inside the container. Binding to <code>127.0.0.1</code> keeps it off whatever network the laptop is on.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="things-that-bite"><a class="anchor" href="#things-that-bite"></a>Things that bite</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong><code>incus-admin</code> group membership is root-equivalent.</strong> A member can start a privileged container with the host&#8217;s <code>/</code> mounted and write anywhere - the same property that makes the <code>docker</code> group root-equivalent. The <code>incus</code> group instead gives a restricted, per-user project without that power. The alternative to either is <code>sudo incus &#8230;&#8203;</code>. Decide which before installing, not during.</p>
+</li>
+<li>
+<p><strong>Docker beside Incus.</strong> Rootful Docker sets the host&#8217;s <code>FORWARD</code> policy to drop, and Incus containers then have no network. Rootless Docker does not touch host iptables. Docker Desktop under WSL does not cause it - <a href="#wsl">Under WSL</a>.</p>
+</li>
+<li>
+<p><strong>A new container has no address for a few seconds.</strong> <code>incus launch</code> returns before the container&#8217;s network is up, and <code>systemctl is-system-running --wait</code> run straight after it fails with <code>Failed to connect to bus</code> instead of waiting, because D-Bus inside is not up either. A check run at once shows no address and resolves nothing. Wait, or re-run the check.</p>
+</li>
+<li>
+<p><strong>Nested Docker</strong> needs <code>security.nesting=true</code> and a restart. Some images may also want <code>security.syscalls.intercept.mknod=true</code> and <code>security.syscalls.intercept.setxattr=true</code> - unverified; add them only if a nested <code>docker run</code> fails on <code>mknod</code> or <code>setxattr</code>.</p>
+</li>
+<li>
+<p><strong>A snapshot is not a backup.</strong> It lives in the same storage pool, on the same disk. The backup of a language box is its Ansible role plus the code in <code>~/src</code>, backed up with the rest of the host.</p>
+</li>
+<li>
+<p><strong>Rebooting the host</strong> stops containers; they come back only if they were running at shutdown or have <code>boot.autostart=true</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="new-machine"><a class="anchor" href="#new-machine"></a>Setting up a new machine</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In order; each step needs the one before. Keep each step&#8217;s output.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>The package, and where it comes from.</strong> Ubuntu 24.04 carries <code>incus</code> in <code>universe</code>, the 6.0 LTS series - <code>6.0.0-1ubuntu0.3</code> was the candidate on 24.04.4, read 2026-12-16. The upstream Zabbly repository carries newer releases. <code>apt-cache policy incus</code>, then <code>sudo apt-get install -y incus</code> and <code>incus --version</code>.</p>
+</li>
+<li>
+<p><strong>The group.</strong> Per <a href="#things-that-bite">Things that bite</a>, decided before this step. <code>sudo usermod -aG incus-admin &lt;user&gt;</code> or <code>incus</code>, then log out and in; <code>id</code> must show it.</p>
+</li>
+<li>
+<p><strong>Initialise.</strong> <code>incus admin init</code> asks for a storage pool, a bridge and whether to listen on the network. Answers for a laptop:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>storage backend: <strong><code>btrfs</code></strong> on a loop file, for instant snapshots - or <code>dir</code> if a loop file is unwanted</p>
+</li>
+<li>
+<p>new network bridge: <strong>yes</strong>, <code>incusbr0</code>, IPv4 auto, IPv6 none</p>
+</li>
+<li>
+<p>available over the network: <strong>no</strong> - nothing outside the laptop manages its containers</p>
+<div class="paragraph">
+<p><code>incus admin init --dump</code> afterwards prints the result as YAML; that YAML, fed back through <code>incus admin init --preseed</code>, is what an Ansible role applies, so the answers are recorded once and not retyped.</p>
+</div>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><strong>Stop automatic image refreshes</strong> on a metered or slow link - <a href="#images">Images and bandwidth</a>.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus config set images.auto_update_interval=0
+incus config get images.auto_update_interval</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>Prove the network</strong> with nothing else installed:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">incus launch images:ubuntu/24.04 probe
+incus exec probe -- getent hosts archive.ubuntu.com
+incus delete probe --force</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>An address printed means DNS and NAT work. Run straight after the launch, the lookup can print nothing while the container is still taking its address; re-run it before calling it a failure. Run it again after installing Docker on the host.</p>
+</div>
+</li>
+<li>
+<p><strong>The first language box</strong>: launch, nesting if it needs Docker, the <code>src</code> disk device, the toolchain, this Neovim config with <code>make install</code>, and your user inside. <code>nvim</code> then <code>:checkhealth</code> inside it, and the language server attaching to a file in <code>~/src</code>.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="images"><a class="anchor" href="#images"></a>Images and bandwidth</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Images are downloads.</strong> An <code>ubuntu/24.04</code> container image is a few hundred MB, and every container then runs its own <code>apt</code> - a toolchain like the .NET SDK is hundreds more. On a metered link, build boxes where bandwidth is cheap, then update them in place rather than rebuilding.</p>
+</li>
+<li>
+<p><strong>Images refresh themselves by default.</strong> Incus re-checks cached images on a timer (believed to be every few hours) and downloads new versions. <code>images.auto_update_interval=0</code> turns that off; a fresh image is then fetched deliberately with <code>incus image refresh</code>. Unused cached images also expire after some days (<code>images.remote_cache_expiry</code>, default believed to be 10), so a box launched after a long gap may download its image again.</p>
+</li>
+<li>
+<p><strong>A built box needs no network.</strong> Containers run on the laptop; once built, a box works offline.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="wsl"><a class="anchor" href="#wsl"></a>Under WSL</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Run 2026-12-16 in Ubuntu 24.04.4 under WSL 2 on Windows, with Docker Desktop installed.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>It works.</strong> Ubuntu&#8217;s package, <code>incus admin init --minimal</code>, and <code>sudo incus</code> throughout with no group change. <code>--minimal</code> made a <code>dir</code> pool <code>default</code> at <code>/var/lib/incus/storage-pools/default</code> and <code>incusbr0</code> with a <code>/24</code> and an IPv6 ULA. A Debian 12 container took an address, resolved <code>deb.debian.org</code> and ran <code>apt-get update</code>.</p>
+</li>
+<li>
+<p><strong>Docker Desktop does not get in the way.</strong> Its engine runs in its own <code>docker-desktop</code> distro; the <code>docker</code> command in Ubuntu is Desktop&#8217;s, linked from <code>/mnt/wsl/docker-desktop/cli-tools/</code>. Its firewall rules are not in Ubuntu&#8217;s network namespace, and Ubuntu had neither <code>iptables</code> nor <code>nftables</code> installed. Desktop does load <code>br_netfilter</code> into the shared kernel - <code>bridge-nf-call-iptables</code> reads <code>1</code> in Ubuntu - and the container&#8217;s traffic still went through.</p>
+</li>
+<li>
+<p><strong>Containers only.</strong> WSL has no <code>/dev/kvm</code>, so <code>--vm</code> does not work unless nested virtualisation is turned on in <code>.wslconfig</code>.</p>
+</li>
+<li>
+<p><strong>Containers stop with WSL.</strong> When WSL shuts down, so do they; <code>boot.autostart=true</code> brings them back when it starts.</p>
+</li>
+<li>
+<p><strong>Reachable from WSL, not from Windows.</strong> <code>incusbr0</code> sits behind WSL&#8217;s own NAT; Windows reaches it only if WSL runs in mirrored mode - not tested.</p>
+</li>
+<li>
+<p><strong>btrfs works.</strong> It needs <code>btrfs-progs</code> and <code>sudo modprobe btrfs</code> - the module ships with the WSL kernel but is not loaded. <code>incus storage create btr btrfs size=20GiB</code> made a sparse loop file at <code>/var/lib/incus/disks/btr.img</code>. Against <code>dir</code>, measured with a Debian 12 container:</p>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top"><code>btrfs</code></th>
+<th class="tableblock halign-left valign-top"><code>dir</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Launch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.533 s first, 1.225 s second</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.098 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Snapshot</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.087 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.759 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Copy</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.144 s</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7.766 s</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Disk</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">514.55 MiB for the image, three containers and two snapshots</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.8G for two containers and two snapshots</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A copy takes its snapshots with it. To make btrfs the default, <code>incus profile device set default root pool=btr</code>, then delete the <code>dir</code> pool. <code>/etc/modules-load.d/btrfs.conf</code> holding <code>btrfs</code> loads the module at boot - <strong>not yet proven across a WSL restart</strong>; until it is, a restart may leave the pool unmounted, fixed by <code>sudo modprobe btrfs</code> and restarting <code>incus</code>.</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>

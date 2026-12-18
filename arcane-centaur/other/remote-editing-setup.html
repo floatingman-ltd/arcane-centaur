@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Untitled :: Arcane Centaur Docs</title>
+    <link rel="canonical" href="https://floatingman-ltd.github.io/arcane-centaur/arcane-centaur/other/remote-editing-setup.html">
+    <meta name="generator" content="Antora 3.2.3">
+    <link rel="stylesheet" href="../../_/css/site.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="https://floatingman-ltd.github.io/arcane-centaur">Arcane Centaur Docs</a>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#">Home</a>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Products</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Product A</a>
+            <a class="navbar-item" href="#">Product B</a>
+            <a class="navbar-item" href="#">Product C</a>
+          </div>
+        </div>
+        <div class="navbar-item has-dropdown is-hoverable">
+          <a class="navbar-link" href="#">Services</a>
+          <div class="navbar-dropdown">
+            <a class="navbar-item" href="#">Service A</a>
+            <a class="navbar-item" href="#">Service B</a>
+            <a class="navbar-item" href="#">Service C</a>
+          </div>
+        </div>
+        <div class="navbar-item">
+          <span class="control">
+            <a class="button is-primary" href="#">Download</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="arcane-centaur" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Arcane Centaur</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../getting-started.html">Getting Started</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Languages</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../languages/setup.html">Language Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">.NET</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/dotnet-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lisp Family</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp.html">Lisp / Clojure / Scheme / Fennel</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lisp-cheatsheet.html">Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet.html">Janet Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/janet-cheatsheet.html">Janet Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Haskell</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/haskell-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Lua</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/lua-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">YAML</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/yaml.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/yaml-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Ansible</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/ansible.html">Guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../languages/ansible-cheatsheet.html">Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Editor Core</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/editing.html">Editing Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/navigation.html">Navigation Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/code-intelligence.html">Code Intelligence Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Git</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/vim-fugitive.html">vim-fugitive</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/gitsigns.html">gitsigns</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/diffview.html">diffview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../editor/git/lazygit.html">LazyGit</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../editor/clipboard.html">Clipboard</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI &amp; Automation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools.html">AI Tools Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/ai-tools-cheatsheet.html">AI Tools Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../ai/agent-driven-workflow.html">Agent-Driven Workflow</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Content Creation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown.html">Markdown Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/markdown-cheatsheet.html">Markdown Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc.html">AsciiDoc Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/asciidoc-cheatsheet.html">AsciiDoc Cheatsheet</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/diagrams.html">Diagrams &amp; PlantUML</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/presentations.html">Presentations (MARP)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest.html">REST / HTTP Guide</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../content/rest-cheatsheet.html">REST Cheatsheet</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Project Tooling</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/jira.html">Jira Integration</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../tooling/confluence.html">Confluence Publishing</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Other</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="architecture.html">Architecture</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="extensions.html">Extensions</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="remote-sessions-intro.html">Remote Sessions: an Introduction</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="terminals-ssh-tmux-mosh.html">Terminals, SSH, tmux and mosh</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <a class="nav-link" href="remote-editing-setup.html">Remote Editing Setup</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="ansible.html">Ansible</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="incus.html">Incus</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="contributing.html">Contributing to Docs</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="jira-project-map.html">Jira Project Map</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Arcane Centaur</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Arcane Centaur</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Arcane Centaur</a></li>
+    <li>Other</li>
+    <li><a href="remote-editing-setup.html">Remote Editing Setup</a></li>
+  </ul>
+</nav>
+<div class="edit-this-page"><a href="file:///antora/docs/modules/ROOT/pages/other/remote-editing-setup.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<div class="sect1">
+<h2 id="_remote_editing_setup"><a class="anchor" href="#_remote_editing_setup"></a>Remote Editing Setup</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The settings on this page sit outside the Neovim configuration: a tmux config on the remote host, an SSH config on the machine you type at, and mosh if the link is slow or unreliable. The Neovim config detects some of what they do but cannot set any of it.</p>
+</div>
+<div class="paragraph">
+<p>For the everyday commands (connecting, tmux sessions and keys, starting mosh), see <a href="remote-sessions-intro.html" class="xref page">Remote sessions: an introduction</a>. For why each piece exists, see <a href="terminals-ssh-tmux-mosh.html" class="xref page">Terminals, SSH, tmux and mosh</a>. This page is the configuration; those are the background.</p>
+</div>
+<div class="paragraph">
+<p>The examples use <code>devbox</code> as the remote host&#8217;s alias.</p>
+</div>
+<div class="paragraph">
+<p><strong>Quick navigation</strong></p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#choose">Choosing a stack</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mosh + tmux, or SSH + tmux</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#tmux">tmux on the remote host</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>~/.tmux.conf</code>, and what each line fixes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#ssh">SSH on your machine</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Connection reuse and keep-alives</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#ports">Preview ports</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Forwarding the browser previews</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#mosh">mosh</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installing, UDP, and what it cannot carry</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#new-host">Setting up a new remote host</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The checklist, in order</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#detection">What the config detects</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How each stack looks from inside Neovim</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="choose"><a class="anchor" href="#choose"></a>Choosing a stack</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Run tmux on the remote host in every case. It keeps the session alive when the connection drops, and it is what you reattach to.</p>
+</div>
+<div class="paragraph">
+<p>Over the link, use <strong>mosh</strong> if UDP reaches the host and <strong>SSH</strong> if it does not. mosh shows keystrokes before the round trip completes and survives a change of network. It forwards no ports, so the browser previews need a separate SSH connection alongside it — see <a href="#ports">Preview ports</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Stack</th>
+<th class="tableblock halign-left valign-top">Use when</th>
+<th class="tableblock halign-left valign-top">Previews</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mosh</code> + tmux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UDP is open to the host</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Need a second connection: <code>ssh -N devbox</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ssh</code> + tmux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UDP is blocked, or mosh is not installed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Forwarded by the same connection</p></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tmux"><a class="anchor" href="#tmux"></a>tmux on the remote host</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Put this in <code>~/.tmux.conf</code> on the remote host:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">set -g  default-terminal "tmux-256color"
+set -as terminal-features ",xterm-256color:RGB"
+set -sg escape-time 10
+set -g  focus-events on
+set -g  set-clipboard on
+set -g  history-limit 50000
+set -g  mouse on</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Reload a running server with <code>tmux source ~/.tmux.conf</code>. <code>focus-events</code> needs clients to detach and reattach before it takes effect, per <code>tmux(1)</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Line</th>
+<th class="tableblock halign-left valign-top">What it fixes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>default-terminal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Already the default on tmux 3.4 (measured). Set explicitly so an older tmux behaves the same.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>terminal-features &#8230;&#8203; RGB</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Without it, tmux sends 256 colours to the outer terminal instead of 24-bit colour. Measured on tmux 3.4 with the outer <code>TERM=xterm-256color</code>: the client&#8217;s features list had no <code>RGB</code> until this line was added. Replace <code>xterm-256color</code> with whatever <code>$TERM</code> is <strong>outside</strong> tmux on your machine; that is what the pattern matches. On tmux older than 3.2 use <code>set -as terminal-overrides ",xterm-256color:Tc"</code> instead.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>escape-time 10</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tmux waits this long after <code>Esc</code> to see whether a key sequence follows. The default is 500 ms, which puts half a second on every <code>&lt;Esc&gt;</code> in Neovim before Neovim&#8217;s own <code>ttimeoutlen</code> starts. Neovim&#8217;s <code>:checkhealth</code> reports anything above 300 ms as an error and suggests 10.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>focus-events on</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Passes focus changes through to Neovim. <code>:checkhealth</code> warns that <code>'autoread'</code> may not work without it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>set-clipboard on</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The default, <code>external</code>, makes tmux ignore the OSC 52 sequence Neovim sends when you yank, so the yank never reaches your machine&#8217;s clipboard. See <a href="../editor/clipboard.html#osc52" class="xref page">Clipboard: SSH / TTY / Console</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>history-limit 50000</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mosh keeps no scrollback, so under mosh tmux&#8217;s scrollback (<code>Ctrl-b [</code>) is the only one. The default is 2000 lines.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mouse on</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Wheel scrolling into tmux&#8217;s scrollback. A matter of taste.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Leave <code>update-environment</code> at its default. It contains <code>SSH_CONNECTION</code>, which is how the config recognises a tmux session you attached to over SSH after it was created — see <a href="#detection">What the config detects</a>.</p>
+</div>
+<div class="paragraph">
+<p>To start or reattach in one command:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">tmux new-session -A -s main</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>-A</code> makes <code>new-session</code> attach if a session with that name already exists.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="ssh"><a class="anchor" href="#ssh"></a>SSH on your machine</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Put this in <code>~/.ssh/config</code> on the machine you type at:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">Host devbox
+    HostName devbox.example.com
+    LocalForward 8090  localhost:8090
+    LocalForward 8880  localhost:8880
+    LocalForward 37717 localhost:37717
+    LocalForward 8092  localhost:8092
+    LocalForward 8093  localhost:8093
+
+Host *
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%C
+    ControlPersist 10m
+    ServerAliveInterval 30</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>LocalForward</code> lines are explained under <a href="#ports">Preview ports</a>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ControlMaster auto</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The first connection to a host opens a control socket. Later connections to the same host reuse it instead of doing a fresh handshake, which on a slow link costs several visible round trips.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ControlPath ~/.ssh/cm-%C</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where the socket lives. <code>ssh_config(5)</code> asks for a path that includes <code>%h</code>, <code>%p</code> and <code>%r</code>, or <code>%C</code>, which is a hash of all of them, in a directory other users cannot write to.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ControlPersist 10m</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keeps the shared connection open for 10 minutes after the last session using it closes. <code>ssh -O check devbox</code> shows whether one is running; <code>ssh -O exit devbox</code> closes it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ServerAliveInterval 30</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sends a keep-alive through the encrypted channel after 30 seconds of silence. With <code>ServerAliveCountMax</code> at its default of 3, a dead connection is dropped after about 90 seconds instead of hanging.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>Compression yes</code> is also an option (the default is <code>no</code>). It is likely to help on a slow link and cost CPU on a fast one. It has not been measured with this setup.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><code>ExitOnForwardFailure</code> defaults to <code>no</code>, so a forward that cannot bind its local port is skipped and the session carries on without it. Set it to <code>yes</code> if you would rather the connection fail loudly.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="ports"><a class="anchor" href="#ports"></a>Preview ports</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The browser previews start a server on the machine running Neovim. Over SSH that is the remote host, and your browser is on the other end. Each server listens only on <code>127.0.0.1</code> there, so nothing is exposed to the network, and a <code>LocalForward</code> for the same port number makes the URL Neovim prints work unchanged in your local browser.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Port</th>
+<th class="tableblock halign-left valign-top">Feature</th>
+<th class="tableblock halign-left valign-top">Started by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8090</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Markdown project preview (markserv)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>,sp</code> / <code>:MdServerPreview</code>, container in <code>docker/markserv/</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8880</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MARP preview server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>,mp</code> / <code>:MarpPreview</code>, container in <code>docker/marp/</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">37717</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">MARP live reload</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Same container; the browser page connects to it to refresh</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8092</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Single-file AsciiDoc preview</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>,p</code> / <code>,pp</code> in an AsciiDoc buffer</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">8093</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full Antora site preview</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>,pa</code> in an AsciiDoc buffer</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Under mosh, which forwards nothing, open the forwards with a second connection and leave it running:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">ssh -N devbox</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>-N</code> runs no remote command, so the connection only carries the forwards. This connection is ordinary SSH and dies when the network changes, even though mosh carries on. <a href="remote-sessions-intro.html#web-dev-with-mosh" class="xref page">Web development over mosh</a> covers restarting it with <code>autossh</code>, and a private network as an alternative to tunnels.</p>
+</div>
+<div class="paragraph">
+<p>The ports are fixed in the configuration, which is why a static list works. If one becomes dynamic, this table stops being enough.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If the same containers also run on your own machine, the local port is already taken and that forward fails. Stop the local container, or change the local side of the forward (<code>LocalForward 18090 localhost:8090</code>) and edit the port in the URL by hand.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In a remote session with no display, Neovim does not try to open a browser. It shows the URL as a notification and copies it to the <code>+</code> register. The exception is a remote host running WSL: the config tries the Windows opener there, and whether <code>WSL_DISTRO_NAME</code> is set in an SSH session into WSL is still unmeasured (see <code>openspec/DEFERRED_VERIFICATION.md</code>). With <code>set-clipboard on</code> in tmux, that copy reaches your machine&#8217;s clipboard through OSC 52.</p>
+</div>
+<div class="paragraph">
+<p>The markdown <code>,p</code> preview (markdown-preview.nvim) does not appear here: the plugin does not load in a session without a display, and <code>,p</code> opens an in-editor popup instead.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="mosh"><a class="anchor" href="#mosh"></a>mosh</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>mosh has to be installed on both machines: <code>mosh</code> on yours and <code>mosh-server</code> on the remote host. It starts over SSH, so it uses the same <code>~/.ssh/config</code> entry:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">mosh devbox -- tmux new-session -A -s main</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Three things to know before relying on it:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>UDP.</strong> The firewall has to let UDP through to the remote host. <code>mosh(1)</code> gives the default range as 60000–61000; mosh.org&#8217;s own pages disagree with each other, as the <a href="terminals-ssh-tmux-mosh.html#mosh" class="xref page">primer</a> notes. Pinning one port with <code>mosh -p 60001 devbox</code> means opening only that one.</p>
+</li>
+<li>
+<p><strong>No forwarding.</strong> <code>mosh(1)</code>: "mosh does not support X forwarding or the non-interactive uses of SSH, including port forwarding or sshfs." Agent forwarding is also absent. Use <code>ssh -N devbox</code> for the preview ports.</p>
+</li>
+<li>
+<p><strong>UTF-8.</strong> mosh needs a UTF-8 locale on both ends and tries to arrange one. If it refuses to start with a locale error, set <code>LANG</code> to a <code>.UTF-8</code> locale on the remote host.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A frozen mosh shows a <code>mosh: Last contact &#8230;&#8203;</code> bar and carries on when packets return. <code>Ctrl-^</code> then <code>.</code> kills the client if it will not come back. The <code>mosh-server</code> it leaves on the remote host exits on its own after a while; <code>pkill -u $USER mosh-server</code> there clears them at once, and the tmux session is untouched.</p>
+</div>
+<div class="paragraph">
+<p>None of the mosh behaviour on this page has been run against a real mosh installation from this config; it comes from <code>mosh(1)</code> and the sources cited in the primer.</p>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="new-host"><a class="anchor" href="#new-host"></a>Setting up a new remote host</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In order; each step needs the one before. <code>devbox</code> is the host&#8217;s alias in <code>~/.ssh/config</code> on your machine, with its <code>HostName</code>, <code>User</code> and <code>IdentityFile</code>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>The host key, before the first login.</strong> At the host&#8217;s console, <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> prints its fingerprint. The first <code>ssh devbox</code> prints one too; answer <code>yes</code> only if they match.</p>
+</li>
+<li>
+<p><strong>Key login, proven.</strong> Put your public key in the host&#8217;s <code>~/.ssh/authorized_keys</code> (<code>ssh-copy-id</code>, or by hand at the console). Then <code>ssh -o PasswordAuthentication=no devbox hostname</code> must print the hostname with no password prompt.</p>
+</li>
+<li>
+<p><strong>mosh and tmux.</strong> <code>sudo apt-get install -y mosh tmux</code>, then <code>mosh --version</code> and <code>tmux -V</code>.</p>
+</li>
+<li>
+<p><strong>A UTF-8 locale.</strong> <code>locale | grep -E '^LANG='</code> must end in <code>UTF-8</code>. If not, <code>sudo dpkg-reconfigure locales</code>, pick a <code>.UTF-8</code> locale, and log out and in.</p>
+</li>
+<li>
+<p><strong>The firewall lets mosh in.</strong> <code>sudo ufw status</code> first. If <code>ufw</code> is active, allow the UDP range from the network you connect from, for example <code>sudo ufw allow from 192.168.1.0/24 to any port 60000:61000 proto udp</code>. Behind a tunnel that masquerades, the source is the tunnel endpoint&#8217;s LAN address, not your machine&#8217;s.</p>
+</li>
+<li>
+<p><strong><code>~/.tmux.conf</code></strong> - the file in <a href="#tmux">tmux on the remote host</a>.</p>
+</li>
+<li>
+<p><strong>Proven.</strong> <code>mosh devbox&#8201;&#8212;&#8201;tmux new-session -A -s main</code>, then <code>nvim</code> and <code>:checkhealth</code>: no <code>escape-time</code> error and no true-colour warning. Detach with <code>Ctrl-b d</code>, reconnect, and the session is where it was.</p>
+</li>
+</ol>
+</div>
+<hr>
+</div>
+</div>
+<div class="sect1">
+<h2 id="detection"><a class="anchor" href="#detection"></a>What the config detects</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>lua/config/terminal.lua</code> sets <code>is_remote</code> from the <code>SSH_TTY</code> and <code>SSH_CONNECTION</code> variables, and inside tmux asks the tmux server for <code>SSH_CONNECTION</code>. A remote session gets a longer <code>ttimeoutlen</code> and a slower statusline refresh. That detection arrives with the <code>add-remote-session-profile</code> change and has not yet been validated over a real remote link.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Stack</th>
+<th class="tableblock halign-left valign-top"><code>is_remote</code></th>
+<th class="tableblock halign-left valign-top">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ssh</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sshd</code> sets both variables.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ssh</code> + tmux, session created over SSH</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pane inherits the variables.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ssh</code> + tmux, session created locally and attached over SSH later</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pane has neither variable, but the tmux server holds the attaching client&#8217;s <code>SSH_CONNECTION</code>, because it is in <code>update-environment</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mosh</code>, or <code>mosh</code> + tmux</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">false</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mosh closes the SSH connection once it has started <code>mosh-server</code>, so neither variable exists. Reasoned from how mosh starts, not tested.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Colour is a separate question. Over SSH the terminal-detection code in <code>terminal.lua</code> cannot identify your terminal, so <code>has_truecolor</code> is false and the config uses Neovim&#8217;s default colorscheme instead of TokyoNight. tmux does not change that: measured on tmux 3.4, a pane has no <code>COLORTERM</code> set, with or without the <code>RGB</code> feature. Fixing it is GitHub issue #191. The <code>RGB</code> line in the tmux config is still worth having for everything else you run in tmux, and for when #191 lands.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+  </body>
+</html>
