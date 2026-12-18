@@ -1,0 +1,164 @@
+== Working with Ansible
+
+This configuration supports *writing* Ansible playbooks and roles: module and option completion, module documentation on hover, syntax checks and `ansible-lint` diagnostics, plus the YAML highlighting and format-on-save every YAML file gets. Ansible and `ansible-lint` run inside a pinned container image, so the machine needs Docker but no Ansible and no Python for them. Nothing here runs a playbook or connects to a host; for that, see xref:other/ansible.adoc[the Ansible provisioning guide].
+
+*Quick navigation*
+
+[cols="1,3"]
+|===
+| xref:#quick-start[Quick Start] | Open a task file and start editing
+| xref:#detection[What counts as Ansible] | Which files get `yaml.ansible`, and how to override it
+| xref:#lsp[LSP] | The language server and its container
+| xref:#formatting[Formatting] | yamlfmt on save, as for plain YAML
+| xref:#troubleshooting[Troubleshooting] | Slow first hover, no diagnostics, misleading messages
+| xref:#not-covered[Not covered] | Running playbooks, Jinja, lint fixes
+| xref:#prerequisites[Prerequisites] | Docker and `make ansible`
+|===
+
+'''''
+
+[[quick-start]]
+== Quick Start
+
+. *Open a file Ansible reads*, such as a role's task file:
++
+[source,sh]
+----
+nvim roles/web/tasks/main.yml
+----
+. *Wait a few seconds for the first answer.* The server starts containers on open; measured, the first hover arrived 3.3 s after opening a file and lint about 4 s, or 6.0 s and 4.5 s when no server container had run before.
+. *Use the LSP keymaps* (the full list is in the xref:../editor/code-intelligence.adoc[Code Intelligence cheatsheet]):
++
+[cols=",",options="header",]
+|===
+|Keys |Action
+|`K` on a module name |The module's documentation
+|`<C-n>` on a new option line, in insert mode |The module's options, leaving out the ones already set
+|`<leader>e` |Show the diagnostic on this line (lint rule and message)
+|`]d` / `[d` |Next / previous diagnostic
+|===
+. *Format on save.* `yamlfmt` runs when you write the file, the same as for plain YAML. Manual format: `<leader>f`.
+
+'''''
+
+[[detection]]
+== What counts as Ansible
+
+Neovim has no Ansible detection of its own, so `lua/config/ansible.lua` sets the filetype `yaml.ansible` on a `.yml` or `.yaml` file when any of these holds:
+
+[cols="1,2",options="header"]
+|===
+|Where the file is |Example
+|In a role's `tasks`, `handlers`, `defaults`, `vars` or `meta` directory |`roles/web/tasks/main.yml`
+|Under a `playbooks` directory |`playbooks/site.yml`
+|Under `group_vars` or `host_vars`, at any depth |`inventory/host_vars/devbox/main.yml`
+|In a directory that also holds an `ansible.cfg` |`site.yml`, `inventory.yml` at a project root
+|===
+
+Everything else stays `yaml`, and gets `yamlls` and its schema checks instead. Two cases are left out on purpose:
+
+* *A file name containing `playbook`.* `antora-playbook.yml`, which builds this documentation site, is not Ansible.
+* *A `tasks` directory outside a role,* such as `ci/tasks/build.yml`. The name is too common.
+
+The `ansible.cfg` rule checks only the file's own directory. A YAML file one level below the project root, `docs/notes.yml` say, stays `yaml`.
+
+*To override detection for one file,* add a modeline as the last line:
+
+[source,yaml]
+----
+# vim: ft=yaml.ansible
+----
+
+or `ft=yaml` to turn it off. Check what a buffer got with `:set filetype?`.
+
+'''''
+
+[[lsp]]
+== LSP
+
+`ansiblels` (`ansible-language-server`) is configured in `lua/config/lsp.lua` and attaches to `yaml.ansible` buffers only. `yamlls` does not attach to them, so an Ansible buffer has one language server.
+
+*Ansible runs in a container.* The server's execution-environment setting is on and points at the image pinned in `docker/ansible/image` (`ghcr.io/ansible/community-ansible-dev-tools:v26.11.1`). Each Ansible command the server needs, `ansible-config`, `ansible-lint` and so on, runs in a short-lived container named `als_<id>`:
+
+* It mounts the project at the *same path* inside and out, and runs as your user, so paths in diagnostics are your paths and nothing it writes is owned by root.
+* The project is the nearest directory above the file holding an `ansible.cfg` or `.ansible-lint`. With neither, only the file's own directory is mounted. Lint then sees that directory alone, so add an `ansible.cfg` at the project root for rules that look across a whole role.
+
+A longer-running container named after the image holds the module documentation the server copies out for hover and completion. All of them stop when Neovim exits.
+
+*The editor never downloads the image.* It is 2.06 GB, so `make ansible` pulls it, and both the server's own pull and Docker's automatic pull on `docker run` are switched off. A missing image means no hover, completion or lint, not a surprise download.
+
+Verify the server is attached with:
+
+[source,vim]
+----
+:lua =vim.lsp.get_clients({bufnr=0})
+----
+
+and watch its containers with `docker ps --filter name=als_` while a file is open.
+
+'''''
+
+[[formatting]]
+== Formatting
+
+Ansible files are formatted exactly as plain YAML: `yamlfmt` through conform.nvim on every save, changing layout only. The options, and a project's own `.yamlfmt`, are described in xref:languages/yaml.adoc#formatting[YAML Formatting].
+
+Indentation and highlighting are also YAML's: treesitter highlights with the `yaml` parser, and indenting is Neovim's runtime `GetYAMLIndent(v:lnum)`.
+
+'''''
+
+[[troubleshooting]]
+== Troubleshooting
+
+[cols="1,2",options="header"]
+|===
+|Symptom |Cause
+|No hover or diagnostics for several seconds after opening |Normal: the server starts its containers first. About 3 s, 6 s the first time.
+|`Ansible-lint is not available. Kindly check the path or disable validation using ansible-lint` |The pinned image is not on this machine. Run `make ansible`. The message is the server's; `ansible-lint` is never installed on the host.
+|`Client ansiblels quit with exit code 1` |`ansible-language-server` is not installed, or its pin is not active. Run `make ansible`, then `make doctor`.
+|Nothing at all, and no message |Docker is not running. `docker info` should answer.
+|`Invalid ansible.executionEnvironment.containerOptions: contains disallowed shell metacharacters` in the LSP log (`:lua =vim.lsp.log.get_filename()`) |Logged on every start by server 26.6.0, whatever the setting holds: the server checks its own command strings with the same function and reports under that name. Hover, completion and lint still work.
+|A file is plain YAML when it should be Ansible, or the reverse |See xref:#detection[What counts as Ansible]; override with a modeline.
+|===
+
+'''''
+
+[[not-covered]]
+== Not covered
+
+* *Running anything:* no `ansible-playbook`, `--check`, `ansible-console` or vault editing from the editor, and no inventory or SSH secrets in a container. Run playbooks from a terminal, as in xref:other/ansible.adoc[the provisioning guide].
+* *Jinja:* `{{ var }}` inside a YAML string highlights as a plain string, and `*.j2` templates get no Jinja highlighting.
+* *Lint fixes:* there is no keymap for `ansible-lint --fix` yet, and none for `ansible-doc`; hover covers module documentation.
+* *Every typo:* lint coverage is `ansible-lint`'s own. A misspelt option on `ansible.builtin.copy`, `destination:` for `dest:`, is not flagged; completion still lists the real names.
+
+'''''
+
+[[prerequisites]]
+== Prerequisites
+
+Ansible-specific tools only. Base requirements are in xref:getting-started.adoc[Getting Started]; the cross-language view is in xref:languages/setup.adoc#ansible[Language Setup].
+
+[width="100%",cols="34%,33%,33%",options="header",]
+|===
+|Dependency |Purpose |Install hint
+|Docker |Runs Ansible and `ansible-lint` |xref:getting-started.adoc#docker[Getting Started: Docker]; `make docker` checks it
+|`ansible-language-server` 26.6.0 |LSP: completion, hover, diagnostics |`make ansible`
+|`ghcr.io/ansible/community-ansible-dev-tools:v26.11.1` |`ansible-core` 2.22.0, `ansible-lint` 26.11.1 |`make ansible` (2.06 GB, pulled once)
+|`yamlfmt` 0.21.0 |Format-on-save |`make yaml`
+|===
+
+All are missing-tolerant: without them an Ansible file opens and saves normally, as described under xref:#troubleshooting[Troubleshooting].
+
+=== Setup
+
+[source,sh]
+----
+make install   # once per machine: the base toolchain, including the Node the server runs on
+make yaml      # yamlfmt, shared with plain YAML
+make ansible   # the server, and the image if it is not already pulled
+make doctor    # ansible-language-server 26.6.0, "Ansible image present", mise/ansible.toml active
+----
+
+`make ansible` stops before installing anything if the Node pinned in `mise/base.toml` is not active (run `make install` first) or if Docker is missing or not running (it names `make docker`). Re-running it downloads nothing.
+
+The server is pinned in `mise/ansible.toml` and comes from npm through mise's `npm:` backend. The image is pinned by version tag in `docker/ansible/image`, which `lua/config/lsp.lua` and the `Makefile` both read, so a bump is one edit there followed by `make ansible`. `make outdated` and `make update` do not cover the image tag.

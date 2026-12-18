@@ -20,6 +20,9 @@
 * YAML
 ** xref:languages/yaml.adoc[Guide]
 ** xref:languages/yaml-cheatsheet.adoc[Cheatsheet]
+* Ansible
+** xref:languages/ansible.adoc[Guide]
+** xref:languages/ansible-cheatsheet.adoc[Cheatsheet]
 
 .Editor Core
 * xref:editor/editing.adoc[Editing Cheatsheet]

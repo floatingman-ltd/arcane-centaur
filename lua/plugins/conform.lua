@@ -1,6 +1,10 @@
 return {
   "stevearc/conform.nvim",
-  ft = { "lisp", "clojure", "scheme", "fennel", "fsharp", "janet", "lua", "yaml" },
+  -- yaml.ansible is listed by name: lazy's ft handler matches the whole
+  -- filetype, so "yaml" alone does not load conform for an Ansible buffer
+  -- (measured; add-ansible-support D6). formatters_by_ft needs no entry for
+  -- it, because conform resolves a dotted filetype to its parts.
+  ft = { "lisp", "clojure", "scheme", "fennel", "fsharp", "janet", "lua", "yaml", "yaml.ansible" },
   opts = {
     formatters_by_ft = {
       lisp = { lsp_format = "prefer" },

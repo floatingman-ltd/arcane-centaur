@@ -124,3 +124,34 @@ vim.lsp.config("yamlls", {
   settings = { yaml = { format = { enable = false } } },
 })
 vim.lsp.enable("yamlls")
+
+-- Ansible LSP (make ansible). Ansible and ansible-lint run inside the image
+-- pinned in docker/ansible/image, through the server's own execution
+-- environment, so the host needs neither (openspec add-ansible-support D3).
+-- The server mounts the project root at the same path inside the container,
+-- or only the file's directory when no ansible.cfg/.ansible-lint is found.
+vim.lsp.config("ansiblels", {
+  on_attach = on_attach,
+  capabilities = capabilities,
+  settings = {
+    ansible = {
+      executionEnvironment = {
+        enabled = true,
+        containerEngine = "docker",
+        image = require("config.ansible").image(),
+        -- The editor never downloads the 2 GB image; make ansible does.
+        -- pull.policy stops the server's own pull, but every command is a
+        -- `docker run`, which pulls a missing image by default, so
+        -- --pull=never is needed as well (measured; D3).
+        pull = { policy = "never" },
+        containerOptions = "--pull=never",
+        -- ansible-language-server 26.6.0 sends its own default for this
+        -- setting as { default = [], description = ... }, and enabling the
+        -- execution environment then fails with "e is not iterable". An
+        -- empty table is encoded as []. Drop this once a release fixes it.
+        volumeMounts = {},
+      },
+    },
+  },
+})
+vim.lsp.enable("ansiblels")
