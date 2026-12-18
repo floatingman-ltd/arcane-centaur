@@ -17,6 +17,10 @@ local HIGHLIGHT_FILETYPES = {
   "cs",
   "haskell",
   "yaml",
+  -- Ansible YAML (lua/config/ansible.lua). The FileType pattern matches the
+  -- whole filetype, so "yaml" above does not cover it; get_lang resolves it
+  -- to the yaml parser.
+  "yaml.ansible",
 }
 
 -- Filetypes that keep Neovim's runtime indentexpr even though nvim-treesitter
@@ -25,7 +29,8 @@ local HIGHLIGHT_FILETYPES = {
 -- block value, so `o` on a bare `key:` lands at column 0, where the runtime's
 -- GetYAMLIndent(v:lnum) indents it. A local query extension that fixed `key:`
 -- broke `o` after `items:` instead. Drop the entry once upstream fixes it.
-local KEEP_RUNTIME_INDENT = { yaml = true }
+-- yaml.ansible: the same parser and query, so the same gap.
+local KEEP_RUNTIME_INDENT = { yaml = true, ["yaml.ansible"] = true }
 
 return {
   {

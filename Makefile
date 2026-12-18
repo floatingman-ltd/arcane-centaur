@@ -11,12 +11,14 @@
 #
 # Two kinds of pin (design D4, D13):
 #   - Release binaries (Neovim, tree-sitter, Node, lazygit, lua-language-server,
-#     stylua, yamlfmt, yaml-language-server, netcoredbg) are pinned in
-#     mise/<group>.toml and installed by mise.
+#     stylua, yamlfmt, yaml-language-server, ansible-language-server,
+#     netcoredbg) are pinned in mise/<group>.toml and installed by mise.
 #     To bump one, run make update (or edit that file), then re-run its target.
 #   - Tools mise cannot fetch (mise itself, Roslyn, win32yank, the .NET SDK
 #     channels, the dotnet tools) are pinned below. Override on the command
 #     line, e.g. make dotnet ROSLYN_VERSION=5.4.0-2.26179.14
+#   - The Ansible image is pinned in docker/ansible/image, which lua/config/lsp.lua
+#     reads too, so the tag is written in one place only.
 # The docs (getting-started.adoc, languages/setup.adoc) state both kinds and
 # must match them.
 
@@ -58,13 +60,14 @@ export PATH := $(SHIMS):$(BIN):$(HOME)/.dotnet:$(HOME)/.dotnet/tools:$(HOME)/.gh
 export DOTNET_ROOT ?= $(HOME)/.dotnet
 
 GH := https://github.com
+ANSIBLE_IMAGE := $(strip $(file <$(CURDIR)/docker/ansible/image))
 TEST_IMAGE ?= ubuntu:24.04
 
 # Variables substituted into the help text's target descriptions.
 HELP_VARS := NVIM_MIN TS_MIN NODE_MIN MISE_VERSION DOTNET_CHANNELS WIN32YANK_VERSION TEST_IMAGE TEST_TARGETS
 
 .PHONY: help install preflight apt mise neovim tree-sitter node base-active config plugins parsers \
-        shadow-check doctor outdated update lazygit lua yaml dotnet haskell docker lisp wsl ai test-fresh
+        shadow-check doctor outdated update lazygit lua yaml ansible dotnet haskell docker lisp wsl ai test-fresh
 
 help: ## List targets (this message)
 	@printf 'Usage: make <target> [VAR=value ...]\n\n'
@@ -220,6 +223,9 @@ doctor: ## Report installed tools, versions, PATH and shadowing installs (change
 	report stylua 0 lua
 	report yaml-language-server 0 yaml
 	report yamlfmt 0 yaml
+	report ansible-language-server 0 ansible
+	if have docker && docker image inspect $(ANSIBLE_IMAGE) >/dev/null 2>&1; then printf '  %s✓%s %-38s %-12s %s\n' "$$_c_ok" "$$_c_off" "Ansible image" "present" "$(ANSIBLE_IMAGE)"
+	else printf '  %s✗%s %-38s %-12s make ansible\n' "$$_c_err" "$$_c_off" "Ansible image $(ANSIBLE_IMAGE)" "missing"; fi
 	report dotnet 0 dotnet
 	report fsautocomplete 0 dotnet
 	report Microsoft.CodeAnalysis.LanguageServer 0 dotnet
@@ -320,6 +326,25 @@ yaml: mise ## Install yaml-language-server and yamlfmt at the mise/yaml.toml pin
 	mise_verify yaml npm:yaml-language-server yaml-language-server 0
 	verify_tool yamlfmt 0 $(SHIMS)/yamlfmt
 	verify_tool yaml-language-server 0 $(SHIMS)/yaml-language-server
+
+ansible: mise ## Install ansible-language-server at the mise/ansible.toml pin and pull the Ansible image
+	@. $(LIB)
+	refuse_root
+	# The server is a Node script, like yaml-language-server: it needs the
+	# active mise/base.toml Node, which only `make install` activates.
+	"$(SHIMS)/node" --version >/dev/null 2>&1 || die "the Node pinned in mise/base.toml is not active - run make install first"
+	# Ansible and ansible-lint run in the image, never on the host, so Docker
+	# is required before anything is installed.
+	have docker || die "docker not found - Ansible runs in a container; run make docker for what to install"
+	docker info >/dev/null 2>&1 || die "cannot talk to the Docker daemon - run make docker for the details"
+	mise_install ansible npm:@ansible/ansible-language-server
+	mise_verify ansible npm:@ansible/ansible-language-server ansible-language-server 0
+	verify_tool ansible-language-server 0 $(SHIMS)/ansible-language-server
+	step "Ansible image $(ANSIBLE_IMAGE) (pinned in docker/ansible/image)"
+	if docker image inspect $(ANSIBLE_IMAGE) >/dev/null 2>&1; then ok "already present - skipping"
+	else docker pull $(ANSIBLE_IMAGE); fi
+	docker image inspect $(ANSIBLE_IMAGE) >/dev/null 2>&1 || die "$(ANSIBLE_IMAGE) not present after pull"
+	ok "$(ANSIBLE_IMAGE) present"
 
 dotnet: mise ## Install .NET SDK channels ($(DOTNET_CHANNELS)), dotnet tools, Roslyn LSP and netcoredbg
 	@. $(LIB)

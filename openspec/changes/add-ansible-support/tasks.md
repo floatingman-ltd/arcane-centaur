@@ -23,37 +23,51 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 
 ## 2. Provisioning
 
-- [ ] 2.1 Create `docker/ansible/image` holding the pinned image reference, one line (D4)
-- [ ] 2.2 Create `mise/ansible.toml` pinning `npm:@ansible/ansible-language-server`, with the header comment the other group files carry
-- [ ] 2.3 Add a `make ansible` target following `make yaml`: the `node` shim check, a Docker check naming `make docker`, `mise_install` / `mise_verify`, activation, then `docker pull` only when `docker image inspect` misses (D5)
-- [ ] 2.4 Add the server, the pin file and the image to `make doctor`, and `ansible` to `.PHONY` and the help text
-- [ ] 2.5 Run `make ansible` twice on this machine; the second run downloads nothing. Confirm `make doctor` shows the server version, `mise/ansible.toml active` and the image present
-- [ ] 2.6 Run `make test-fresh TEST_TARGETS="install ansible"` and record the result. A container without Docker should stop at the Docker check with the `make docker` message; record whether that is the outcome
+- [x] 2.1 Create `docker/ansible/image` holding the pinned image reference, one line (D4)
+- [x] 2.2 Create `mise/ansible.toml` pinning `npm:@ansible/ansible-language-server`, with the header comment the other group files carry
+- [x] 2.3 Add a `make ansible` target following `make yaml`: the `node` shim check, a Docker check naming `make docker`, `mise_install` / `mise_verify`, activation, then `docker pull` only when `docker image inspect` misses (D5)
+  > The Docker check is the target's own (`have docker`, `docker info`), not a dependency on `make docker`, which also requires Compose. Both messages name `make docker`. The image reference comes from `$(file <docker/ansible/image)` as `ANSIBLE_IMAGE`; the Makefile header now lists `ansible-language-server` with the mise pins and says where the image pin lives.
+- [x] 2.4 Add the server, the pin file and the image to `make doctor`, and `ansible` to `.PHONY` and the help text
+- [x] 2.5 Run `make ansible` twice on this machine; the second run downloads nothing. Confirm `make doctor` shows the server version, `mise/ansible.toml active` and the image present
+  > Measured 2026-12-18. First run: server already installed (task 1.1), `activated mise/ansible.toml as ~/.config/mise/conf.d/arcane-centaur-ansible.toml`, `ansible-language-server 26.6.0` verified from the pin and through the shim, image `already present - skipping`; exit 0. Second run: `mise/ansible.toml already active`, nothing installed or downloaded; exit 0. The pull branch was exercised with `make ansible ANSIBLE_IMAGE=hello-world:latest` (pulled, then `present`, exit 0; the image was removed afterwards). `make doctor` shows `ansible-language-server 26.6.0`, `Ansible image present ghcr.io/ansible/community-ansible-dev-tools:v26.11.1` and `mise/ansible.toml active`.
+- [x] 2.6 Run `make test-fresh TEST_TARGETS="install ansible"` and record the result. A container without Docker should stop at the Docker check with the `make docker` message; record whether that is the outcome
+  > Measured 2026-12-18: in the fresh `ubuntu:24.04` container, `make install` completed (14 parsers built). `make ansible` then stopped at the Docker check, as designed: `docker not found - Ansible runs in a container; run make docker for what to install`, and `test-fresh` exited 2. The container has no Docker, so the install half of `make ansible` cannot be exercised there; task 2.5 covers it on this host.
 
 ## 3. Filetype detection
 
-- [ ] 3.1 Write `lua/config/ansible.lua` with the D1 rules in one `vim.filetype.add` call, and wire it from `init.lua`
-- [ ] 3.2 Confirm headless, for every scenario in `specs/ansible-filetype/spec.md`, the filetype each fixture path gets, including `antora-playbook.yml` in this repository and `ci/tasks/build.yml`
-- [ ] 3.3 Confirm a `# vim: ft=yaml` modeline on a role task file leaves it `yaml`
+- [x] 3.1 Write `lua/config/ansible.lua` with the D1 rules in one `vim.filetype.add` call, and wire it from `init.lua`
+  > Wired from `init.lua` just before `config.lsp`, so the rules exist before any file opens. `config.ansible` also reads the image pin for `lsp.lua`.
+  > **Defect found and fixed:** the `ansible.cfg` rule was first registered at priority -1, to run after the path rules. Neovim tries negative-priority patterns only after the extension table, which had already made `site.yml` `yaml`, so the rule never ran. It now has priority 0 and the path rules priority 1. Design D1 updated.
+- [x] 3.2 Confirm headless, for every scenario in `specs/ansible-filetype/spec.md`, the filetype each fixture path gets, including `antora-playbook.yml` in this repository and `ci/tasks/build.yml`
+  > Headless, 13 fixture paths: `roles/web/{tasks,defaults}/main.yml`, `roles/web/handlers/main.yaml`, `group_vars/all.yml`, `inventory/host_vars/devbox/main.yml`, `playbooks/site.yml`, and `site.yml` beside an `ansible.cfg` are `yaml.ansible`; `docs/notes.yml` under that project, `roles/web/files/x.yml`, `ci/tasks/build.yml`, a plain `.yaml` and this repository's `antora-playbook.yml` are `yaml`.
+- [x] 3.3 Confirm a `# vim: ft=yaml` modeline on a role task file leaves it `yaml`
+  > A role task file ending `# vim: ft=yaml` opened as `yaml`.
 
 ## 4. Treesitter
 
-- [ ] 4.1 Add `yaml.ansible` to `HIGHLIGHT_FILETYPES` and `KEEP_RUNTIME_INDENT` in `lua/plugins/treesitter.lua`, extending the YAML comment beside `KEEP_RUNTIME_INDENT` to say why (D2)
-- [ ] 4.2 Confirm headless that an Ansible buffer has an active highlighter with the `yaml` language, and `indentexpr` `GetYAMLIndent(v:lnum)`
+- [x] 4.1 Add `yaml.ansible` to `HIGHLIGHT_FILETYPES` and `KEEP_RUNTIME_INDENT` in `lua/plugins/treesitter.lua`, extending the YAML comment beside `KEEP_RUNTIME_INDENT` to say why (D2)
+- [x] 4.2 Confirm headless that an Ansible buffer has an active highlighter with the `yaml` language, and `indentexpr` `GetYAMLIndent(v:lnum)`
+  > Role task file: `vim.treesitter.highlighter.active[buf]` set, language `yaml`, `indentexpr` `GetYAMLIndent(v:lnum)`. A plain `.yaml` buffer is unchanged.
 
 ## 5. Language server
 
-- [ ] 5.1 Register `ansiblels` in `lua/config/lsp.lua` with the shared `on_attach` and `capabilities` and the D3 settings, reading the image from `docker/ansible/image`; comment the `volumeMounts` workaround with the server version that needs it
-- [ ] 5.2 Confirm an Ansible buffer gets `ansiblels` and no `yamlls`, and a plain YAML buffer gets `yamlls` and no `ansiblels`
-- [ ] 5.3 Confirm hover on `ansible.builtin.copy`, option completion under it, and the `risky-file-permissions` diagnostic
-- [ ] 5.4 Confirm Neovim starts cleanly and an Ansible file opens and saves with `ansible-language-server` absent from `$PATH`, and again with the image absent (no download starts)
-- [ ] 5.5 Syntax-check: `find . -name '*.lua' -print0 | xargs -0 luac -p`
-- [ ] 5.6 Run `stylua --check` on the changed Lua files
+- [x] 5.1 Register `ansiblels` in `lua/config/lsp.lua` with the shared `on_attach` and `capabilities` and the D3 settings, reading the image from `docker/ansible/image`; comment the `volumeMounts` workaround with the server version that needs it
+- [x] 5.2 Confirm an Ansible buffer gets `ansiblels` and no `yamlls`, and a plain YAML buffer gets `yamlls` and no `ansiblels`
+  > Measured with the real config, no overrides: a role task file in a project with `ansible.cfg` has `ansiblels` only, and all six shared keymaps (`gd`, `K`, `gr`, `<leader>ca`, `[d`, `]d`) are buffer-local; a plain `.yaml` file has `yamlls` only.
+- [x] 5.3 Confirm hover on `ansible.builtin.copy`, option completion under it, and the `risky-file-permissions` diagnostic
+  > Hover on `ansible.builtin.copy` at 3.2 s (warm); completion under it includes `mode` and `owner`, not `src` or `dest`; diagnostics `risky-file-permissions` and `yaml[trailing-spaces]` (the fixture's blank option line) at 4.0 s.
+- [x] 5.4 Confirm Neovim starts cleanly and an Ansible file opens and saves with `ansible-language-server` absent from `$PATH`, and again with the image absent (no download starts)
+  > Server absent (pin moved out of `conf.d`, so the shim fails): Neovim prints `Client ansiblels quit with exit code 1`, the file is written, no other error. Image absent (`docker/ansible/image` pointed at the unpulled `v26.11.0`): the client attaches, the server shows `Ansible-lint is not available. Kindly check the path or disable validation using ansible-lint`, the file is written, no diagnostics, and no image was pulled (checked 15 s later). The pin and the image file were restored afterwards.
+- [x] 5.5 Syntax-check: `find . -name '*.lua' -print0 | xargs -0 luac -p`
+  > `luac -p` clean on every file.
+- [x] 5.6 Run `stylua --check` on the changed Lua files
+  > Clean on `init.lua`, `lua/config/ansible.lua`, `lua/config/lsp.lua` and `lua/plugins/conform.lua`. `lua/plugins/treesitter.lua` reports two diffs, on the `[f` and `[F` keymap lines this change does not touch; `origin/main`'s copy reports the same two, so they predate it and are left alone.
 
 ## 6. Formatting
 
-- [ ] 6.1 Add `yaml.ansible` to conform's `ft` list (D6; task 1.2 found it needed)
-- [ ] 6.2 Start Neovim on an untidy Ansible file, save, and confirm `yamlfmt` reformatted it
+- [x] 6.1 Add `yaml.ansible` to conform's `ft` list (D6; task 1.2 found it needed)
+- [x] 6.2 Start Neovim on an untidy Ansible file, save, and confirm `yamlfmt` reformatted it
+  > Started headless on a role task file whose options were indented 8 spaces: conform was loaded on open, and `:write` reindented them to 4.
 
 ## 7. Documentation
 

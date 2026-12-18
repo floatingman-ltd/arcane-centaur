@@ -39,7 +39,7 @@ A `*.yml` / `*.yaml` file is `yaml.ansible` when any of these holds:
 | Under `group_vars/` or `host_vars/`, at any depth | Inventory variables |
 | In a directory that also holds an `ansible.cfg` | A project root laid out as in `other/ansible.adoc`: `site.yml`, `<host>.yml`, `inventory.yml` beside `ansible.cfg` |
 
-The rules live in one place, `lua/config/ansible.lua`, registered with `vim.filetype.add`. The first three are `pattern` entries; the fourth is a function that checks for `ansible.cfg` in the file's own directory only, one `stat` per YAML file opened.
+The rules live in one place, `lua/config/ansible.lua`, registered with `vim.filetype.add`. The first three are `pattern` entries at priority 1; the fourth is a function at priority 0 that checks for `ansible.cfg` in the file's own directory only, one `stat` per YAML file the path rules did not claim. **Measured 2026-12-18:** it cannot have a negative priority. Neovim tries negative-priority patterns only after the extension table, and the extension table has already made a `.yml` file `yaml` by then.
 
 *Not matched: a file name containing `playbook`.* `antora-playbook.yml` in this repository is an Antora file, not an Ansible one.
 
