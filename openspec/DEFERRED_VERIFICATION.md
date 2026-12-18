@@ -56,6 +56,8 @@ Genuinely incomplete, and each says so in place.
 
 **`Change · add-lazygit-float` LG.13 — docs.** Deferred by the user on 2026-10-01. A local Antora build on the branch produced the LazyGit page and nav link, but nobody has looked at the rendered pages or at the `<leader>?` cheatsheet section.
 
+**`Change · add-ansible-support` AN.1 to AN.10 — the whole live walk.** Skipped by decision on 2026-12-18: raised and merged as PR #216 after the headless pass only, with defects to be opened as they are found in use. Every Validate box is unticked. Headless evidence covers each case (in `openspec/changes/archive/2026-12-18-add-ansible-support/tasks.md`, groups 1 to 7): detection on 13 fixture paths, treesitter and indent, `ansiblels` alone on Ansible buffers, hover, completion and lint, format on save, missing server and missing image, `make ansible` twice and in a fresh container, and the local docs build. Not covered by anything: the rendered highlight colours, the real completion menu and hover window, keystroke timing, and the published docs pages.
+
 ---
 
 ## C. Changes in flight, paused mid-validation

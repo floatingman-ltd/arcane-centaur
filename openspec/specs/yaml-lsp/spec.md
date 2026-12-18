@@ -1,7 +1,7 @@
 # yaml-lsp Specification
 
 ## Purpose
-Defines YAML language-server support: `yamlls` registered through the native `vim.lsp` API with the shared `on_attach`, supplying hover, code actions, alias-to-anchor definition, structural diagnostics, and validation against a JSON schema chosen by a `# yaml-language-server: $schema=` modeline or the SchemaStore catalogue. It stays off `yaml.ansible` buffers, leaving them to an Ansible server, and its own formatter is disabled so that `yaml-formatting` is the only one.
+Defines YAML language-server support: `yamlls` registered through the native `vim.lsp` API with the shared `on_attach`, supplying hover, code actions, alias-to-anchor definition, structural diagnostics, and validation against a JSON schema chosen by a `# yaml-language-server: $schema=` modeline or the SchemaStore catalogue. It stays off `yaml.ansible` buffers, leaving them to `ansible-lsp`, and its own formatter is disabled so that `yaml-formatting` is the only one.
 ## Requirements
 ### Requirement: yamlls is configured as the YAML language server
 The configuration SHALL register `yamlls` in `lua/config/lsp.lua` with `vim.lsp.config` using the shared `on_attach` and `capabilities`, and SHALL enable it with `vim.lsp.enable("yamlls")`, keeping `nvim-lspconfig`'s default filetypes, root marker and telemetry setting.

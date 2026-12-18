@@ -1,10 +1,10 @@
 # yaml-formatting Specification
 
 ## Purpose
-Defines how YAML is formatted: `yamlfmt` through `conform.nvim` on save and on `<leader>f`, changing layout only, so the parsed data, comments, single blank lines and folded-block line breaks survive a format. A project's own `.yamlfmt` applies whatever directory Neovim was started in, because the formatter runs from the buffer's directory. `yamlfmt` is the only YAML formatter; `yaml-lsp` turns the language server's off. `yamlfmt` and `yaml-language-server` are pinned in `mise/yaml.toml` and installed by `make yaml`, which refuses to run until the Node pinned in `mise/base.toml` is active.
+Defines how YAML, including Ansible YAML (`yaml.ansible`), is formatted: `yamlfmt` through `conform.nvim` on save and on `<leader>f`, changing layout only, so the parsed data, comments, single blank lines and folded-block line breaks survive a format. A project's own `.yamlfmt` applies whatever directory Neovim was started in, because the formatter runs from the buffer's directory. `yamlfmt` is the only YAML formatter; `yaml-lsp` turns the language server's off. `yamlfmt` and `yaml-language-server` are pinned in `mise/yaml.toml` and installed by `make yaml`, which refuses to run until the Node pinned in `mise/base.toml` is active.
 ## Requirements
 ### Requirement: YAML files are formatted with yamlfmt on save
-The configuration SHALL add `yaml = { "yamlfmt" }` to `conform.nvim`'s `formatters_by_ft` and `yaml` to its `ft` lazy-load list, so that YAML buffers are formatted with `yamlfmt` on save.
+The configuration SHALL add `yaml = { "yamlfmt" }` to `conform.nvim`'s `formatters_by_ft` and `yaml` to its `ft` lazy-load list, so that YAML buffers are formatted with `yamlfmt` on save. Ansible buffers (`yaml.ansible`) SHALL be formatted the same way, through the same `yaml` entry, and conform SHALL load for an Ansible buffer opened first in a session.
 
 #### Scenario: Format on save triggers yamlfmt
 - **WHEN** the user saves a YAML file with inconsistent indentation and `yamlfmt` is on `$PATH`
@@ -17,6 +17,10 @@ The configuration SHALL add `yaml = { "yamlfmt" }` to `conform.nvim`'s `formatte
 #### Scenario: Missing yamlfmt does not block save
 - **WHEN** `yamlfmt` is not installed
 - **THEN** the file SHALL be saved without formatting
+
+#### Scenario: Ansible file is formatted on save
+- **WHEN** Neovim is started on a file detected as `yaml.ansible` with inconsistent indentation, and the file is saved
+- **THEN** `yamlfmt` SHALL reformat the buffer before write
 
 ### Requirement: Formatting does not change the document's data
 Formatting SHALL change layout only. The parsed data of a YAML file SHALL be identical before and after a format, comments SHALL be kept, and single blank lines separating blocks SHALL be kept.

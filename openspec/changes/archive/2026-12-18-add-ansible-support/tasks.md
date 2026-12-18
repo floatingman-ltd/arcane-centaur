@@ -88,9 +88,13 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 - [x] 8.1 Add `## Change · add-ansible-support` to `openspec/TEST_PLAN.md` with Prepare / Validate / Raise PR & merge / Post-merge subsections, one Validate step per spec scenario
   > Added 2026-12-18: Prepare, Validate AN.1 to AN.10 (one per spec scenario, plus the docs build), Raise PR & merge, Post-merge. No box is ticked; the headless pass is recorded as a note, not as ticks.
 - [ ] 8.2 Walk every Validate step in a live Neovim session, ticking each only once confirmed, and logging any defect and its fix inline
-- [ ] 8.3 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
+  > **Not done, by decision 2026-12-18:** the change was raised and merged after the headless pass only. Defects are to be opened as they are found in use. Recorded in `openspec/TEST_PLAN.md` under the change's Raise PR & merge.
+- [x] 8.3 Refresh the mirror of this change's artifacts on `main` whenever a branch commit changes them
+  > Mirrored on `main` on 2026-12-18 (byte-identical to the branch), then dropped unpushed when the change was merged the same day; the merge made the mirror redundant.
 
 ## 9. Close
 
-- [ ] 9.1 Raise the PR with an explicit `--title` once every validation step is ticked
-- [ ] 9.2 Archive the change, then write the Purpose of `ansible-filetype` and `ansible-lsp` by hand, and check the `treesitter-editing`, `yaml-formatting`, `host-provisioning` and `docs-language-setup` Purposes still match their requirements
+- [x] 9.1 Raise the PR with an explicit `--title` once every validation step is ticked
+  > PR #216, "Add Ansible editor support", merged into `main` as 590f8c7 on 2026-12-18.
+- [x] 9.2 Archive the change, then write the Purpose of `ansible-filetype` and `ansible-lsp` by hand, and check the `treesitter-editing`, `yaml-formatting`, `host-provisioning` and `docs-language-setup` Purposes still match their requirements
+  > Archived 2026-12-18; Purposes written and checked in the same commit.

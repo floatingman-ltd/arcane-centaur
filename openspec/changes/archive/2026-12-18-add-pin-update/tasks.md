@@ -73,7 +73,9 @@ Each item below is an assumption in `design.md` that has not been measured. Reco
 
 ## 7. Close out
 
-- [ ] 7.1 Raise the PR with an explicit `--title` once every validation step is ticked
-- [ ] 7.2 Archive the change, then check the `host-provisioning` and `docs-getting-started` Purposes still match their requirements, since archive does not touch existing Purpose prose
+- [x] 7.1 Raise the PR with an explicit `--title` once every validation step is ticked
+  > PR #214, `feat/add-pin-update`, merged into `main` as b3d2162.
+- [x] 7.2 Archive the change, then check the `host-provisioning` and `docs-getting-started` Purposes still match their requirements, since archive does not touch existing Purpose prose
+  > Archived 2026-12-18; Purposes checked in the same commit.
 - [x] 7.3 Add a later change for the `Makefile` pins to `recommendations/ideas.md`
   > Entry 9 in *Things we'd like to add*.
